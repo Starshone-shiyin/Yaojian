@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yaojian"
+version = "0.1.0"
+description = "Trustworthy Chinese statute retrieval core (dense + lexical sparse + rerank)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.136.1",
+    "uvicorn==0.46.0",
+    "pydantic==2.11.10",
+    "pydantic-settings==2.10.1",
+    "qdrant-client==1.17.1",
+    "httpx==0.28.1",
+    "jieba==0.42.1",
+    "numpy==2.4.4",
+    "python-dotenv==1.2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,809 @@
+{
+  "source": "rag_eval_cases.json",
+  "dropped_ids": [
+    "standard_minimum_necessary_001",
+    "standard_personal_info_scope_001",
+    "standard_query_right_001"
+  ],
+  "cases": [
+    {
+      "id": "pipl_principles_001",
+      "question": "个人信息保护的核心原则是什么？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 5
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 6
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 7
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 8
+        }
+      ],
+      "notes": "期望命中第五条、第六条、第七条、第八条，回答包含核心原则关键词"
+    },
+    {
+      "id": "pipl_sensitive_definition_001",
+      "question": "什么是敏感个人信息？请举例。",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        }
+      ],
+      "notes": "期望命中第二十八条，答案列出典型敏感信息类型"
+    },
+    {
+      "id": "pipl_consent_withdrawal_001",
+      "question": "用户撤回同意后，个人信息处理者应该怎么做？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 15
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 16
+        }
+      ],
+      "notes": "期望命中第十五、十六条"
+    },
+    {
+      "id": "pipl_data_export_conditions_001",
+      "question": "个人信息出境需要具备哪些条件？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 38
+        },
+        {
+          "law_name": "个人信息出境标准合同办法",
+          "article_no": 5
+        }
+      ],
+      "notes": "可跨法律召回，至少命中中华人民共和国个人信息保护法第38条或个人信息出境标准合同办法第五条"
+    },
+    {
+      "id": "dsl_data_classification_001",
+      "question": "数据安全法对数据分类分级有何要求？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国数据安全法",
+          "article_no": 21
+        }
+      ],
+      "notes": "限定在数据安全法内检索"
+    },
+    {
+      "id": "data_export_contract_trigger_001",
+      "question": "个人信息出境标准合同在什么情况下需要重新评估？",
+      "expected_evidence": [
+        {
+          "law_name": "个人信息出境标准合同办法",
+          "article_no": 8
+        }
+      ],
+      "notes": "限定于标准合同办法"
+    },
+    {
+      "id": "cross_law_export_assessment_001",
+      "question": "数据出境安全评估应当重点评估哪些内容？",
+      "expected_evidence": [
+        {
+          "law_name": "数据出境安全评估办法",
+          "article_no": 5
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 55
+        }
+      ],
+      "notes": "至少命中办法第五条或个保法第五十五条"
+    },
+    {
+      "id": "risk_app_location_ads_002",
+      "question": "某APP在未弹窗告知用户的情况下收集精准定位信息，并将该信息用于广告推荐，是否存在个人信息合规风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 13
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 17
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 29
+        }
+      ],
+      "notes": "高风险场景：精准位置属于敏感信息，未告知且用于广告，违反个保法第13、17、28、29条"
+    },
+    {
+      "id": "risk_employee_facial_001",
+      "question": "某公司在员工入口处安装人脸识别考勤机，未告知员工人脸信息用途和存储期限，是否存在法律风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 17
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 29
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 30
+        }
+      ],
+      "notes": "人脸属于敏感信息，必须单独告知并获取同意"
+    },
+    {
+      "id": "risk_data_export_overseas_001",
+      "question": "某跨境电商平台处理超过100万用户个人信息，并将用户订单数据（包含姓名、电话、地址）传输给境外云服务商用于订单处理，未申报数据出境安全评估，是否合规？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 38
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 39
+        },
+        {
+          "law_name": "数据出境安全评估办法",
+          "article_no": 4
+        }
+      ],
+      "notes": "处理超过100万用户个人信息的数据出境须申报安全评估"
+    },
+    {
+      "id": "risk_chatbot_training_001",
+      "question": "某公司用客服聊天记录（包含用户姓名、手机号、咨询内容）训练AI客服模型，未获得用户明确同意，是否违规？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 6
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 14
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 13
+        }
+      ],
+      "notes": "聊天记录含个人信息，用于训练属于新目的，需重新同意"
+    },
+    {
+      "id": "risk_privacy_policy_sharing_001",
+      "question": "某APP隐私政策中未写明会向第三方广告平台共享用户信息，但实际发生了共享，是否违规？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 17
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 23
+        }
+      ],
+      "notes": "共享第三方必须告知并取得同意"
+    },
+    {
+      "id": "risk_employee_data_export_001",
+      "question": "某公司员工私自将100万条客户名单（包含联系方式）导出并出售给竞争对手，公司应承担什么风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 9
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 51
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 57
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 66
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 69
+        }
+      ],
+      "notes": "公司对内部人员行为负有管理责任，需证明已采取合理保护措施"
+    },
+    {
+      "id": "risk_third_party_marketing_001",
+      "question": "某公司将用户手机号（未脱敏）提供给营销公司用于电话推销，未获得用户明示同意，是否违法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 14
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 23
+        }
+      ],
+      "notes": "向第三方提供个人信息必须明示同意"
+    },
+    {
+      "id": "risk_algorithm_bias_001",
+      "question": "某招聘平台使用AI算法筛选简历，系统对特定地区求职者给出明显更低的评分，是否涉及算法歧视风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 24
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 48
+        }
+      ],
+      "notes": "自动化决策应保证透明和公平，用户有权拒绝"
+    },
+    {
+      "id": "risk_children_data_001",
+      "question": "某儿童游戏APP收集儿童（8-12岁）的位置、设备信息，仅用普通用户协议征得家长同意，是否合规？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 29
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 31
+        }
+      ],
+      "notes": "儿童信息属敏感信息，须监护人明示同意"
+    },
+    {
+      "id": "risk_data_breach_notification_001",
+      "question": "某公司服务器被攻击，100万条用户个人信息泄露，公司未及时通知用户，是否存在违规风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 57
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 66
+        }
+      ],
+      "notes": "发生泄露应及时通知用户和履行个人信息保护职责的部门"
+    },
+    {
+      "id": "risk_ai_medical_training_export_001",
+      "question": "某AI医疗公司使用包含患者病历的数据训练模型，并将训练数据同步至境外服务器进行计算，已取得用户一般同意但未单独告知出境，是否合规？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 29
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 38
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 39
+        }
+      ],
+      "notes": "复合风险：敏感个人信息 + 数据出境"
+    },
+    {
+      "id": "risk_user_profile_overuse_001",
+      "question": "某电商平台基于用户浏览记录分析消费能力，并将该结果用于差异化定价（价格歧视），是否存在法律风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 24
+        }
+      ],
+      "notes": "算法治理风险典型案例"
+    },
+    {
+      "id": "risk_data_minimization_violation_001",
+      "question": "某APP在注册时要求用户填写职业、收入、婚姻状况等信息，但其核心功能仅为天气查询，该行为是否合规？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 6
+        }
+      ],
+      "notes": "最小必要原则测试"
+    },
+    {
+      "id": "risk_compliant_case_001",
+      "question": "某APP明确告知用户收集位置信息用于导航服务，并取得单独同意，且用户可随时关闭定位权限，该行为是否合规？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 13
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 17
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 29
+        }
+      ],
+      "notes": "低风险/合规反例（用于防止模型过度判定风险）"
+    },
+    {
+      "id": "risk_gray_area_ai_training_001",
+      "question": "某公司使用已匿名化的用户行为数据训练推荐算法，但未明确说明是否可被重新识别，该行为是否存在风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 4
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 6
+        }
+      ],
+      "notes": "灰区问题（测试模型推理能力）"
+    },
+    {
+      "id": "risk_contract_auto_renewal_001",
+      "question": "某视频平台在会员协议中约定自动续费，但未在扣费前以显著方式提醒用户，该条款是否有效？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 496
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 497
+        }
+      ],
+      "notes": "互联网平台自动续费典型合规风险"
+    },
+    {
+      "id": "risk_labor_dispatch_001",
+      "question": "某公司长期通过劳务派遣形式使用员工从事核心岗位工作，该做法是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 509
+        }
+      ],
+      "notes": "企业用工合规场景（结合劳动法延伸）"
+    },
+    {
+      "id": "risk_data_leak_contract_001",
+      "question": "某企业与第三方签订数据处理协议，但未约定数据泄露责任分配，发生泄露后责任如何认定？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 509
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        }
+      ],
+      "notes": "数据处理协议典型风险"
+    },
+    {
+      "id": "risk_property_management_001",
+      "question": "物业公司未经业主同意，将小区公共区域出租用于广告经营，是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 271
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 282
+        }
+      ],
+      "notes": "物业管理常见争议"
+    },
+    {
+      "id": "risk_tort_product_liability_001",
+      "question": "某电商平台销售的商品存在质量缺陷导致消费者受伤，平台是否需要承担责任？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1203
+        }
+      ],
+      "notes": "电商平台责任典型案例"
+    },
+    {
+      "id": "risk_trademark_infringement_001",
+      "question": "某企业在未获得授权的情况下，在其产品包装上使用与知名品牌高度相似的商标标识，是否构成侵权？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国商标法",
+          "article_no": 57
+        }
+      ],
+      "notes": "典型商标近似侵权场景"
+    },
+    {
+      "id": "risk_trademark_generic_name_001",
+      "question": "某企业将行业通用名称注册为商标并独占使用，是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国商标法",
+          "article_no": 11
+        }
+      ],
+      "notes": "商标显著性常见问题"
+    },
+    {
+      "id": "risk_trademark_non_use_001",
+      "question": "某公司注册商标后连续三年未实际使用，该商标是否存在被撤销风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国商标法",
+          "article_no": 49
+        }
+      ],
+      "notes": "商标管理典型风险"
+    },
+    {
+      "id": "risk_patent_infringement_001",
+      "question": "某企业在未取得专利许可的情况下生产并销售他人已授权的发明专利产品，是否构成侵权？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国专利法",
+          "article_no": 11
+        }
+      ],
+      "notes": "专利侵权基础场景"
+    },
+    {
+      "id": "risk_patent_employee_invention_001",
+      "question": "公司员工在履行职务过程中完成的技术成果，专利权应归谁所有？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国专利法",
+          "article_no": 6
+        }
+      ],
+      "notes": "企业研发管理核心问题"
+    },
+    {
+      "id": "risk_patent_invalid_001",
+      "question": "某企业申请的专利技术在申请日前已被公开，该专利是否存在被宣告无效的风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国专利法",
+          "article_no": 22
+        }
+      ],
+      "notes": "专利稳定性核心风险"
+    },
+    {
+      "id": "risk_company_capital_contribution_001",
+      "question": "某公司股东认缴出资后未按约定期限实际缴纳出资，该股东需要承担什么责任？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 49
+        }
+      ],
+      "notes": "认缴制下常见风险"
+    },
+    {
+      "id": "risk_company_illegal_dividend_001",
+      "question": "公司在未弥补亏损的情况下向股东分配利润，该行为是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 210
+        }
+      ],
+      "notes": "财务合规核心问题"
+    },
+    {
+      "id": "risk_company_related_transaction_001",
+      "question": "公司董事未经批准与公司进行交易并从中获利，该行为是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 180
+        }
+      ],
+      "notes": "公司治理关键风险"
+    },
+    {
+      "id": "risk_company_share_transfer_001",
+      "question": "有限责任公司股东对外转让股权，未通知其他股东，是否有效？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 86
+        }
+      ],
+      "notes": "股权流转常见问题"
+    },
+    {
+      "id": "risk_company_personality_denial_001",
+      "question": "公司股东滥用公司法人独立地位逃避债务，是否需要承担连带责任？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 23
+        }
+      ],
+      "notes": "公司法核心高风险场景"
+    },
+    {
+      "id": "risk_company_information_disclosure_001",
+      "question": "公司拒绝向股东提供财务报表等资料，是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 209
+        }
+      ],
+      "notes": "公司治理常见争议"
+    },
+    {
+      "id": "risk_vat_false_invoice_001",
+      "question": "某企业通过虚开发票抵扣增值税进项税额，该行为是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 34
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 37
+        }
+      ],
+      "notes": "税务稽查重点领域"
+    },
+    {
+      "id": "risk_vat_input_deduction_001",
+      "question": "企业取得的餐饮发票是否可以用于抵扣增值税进项税额？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 22
+        }
+      ],
+      "notes": "常见财务误区"
+    },
+    {
+      "id": "risk_vat_tax_rate_misapply_001",
+      "question": "某企业将适用13%税率的货物按9%税率开具发票，是否存在风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 10
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 12
+        }
+      ],
+      "notes": "税率适用错误典型场景"
+    },
+    {
+      "id": "risk_vat_no_invoice_income_001",
+      "question": "企业取得收入但未开具发票，也未申报纳税，该行为是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 3
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 34
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 37
+        }
+      ],
+      "notes": "税务高风险行为"
+    },
+    {
+      "id": "risk_vat_export_refund_001",
+      "question": "企业在出口退税中虚报出口金额以获取更多退税，是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 37
+        }
+      ],
+      "notes": "出口企业重点风险"
+    },
+    {
+      "id": "risk_vat_mixed_sales_001",
+      "question": "企业同时销售货物并提供安装服务，但未区分收入统一按低税率纳税，是否存在风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 12
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 13
+        }
+      ],
+      "notes": "业务复杂企业常见问题"
+    },
+    {
+      "id": "risk_antitrust_price_fixing_001",
+      "question": "多家同行企业通过行业会议约定统一提高产品价格，该行为是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反垄断法",
+          "article_no": 17
+        }
+      ],
+      "notes": "典型横向垄断行为"
+    },
+    {
+      "id": "risk_antitrust_market_dominance_001",
+      "question": "某互联网平台在具有市场支配地位的情况下，对商家实施“二选一”排他合作要求，是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反垄断法",
+          "article_no": 22
+        }
+      ],
+      "notes": "平台经济典型案例"
+    },
+    {
+      "id": "risk_antitrust_concentration_001",
+      "question": "两家大型企业合并但未依法进行经营者集中申报，是否存在风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反垄断法",
+          "article_no": 26
+        }
+      ],
+      "notes": "并购交易关键风险"
+    },
+    {
+      "id": "risk_unfair_competition_false_promotion_001",
+      "question": "某企业在广告中虚构产品功能和效果以吸引消费者，该行为是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 9
+        }
+      ],
+      "notes": "广告合规核心风险"
+    },
+    {
+      "id": "risk_unfair_competition_trade_secret_001",
+      "question": "员工离职后将原公司客户名单带至新公司使用，是否构成违法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 10
+        }
+      ],
+      "notes": "企业数据资产保护关键问题"
+    },
+    {
+      "id": "risk_unfair_competition_confusion_001",
+      "question": "某商家使用与知名品牌近似的店铺名称和装修风格，导致消费者误认，该行为是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 7
+        }
+      ],
+      "notes": "品牌竞争常见问题"
+    },
+    {
+      "id": "positive_company_capital_contribution_001",
+      "question": "某公司股东按照公司章程约定按期足额缴纳出资，是否存在法律风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 49
+        }
+      ],
+      "notes": "标准合规行为"
+    },
+    {
+      "id": "positive_company_dividend_001",
+      "question": "公司在弥补亏损并提取法定公积金后依法向股东分配利润，该行为是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 210
+        }
+      ],
+      "notes": "财务合规正例"
+    },
+    {
+      "id": "positive_vat_compliance_001",
+      "question": "企业如实申报收入并依法开具增值税发票，是否存在税务风险？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 3
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 34
+        }
+      ],
+      "notes": "税务合规标准行为"
+    },
+    {
+      "id": "positive_vat_deduction_001",
+      "question": "企业取得合法有效的增值税专用发票并用于生产经营活动，是否可以抵扣进项税额？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 14
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 22
+        }
+      ],
+      "notes": "发票合规场景"
+    },
+    {
+      "id": "positive_antitrust_independent_pricing_001",
+      "question": "企业根据自身成本和市场情况独立制定产品价格，未与竞争对手协商，是否合法？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反垄断法",
+          "article_no": 17
+        }
+      ],
+      "notes": "反垄断合规示范"
+    },
+    {
+      "id": "positive_unfair_competition_true_ad_001",
+      "question": "企业在广告中真实描述产品性能且无夸大或虚假内容，是否构成不正当竞争？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 9
+        }
+      ],
+      "notes": "广告合规正例"
+    }
+  ]
+}

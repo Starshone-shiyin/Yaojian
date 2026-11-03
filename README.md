@@ -1,0 +1,23 @@
+# 要件（Yaojian）
+
+可信的中国法条检索核心，作为长期路线图的第一层：
+
+1. **法条检索**（本项目）：稠密向量 + 词法稀疏向量（jieba + crc32，Qdrant
+   端 IDF）+ RRF 融合 + bge-reranker 重排。
+2. **要件图谱**：请求权 → 规范 → 构成要件 → 事实 → 证据/争点。
+3. **MCP server**：对外暴露检索与图谱能力。
+
+## 为什么重写
+
+旧项目（Legal_Risk_Check）定位出检索极差的根因：
+`langchain_openai.OpenAIEmbeddings` 默认 `check_embedding_ctx_length=True`，
+会把 tiktoken 的 **token ID 序列**（而不是文本）发给 SiliconFlow 的
+bge-m3，于是整个索引的向量本身就没有语义（稠密 Recall 约 0.075；改用
+正确文本后抽样即达 0.58）。同时旧的融合顺序把稠密结果排在 BM25 之前并
+截断，BM25 实际从未影响输出。本项目不依赖 LangChain，并通过类型断言 +
+`doctor` 抽检 + 索引清单（manifest）让这类失效**不可能发生或必然可见**。
+
+## 快速开始
+
+见 [AGENTS.md](AGENTS.md)。一句话：建 venv、`pip install -e .[dev]`、填
+`.env`、`python -m yaojian index`、然后 `search` / `eval`。

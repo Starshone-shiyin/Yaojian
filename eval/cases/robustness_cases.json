@@ -1,0 +1,378 @@
+{
+  "source": "rag_robustness_perturbation_cases_20260815.json",
+  "dropped_ids": [],
+  "cases": [
+    {
+      "id": "colloquial_pipl_principles",
+      "question": "企业处理用户资料，最基本得守哪些规矩？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 5
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 6
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 7
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 8
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "colloquial",
+        "reference_case_id": "pipl_principles_001"
+      }
+    },
+    {
+      "id": "colloquial_sensitive_info",
+      "question": "像病历、银行卡号这类泄露后很麻烦的信息，法律把它叫作什么？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "colloquial",
+        "reference_case_id": "pipl_sensitive_definition_001"
+      }
+    },
+    {
+      "id": "colloquial_data_classification",
+      "question": "数据要按重要程度分级保护，这是谁规定的？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国数据安全法",
+          "article_no": 21
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "colloquial",
+        "reference_case_id": "dsl_data_classification_001"
+      }
+    },
+    {
+      "id": "colloquial_trade_secret",
+      "question": "员工跳槽时把原公司的客户清单带给新东家用，会踩到什么法律红线？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 10
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "colloquial",
+        "reference_case_id": "risk_trade_secret_001"
+      }
+    },
+    {
+      "id": "colloquial_confusion",
+      "question": "开店故意把招牌和装修做得像大牌，顾客认错了，算不算不正当竞争？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 7
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "colloquial",
+        "reference_case_id": "risk_unfair_competition_confusion_001"
+      }
+    },
+    {
+      "id": "colloquial_related_transaction",
+      "question": "董事没走公司批准程序就和自家公司做买卖并赚钱，这能行吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 180
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "colloquial",
+        "reference_case_id": "company_related_transaction_001"
+      }
+    },
+    {
+      "id": "colloquial_false_invoice",
+      "question": "拿假发票去抵税，增值税法里有什么后果？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 34
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 37
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "colloquial",
+        "reference_case_id": "tax_false_invoice_001"
+      }
+    },
+    {
+      "id": "colloquial_patent_license",
+      "question": "别人有发明专利，没打招呼就照着生产销售，风险大吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国专利法",
+          "article_no": 11
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "colloquial",
+        "reference_case_id": "patent_license_001"
+      }
+    },
+    {
+      "id": "term_consent_withdrawal",
+      "question": "个人信息主体行使同意撤回权后，处理者能否以此拒绝提供非核心产品功能？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 15
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 16
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "term_substitution",
+        "reference_case_id": "pipl_consent_withdrawal_001"
+      }
+    },
+    {
+      "id": "term_minimization",
+      "question": "与处理目的无直接关联的职业、收入和婚姻信息，是否违反个人信息处理的最小必要原则？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 6
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "term_substitution",
+        "reference_case_id": "risk_data_minimization_violation_001"
+      }
+    },
+    {
+      "id": "term_algorithm_price",
+      "question": "经营者利用自动化决策和用户画像实施个性化价格展示，涉及哪些公平交易要求？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 24
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "term_substitution",
+        "reference_case_id": "risk_user_profile_overuse_001"
+      }
+    },
+    {
+      "id": "term_auto_renewal",
+      "question": "经营者预先拟定的自动续费条款未履行提示说明义务时，格式条款的效力应如何审查？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 496
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 497
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "term_substitution",
+        "reference_case_id": "risk_contract_auto_renewal_001"
+      }
+    },
+    {
+      "id": "term_sensitive_info",
+      "question": "生物识别、宗教信仰和金融账户等高风险个人信息，在个保法中的法定概念是什么？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "term_substitution",
+        "reference_case_id": "pipl_sensitive_definition_001"
+      }
+    },
+    {
+      "id": "term_trade_secret",
+      "question": "离职雇员擅自披露并允许竞争者使用客户资源，是否可能构成商业秘密侵害？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 10
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "term_substitution",
+        "reference_case_id": "risk_trade_secret_001"
+      }
+    },
+    {
+      "id": "term_related_transaction",
+      "question": "公司董事实质上从事自我交易却未完成关联交易决议程序，应适用何种忠实义务规则？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 180
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "term_substitution",
+        "reference_case_id": "company_related_transaction_001"
+      }
+    },
+    {
+      "id": "term_false_invoice",
+      "question": "纳税人以虚开的增值税专用发票申报抵扣，相关违法行为与处罚依据为何？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 34
+        },
+        {
+          "law_name": "中华人民共和国增值税法",
+          "article_no": 37
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "term_substitution",
+        "reference_case_id": "tax_false_invoice_001"
+      }
+    },
+    {
+      "id": "multi_withdrawal_service",
+      "question": "某平台允许用户撤回个人信息处理同意，但随后同时关闭消息提醒和订单查询功能。哪些功能可以停止、哪些不应因此拒绝提供？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 15
+        },
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 16
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "multi_issue",
+        "reference_case_id": "pipl_consent_withdrawal_001"
+      }
+    },
+    {
+      "id": "multi_minimization_registration",
+      "question": "天气应用为完成注册要求填写职业、收入和婚姻状况，并称这些字段有助于个性化界面。该收集目的与必要范围应怎样判断？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 6
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "multi_issue",
+        "reference_case_id": "risk_data_minimization_violation_001"
+      }
+    },
+    {
+      "id": "multi_algorithm_price",
+      "question": "电商根据浏览记录推断消费能力，再由系统向不同用户展示不同会员价格；用户要求解释且拒绝自动化处理时，平台应关注什么规则？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 24
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "multi_issue",
+        "reference_case_id": "risk_user_profile_overuse_001"
+      }
+    },
+    {
+      "id": "multi_auto_renewal",
+      "question": "视频会员页面勾选了自动续费，协议中虽有扣费条款却没有在续费前突出提醒。消费者主张条款无效时，应先审查哪些格式条款规则？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 496
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 497
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "multi_issue",
+        "reference_case_id": "risk_contract_auto_renewal_001"
+      }
+    },
+    {
+      "id": "multi_patent_sales",
+      "question": "制造商明知竞争对手的发明专利仍组织生产，销售商再将该产品投放市场。制造和销售环节分别会触及什么专利权边界？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国专利法",
+          "article_no": 11
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "multi_issue",
+        "reference_case_id": "patent_license_001"
+      }
+    },
+    {
+      "id": "multi_confusion_store",
+      "question": "新店同时模仿知名品牌名称、包装和门店装潢，并在同类商品上销售，导致消费者误认来源。应如何定性这种市场混淆行为？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 7
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "multi_issue",
+        "reference_case_id": "risk_unfair_competition_confusion_001"
+      }
+    },
+    {
+      "id": "multi_data_classification",
+      "question": "公司既保存普通运营数据，也保存可能影响公共安全的重要数据；建立分类分级、风险监测与保护措施时，首先应依据哪项数据安全制度？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国数据安全法",
+          "article_no": 21
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "multi_issue",
+        "reference_case_id": "dsl_data_classification_001"
+      }
+    },
+    {
+      "id": "multi_sensitive_processing",
+      "question": "健康档案和金融账户资料被用于用户画像。企业需要先判断这类信息的法定性质，再决定是否可以继续处理；适用的核心定义规则是什么？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 28
+        }
+      ],
+      "metadata": {
+        "perturbation_type": "multi_issue",
+        "reference_case_id": "pipl_sensitive_definition_001"
+      }
+    }
+  ]
+}
