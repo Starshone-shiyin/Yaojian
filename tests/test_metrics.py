@@ -1,4 +1,5 @@
 from yaojian.eval.metrics import (
+    acceptable_hit_at_10,
     case_metrics,
     expected_key,
     normalize_law_name,
@@ -68,3 +69,16 @@ def test_expected_with_label_matches_sub_article():
     )
     assert m.recall_at_5 == 1.0
     assert m.mrr_at_10 == 1.0
+
+
+def test_acceptable_hit_at_10():
+    expected = [E("法A", 1)]
+    acceptable = [E("法A", 99)]
+    # only acceptable item hit -> acceptable_hit 1, recall stays 0
+    hits = [H("法A", 99)]
+    assert acceptable_hit_at_10(expected, acceptable, hits) == 1.0
+    assert case_metrics(expected, hits).recall_at_10 == 0.0
+    # nothing hit
+    assert acceptable_hit_at_10(expected, acceptable, [H("法B", 1)]) == 0.0
+    # acceptable item beyond rank 10 doesn't count
+    assert acceptable_hit_at_10(expected, acceptable, [H("法B", i) for i in range(10)] + [H("法A", 99)]) == 0.0

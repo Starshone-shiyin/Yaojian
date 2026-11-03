@@ -1,0 +1,2708 @@
+{
+  "version": "legal_rag_eval_v1_normalized",
+  "status": "normalized_pending_human_legal_review",
+  "created_at": "2026-11-03",
+  "language": "zh-CN",
+  "rules": [
+    "开发集可用于调试；留出集不得用于提示词、权重、规则或锚点调优，只能在变更冻结后运行。",
+    "expected_evidence 为核心规范，作为检索召回分母；acceptable_evidence 为同样正确或可接受的关联规范，不计入分母。",
+    "鲁棒性集是开发集用例的扰动版本，应按 perturbation_type 分层报告，不应视为完全独立的新主题覆盖。",
+    "合同图谱用例的 claim.basis 与 defenses.basis 应能在 expected_evidence 或 acceptable_evidence 中找到。",
+    "本次核对不构成人工法律复核；留出集仍保留原有 draft_pending_legal_review 状态。"
+  ],
+  "source_files": {
+    "dev_cases": {
+      "file_name": "dev_cases.json",
+      "sha256": "9f9f7084a427009cf8c07d9f9bdac7960123be111c5363c9f83dffa0454f0cd0"
+    },
+    "heldout_v0_draft": {
+      "file_name": "heldout_v0_draft.json",
+      "sha256": "24de10c27ab139d92041a5c186767ffaec822c9025dff578e029368a55163596"
+    },
+    "robustness_cases": {
+      "file_name": "robustness_cases.json",
+      "sha256": "c1455e94fa5dbddfcb366150a7099a2c36b373636ccd8cfd1f0de511ed352300"
+    }
+  },
+  "case_counts": {
+    "original": {
+      "dev": 57,
+      "heldout": 26,
+      "robustness": 24,
+      "total": 107
+    },
+    "current": {
+      "dev": 56,
+      "heldout": 26,
+      "robustness": 24,
+      "total": 106
+    }
+  },
+  "legal_review": {
+    "source": "元典法律数据库（yuandian_law）",
+    "reference_date": "2026-11-03",
+    "scope": "核对全部原始核心证据、可接受证据及合同图谱依据的法条原文与题意；修复明确错配，并记录全部实质变更。",
+    "law_versions": {
+      "中华人民共和国个人信息保护法": {
+        "retrieved_title": "中华人民共和国个人信息保护法",
+        "validity": "现行有效",
+        "effective_date": "2021-11-01"
+      },
+      "个人信息出境标准合同办法": {
+        "retrieved_title": "个人信息出境标准合同办法",
+        "validity": "现行有效",
+        "effective_date": "2023-06-01"
+      },
+      "中华人民共和国数据安全法": {
+        "retrieved_title": "中华人民共和国数据安全法",
+        "validity": "现行有效",
+        "effective_date": "2021-09-01"
+      },
+      "数据出境安全评估办法": {
+        "retrieved_title": "数据出境安全评估办法",
+        "validity": "现行有效",
+        "effective_date": "2022-09-01"
+      },
+      "中华人民共和国民法典": {
+        "retrieved_title": "中华人民共和国民法典",
+        "validity": "现行有效",
+        "effective_date": "2021-01-01"
+      },
+      "中华人民共和国商标法": {
+        "retrieved_title": "中华人民共和国商标法(2019修正)",
+        "validity": "现行有效",
+        "effective_date": "2019-11-01"
+      },
+      "中华人民共和国专利法": {
+        "retrieved_title": "中华人民共和国专利法(2020修正)",
+        "validity": "现行有效",
+        "effective_date": "2021-06-01"
+      },
+      "中华人民共和国公司法": {
+        "retrieved_title": "中华人民共和国公司法(2023修订)",
+        "validity": "现行有效",
+        "effective_date": "2024-07-01"
+      },
+      "中华人民共和国增值税法": {
+        "retrieved_title": "中华人民共和国增值税法",
+        "validity": "现行有效",
+        "effective_date": "2026-01-01"
+      },
+      "中华人民共和国反垄断法": {
+        "retrieved_title": "中华人民共和国反垄断法(2022修正)",
+        "validity": "现行有效",
+        "effective_date": "2022-08-01"
+      },
+      "中华人民共和国反不正当竞争法": {
+        "retrieved_title": "中华人民共和国反不正当竞争法(2025修订)",
+        "validity": "现行有效",
+        "effective_date": "2025-10-15"
+      },
+      "中华人民共和国消费者权益保护法": {
+        "retrieved_title": "中华人民共和国消费者权益保护法(2013修正)",
+        "validity": "现行有效",
+        "effective_date": "2014-03-15"
+      },
+      "中华人民共和国劳动法": {
+        "retrieved_title": "中华人民共和国劳动法(2018修正)",
+        "validity": "现行有效",
+        "effective_date": "2018-12-29"
+      },
+      "中华人民共和国劳动争议调解仲裁法": {
+        "retrieved_title": "中华人民共和国劳动争议调解仲裁法",
+        "validity": "现行有效",
+        "effective_date": "2008-05-01"
+      },
+      "中华人民共和国著作权法": {
+        "retrieved_title": "中华人民共和国著作权法(2020修正)",
+        "validity": "现行有效",
+        "effective_date": "2021-06-01"
+      },
+      "中华人民共和国电子商务法": {
+        "retrieved_title": "中华人民共和国电子商务法",
+        "validity": "现行有效",
+        "effective_date": "2019-01-01"
+      }
+    }
+  },
+  "audit": {
+    "original_duplicate_ids": 0,
+    "original_exact_duplicate_questions": 0,
+    "original_missing_expected_evidence": 0,
+    "repaired_robustness_references": 8,
+    "dropped_case_ids": [
+      "risk_labor_dispatch_001"
+    ],
+    "changes": [
+      {
+        "type": "reference_repair",
+        "split": "robustness",
+        "case_id": "colloquial_trade_secret",
+        "field": "metadata.reference_case_id",
+        "from": "risk_trade_secret_001",
+        "to": "risk_unfair_competition_trade_secret_001",
+        "reason": "原引用 ID 在开发集中不存在；按相同核心证据及题意匹配唯一开发集用例。"
+      },
+      {
+        "type": "reference_repair",
+        "split": "robustness",
+        "case_id": "colloquial_related_transaction",
+        "field": "metadata.reference_case_id",
+        "from": "company_related_transaction_001",
+        "to": "risk_company_related_transaction_001",
+        "reason": "原引用 ID 在开发集中不存在；按相同核心证据及题意匹配唯一开发集用例。"
+      },
+      {
+        "type": "reference_repair",
+        "split": "robustness",
+        "case_id": "colloquial_false_invoice",
+        "field": "metadata.reference_case_id",
+        "from": "tax_false_invoice_001",
+        "to": "risk_vat_false_invoice_001",
+        "reason": "原引用 ID 在开发集中不存在；按相同核心证据及题意匹配唯一开发集用例。"
+      },
+      {
+        "type": "reference_repair",
+        "split": "robustness",
+        "case_id": "colloquial_patent_license",
+        "field": "metadata.reference_case_id",
+        "from": "patent_license_001",
+        "to": "risk_patent_infringement_001",
+        "reason": "原引用 ID 在开发集中不存在；按相同核心证据及题意匹配唯一开发集用例。"
+      },
+      {
+        "type": "reference_repair",
+        "split": "robustness",
+        "case_id": "term_trade_secret",
+        "field": "metadata.reference_case_id",
+        "from": "risk_trade_secret_001",
+        "to": "risk_unfair_competition_trade_secret_001",
+        "reason": "原引用 ID 在开发集中不存在；按相同核心证据及题意匹配唯一开发集用例。"
+      },
+      {
+        "type": "reference_repair",
+        "split": "robustness",
+        "case_id": "term_related_transaction",
+        "field": "metadata.reference_case_id",
+        "from": "company_related_transaction_001",
+        "to": "risk_company_related_transaction_001",
+        "reason": "原引用 ID 在开发集中不存在；按相同核心证据及题意匹配唯一开发集用例。"
+      },
+      {
+        "type": "reference_repair",
+        "split": "robustness",
+        "case_id": "term_false_invoice",
+        "field": "metadata.reference_case_id",
+        "from": "tax_false_invoice_001",
+        "to": "risk_vat_false_invoice_001",
+        "reason": "原引用 ID 在开发集中不存在；按相同核心证据及题意匹配唯一开发集用例。"
+      },
+      {
+        "type": "reference_repair",
+        "split": "robustness",
+        "case_id": "multi_patent_sales",
+        "field": "metadata.reference_case_id",
+        "from": "patent_license_001",
+        "to": "risk_patent_infringement_001",
+        "reason": "原引用 ID 在开发集中不存在；按相同核心证据及题意匹配唯一开发集用例。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "pipl_data_export_conditions_001",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 38
+          },
+          {
+            "law_name": "个人信息出境标准合同办法",
+            "article_no": 5
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 38
+          }
+        ],
+        "reason": "个保法第38条直接规定出境条件；标准合同办法第5条规定出境前影响评估，作为关联依据而不列为核心条件。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "pipl_data_export_conditions_001",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "个人信息出境标准合同办法",
+            "article_no": 5
+          }
+        ],
+        "reason": "个保法第38条直接规定出境条件；标准合同办法第5条规定出境前影响评估，作为关联依据而不列为核心条件。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "cross_law_export_assessment_001",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "数据出境安全评估办法",
+            "article_no": 5
+          },
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 55
+          }
+        ],
+        "to": [
+          {
+            "law_name": "数据出境安全评估办法",
+            "article_no": 5
+          }
+        ],
+        "reason": "评估办法第5条直接列举数据出境风险自评估事项；个保法第55条是个人信息保护影响评估的一般规定。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "cross_law_export_assessment_001",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 55
+          }
+        ],
+        "reason": "评估办法第5条直接列举数据出境风险自评估事项；个保法第55条是个人信息保护影响评估的一般规定。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_data_export_overseas_001",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 40
+          }
+        ],
+        "reason": "个保法第40条规定达到数量门槛的处理者出境须通过安全评估，与评估办法第4条相互衔接。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_algorithm_bias_001",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 24
+          },
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 48
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 24
+          }
+        ],
+        "reason": "第24条直接规定自动化决策的透明、公平、公正和说明拒绝权；第48条仅为处理规则解释说明的一般权利。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_algorithm_bias_001",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "中华人民共和国个人信息保护法",
+            "article_no": 48
+          }
+        ],
+        "reason": "第24条直接规定自动化决策的透明、公平、公正和说明拒绝权；第48条仅为处理规则解释说明的一般权利。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_property_management_001",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 271
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 282
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 278
+          }
+        ],
+        "reason": "第278条第（八）项直接规定利用共有部分经营须由业主共同决定；第271、282条分别涉及共有权和收益归属。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_property_management_001",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 271
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 282
+          }
+        ],
+        "reason": "第278条第（八）项直接规定利用共有部分经营须由业主共同决定；第271、282条分别涉及共有权和收益归属。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_company_related_transaction_001",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 180
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 182
+          }
+        ],
+        "reason": "第182条直接规定董监高与本公司交易的报告和决议程序；第180条为忠实义务的一般条款。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_company_related_transaction_001",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 180
+          }
+        ],
+        "reason": "第182条直接规定董监高与本公司交易的报告和决议程序；第180条为忠实义务的一般条款。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "robustness_cases",
+        "case_id": "colloquial_related_transaction",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 180
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 182
+          }
+        ],
+        "reason": "与开发集参考用例同步：自我交易的具体程序规则为第182条，第180条为一般忠实义务。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "robustness_cases",
+        "case_id": "colloquial_related_transaction",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 180
+          }
+        ],
+        "reason": "与开发集参考用例同步：自我交易的具体程序规则为第182条，第180条为一般忠实义务。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "robustness_cases",
+        "case_id": "term_related_transaction",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 180
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 182
+          }
+        ],
+        "reason": "与开发集参考用例同步：自我交易的具体程序规则为第182条，第180条为一般忠实义务。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "robustness_cases",
+        "case_id": "term_related_transaction",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 180
+          }
+        ],
+        "reason": "与开发集参考用例同步：自我交易的具体程序规则为第182条，第180条为一般忠实义务。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_company_share_transfer_001",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 86
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 84
+          }
+        ],
+        "reason": "第84条规定有限公司股东对外转让时通知其他股东及优先购买权；第86条规定转让后书面通知公司并请求变更名册。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_company_information_disclosure_001",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 57
+          },
+          {
+            "law_name": "中华人民共和国公司法",
+            "article_no": 110
+          }
+        ],
+        "reason": "第209条直接涉及财务会计报告送交或置备查阅；第57、110条分别补充有限公司和股份公司的股东查阅权。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_vat_tax_rate_misapply_001",
+        "field": "expected_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国增值税法",
+            "article_no": 10
+          },
+          {
+            "law_name": "中华人民共和国增值税法",
+            "article_no": 12
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国增值税法",
+            "article_no": 10
+          }
+        ],
+        "reason": "第10条直接规定13%与9%税率适用范围；第12条处理两项以上应税交易未分别核算，不是单一货物错用税率的直接依据。"
+      },
+      {
+        "type": "legal_evidence_correction",
+        "split": "dev_cases",
+        "case_id": "risk_vat_tax_rate_misapply_001",
+        "field": "acceptable_evidence",
+        "from": [],
+        "to": [],
+        "reason": "第10条直接规定13%与9%税率适用范围；第12条处理两项以上应税交易未分别核算，不是单一货物错用税率的直接依据。"
+      },
+      {
+        "type": "claim_graph_consistency",
+        "split": "heldout",
+        "case_id": "ho_c11_buyer_lets_loss_grow",
+        "field": "acceptable_evidence",
+        "from": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 592
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 584
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 582
+          }
+        ],
+        "to": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 592
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 584
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 582
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 577
+          }
+        ],
+        "reason": "claim.basis 已列入第577条，但证据列表遗漏；补为可接受证据，不改变核心证据分母。"
+      },
+      {
+        "type": "case_drop",
+        "split": "dev",
+        "case_id": "risk_labor_dispatch_001",
+        "field": "case",
+        "from": {
+          "id": "risk_labor_dispatch_001",
+          "question": "某公司长期通过劳务派遣形式使用员工从事核心岗位工作，该做法是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 509
+            }
+          ],
+          "notes": "企业用工合规场景（结合劳动法延伸）"
+        },
+        "to": null,
+        "reason": "唯一金标为民法典第509条（合同全面履行），不能回答劳务派遣岗位限制；所需劳动合同法条文不在现有语料范围，避免保留不可作答的错误金标题。"
+      }
+    ]
+  },
+  "splits": {
+    "dev": {
+      "source": "rag_eval_cases.json",
+      "dropped_ids": [
+        "standard_minimum_necessary_001",
+        "standard_personal_info_scope_001",
+        "standard_query_right_001",
+        "risk_labor_dispatch_001"
+      ],
+      "cases": [
+        {
+          "id": "pipl_principles_001",
+          "question": "个人信息保护的核心原则是什么？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 5
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 6
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 7
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 8
+            }
+          ],
+          "notes": "期望命中第五条、第六条、第七条、第八条，回答包含核心原则关键词"
+        },
+        {
+          "id": "pipl_sensitive_definition_001",
+          "question": "什么是敏感个人信息？请举例。",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            }
+          ],
+          "notes": "期望命中第二十八条，答案列出典型敏感信息类型"
+        },
+        {
+          "id": "pipl_consent_withdrawal_001",
+          "question": "用户撤回同意后，个人信息处理者应该怎么做？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 15
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 16
+            }
+          ],
+          "notes": "期望命中第十五、十六条"
+        },
+        {
+          "id": "pipl_data_export_conditions_001",
+          "question": "个人信息出境需要具备哪些条件？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 38
+            }
+          ],
+          "notes": "核心为个人信息保护法第三十八条；标准合同办法第五条为影响评估的关联依据，不计入核心证据。",
+          "acceptable_evidence": [
+            {
+              "law_name": "个人信息出境标准合同办法",
+              "article_no": 5
+            }
+          ]
+        },
+        {
+          "id": "dsl_data_classification_001",
+          "question": "数据安全法对数据分类分级有何要求？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国数据安全法",
+              "article_no": 21
+            }
+          ],
+          "notes": "限定在数据安全法内检索"
+        },
+        {
+          "id": "data_export_contract_trigger_001",
+          "question": "个人信息出境标准合同在什么情况下需要重新评估？",
+          "expected_evidence": [
+            {
+              "law_name": "个人信息出境标准合同办法",
+              "article_no": 8
+            }
+          ],
+          "notes": "限定于标准合同办法"
+        },
+        {
+          "id": "cross_law_export_assessment_001",
+          "question": "数据出境安全评估应当重点评估哪些内容？",
+          "expected_evidence": [
+            {
+              "law_name": "数据出境安全评估办法",
+              "article_no": 5
+            }
+          ],
+          "notes": "核心为数据出境安全评估办法第五条；个人信息保护法第五十五条为可接受的关联依据。",
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 55
+            }
+          ]
+        },
+        {
+          "id": "risk_app_location_ads_002",
+          "question": "某APP在未弹窗告知用户的情况下收集精准定位信息，并将该信息用于广告推荐，是否存在个人信息合规风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 13
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 17
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 29
+            }
+          ],
+          "notes": "高风险场景：精准位置属于敏感信息，未告知且用于广告，违反个保法第13、17、28、29条"
+        },
+        {
+          "id": "risk_employee_facial_001",
+          "question": "某公司在员工入口处安装人脸识别考勤机，未告知员工人脸信息用途和存储期限，是否存在法律风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 17
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 29
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 30
+            }
+          ],
+          "notes": "人脸属于敏感信息，必须单独告知并获取同意"
+        },
+        {
+          "id": "risk_data_export_overseas_001",
+          "question": "某跨境电商平台处理超过100万用户个人信息，并将用户订单数据（包含姓名、电话、地址）传输给境外云服务商用于订单处理，未申报数据出境安全评估，是否合规？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 38
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 39
+            },
+            {
+              "law_name": "数据出境安全评估办法",
+              "article_no": 4
+            }
+          ],
+          "notes": "处理超过100万用户个人信息的数据出境须申报安全评估",
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 40
+            }
+          ]
+        },
+        {
+          "id": "risk_chatbot_training_001",
+          "question": "某公司用客服聊天记录（包含用户姓名、手机号、咨询内容）训练AI客服模型，未获得用户明确同意，是否违规？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 6
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 14
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 13
+            }
+          ],
+          "notes": "聊天记录含个人信息，用于训练属于新目的，需重新同意"
+        },
+        {
+          "id": "risk_privacy_policy_sharing_001",
+          "question": "某APP隐私政策中未写明会向第三方广告平台共享用户信息，但实际发生了共享，是否违规？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 17
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 23
+            }
+          ],
+          "notes": "共享第三方必须告知并取得同意"
+        },
+        {
+          "id": "risk_employee_data_export_001",
+          "question": "某公司员工私自将100万条客户名单（包含联系方式）导出并出售给竞争对手，公司应承担什么风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 9
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 51
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 57
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 66
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 69
+            }
+          ],
+          "notes": "公司对内部人员行为负有管理责任，需证明已采取合理保护措施"
+        },
+        {
+          "id": "risk_third_party_marketing_001",
+          "question": "某公司将用户手机号（未脱敏）提供给营销公司用于电话推销，未获得用户明示同意，是否违法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 14
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 23
+            }
+          ],
+          "notes": "向第三方提供个人信息必须明示同意"
+        },
+        {
+          "id": "risk_algorithm_bias_001",
+          "question": "某招聘平台使用AI算法筛选简历，系统对特定地区求职者给出明显更低的评分，是否涉及算法歧视风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 24
+            }
+          ],
+          "notes": "自动化决策应保证透明和公平，用户有权拒绝",
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 48
+            }
+          ]
+        },
+        {
+          "id": "risk_children_data_001",
+          "question": "某儿童游戏APP收集儿童（8-12岁）的位置、设备信息，仅用普通用户协议征得家长同意，是否合规？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 29
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 31
+            }
+          ],
+          "notes": "儿童信息属敏感信息，须监护人明示同意"
+        },
+        {
+          "id": "risk_data_breach_notification_001",
+          "question": "某公司服务器被攻击，100万条用户个人信息泄露，公司未及时通知用户，是否存在违规风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 57
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 66
+            }
+          ],
+          "notes": "发生泄露应及时通知用户和履行个人信息保护职责的部门"
+        },
+        {
+          "id": "risk_ai_medical_training_export_001",
+          "question": "某AI医疗公司使用包含患者病历的数据训练模型，并将训练数据同步至境外服务器进行计算，已取得用户一般同意但未单独告知出境，是否合规？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 29
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 38
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 39
+            }
+          ],
+          "notes": "复合风险：敏感个人信息 + 数据出境"
+        },
+        {
+          "id": "risk_user_profile_overuse_001",
+          "question": "某电商平台基于用户浏览记录分析消费能力，并将该结果用于差异化定价（价格歧视），是否存在法律风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 24
+            }
+          ],
+          "notes": "算法治理风险典型案例"
+        },
+        {
+          "id": "risk_data_minimization_violation_001",
+          "question": "某APP在注册时要求用户填写职业、收入、婚姻状况等信息，但其核心功能仅为天气查询，该行为是否合规？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 6
+            }
+          ],
+          "notes": "最小必要原则测试"
+        },
+        {
+          "id": "risk_compliant_case_001",
+          "question": "某APP明确告知用户收集位置信息用于导航服务，并取得单独同意，且用户可随时关闭定位权限，该行为是否合规？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 13
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 17
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 29
+            }
+          ],
+          "notes": "低风险/合规反例（用于防止模型过度判定风险）"
+        },
+        {
+          "id": "risk_gray_area_ai_training_001",
+          "question": "某公司使用已匿名化的用户行为数据训练推荐算法，但未明确说明是否可被重新识别，该行为是否存在风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 4
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 6
+            }
+          ],
+          "notes": "灰区问题（测试模型推理能力）"
+        },
+        {
+          "id": "risk_contract_auto_renewal_001",
+          "question": "某视频平台在会员协议中约定自动续费，但未在扣费前以显著方式提醒用户，该条款是否有效？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 496
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 497
+            }
+          ],
+          "notes": "互联网平台自动续费典型合规风险"
+        },
+        {
+          "id": "risk_data_leak_contract_001",
+          "question": "某企业与第三方签订数据处理协议，但未约定数据泄露责任分配，发生泄露后责任如何认定？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 509
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 577
+            }
+          ],
+          "notes": "数据处理协议典型风险"
+        },
+        {
+          "id": "risk_property_management_001",
+          "question": "物业公司未经业主同意，将小区公共区域出租用于广告经营，是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 278
+            }
+          ],
+          "notes": "核心为民法典第二百七十八条；共有权与经营收益归属可结合第二百七十一、二百八十二条。",
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 271
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 282
+            }
+          ]
+        },
+        {
+          "id": "risk_tort_product_liability_001",
+          "question": "某电商平台销售的商品存在质量缺陷导致消费者受伤，平台是否需要承担责任？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1203
+            }
+          ],
+          "notes": "电商平台责任典型案例"
+        },
+        {
+          "id": "risk_trademark_infringement_001",
+          "question": "某企业在未获得授权的情况下，在其产品包装上使用与知名品牌高度相似的商标标识，是否构成侵权？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国商标法",
+              "article_no": 57
+            }
+          ],
+          "notes": "典型商标近似侵权场景"
+        },
+        {
+          "id": "risk_trademark_generic_name_001",
+          "question": "某企业将行业通用名称注册为商标并独占使用，是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国商标法",
+              "article_no": 11
+            }
+          ],
+          "notes": "商标显著性常见问题"
+        },
+        {
+          "id": "risk_trademark_non_use_001",
+          "question": "某公司注册商标后连续三年未实际使用，该商标是否存在被撤销风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国商标法",
+              "article_no": 49
+            }
+          ],
+          "notes": "商标管理典型风险"
+        },
+        {
+          "id": "risk_patent_infringement_001",
+          "question": "某企业在未取得专利许可的情况下生产并销售他人已授权的发明专利产品，是否构成侵权？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国专利法",
+              "article_no": 11
+            }
+          ],
+          "notes": "专利侵权基础场景"
+        },
+        {
+          "id": "risk_patent_employee_invention_001",
+          "question": "公司员工在履行职务过程中完成的技术成果，专利权应归谁所有？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国专利法",
+              "article_no": 6
+            }
+          ],
+          "notes": "企业研发管理核心问题"
+        },
+        {
+          "id": "risk_patent_invalid_001",
+          "question": "某企业申请的专利技术在申请日前已被公开，该专利是否存在被宣告无效的风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国专利法",
+              "article_no": 22
+            }
+          ],
+          "notes": "专利稳定性核心风险"
+        },
+        {
+          "id": "risk_company_capital_contribution_001",
+          "question": "某公司股东认缴出资后未按约定期限实际缴纳出资，该股东需要承担什么责任？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 49
+            }
+          ],
+          "notes": "认缴制下常见风险"
+        },
+        {
+          "id": "risk_company_illegal_dividend_001",
+          "question": "公司在未弥补亏损的情况下向股东分配利润，该行为是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 210
+            }
+          ],
+          "notes": "财务合规核心问题"
+        },
+        {
+          "id": "risk_company_related_transaction_001",
+          "question": "公司董事未经批准与公司进行交易并从中获利，该行为是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 182
+            }
+          ],
+          "notes": "核心为公司法第一百八十二条；第一百八十条为忠实义务的一般依据。",
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 180
+            }
+          ]
+        },
+        {
+          "id": "risk_company_share_transfer_001",
+          "question": "有限责任公司股东对外转让股权，未通知其他股东，是否有效？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 84
+            }
+          ],
+          "notes": "核心为公司法第八十四条。未依法通知主要涉及其他股东优先购买权，不应仅凭该事实直接断言转让合同无效。"
+        },
+        {
+          "id": "risk_company_personality_denial_001",
+          "question": "公司股东滥用公司法人独立地位逃避债务，是否需要承担连带责任？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 23
+            }
+          ],
+          "notes": "公司法核心高风险场景"
+        },
+        {
+          "id": "risk_company_information_disclosure_001",
+          "question": "公司拒绝向股东提供财务报表等资料，是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 209
+            }
+          ],
+          "notes": "核心为公司法第二百零九条；股东查阅权另按公司类型适用第五十七条或第一百一十条。",
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 57
+            },
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 110
+            }
+          ]
+        },
+        {
+          "id": "risk_vat_false_invoice_001",
+          "question": "某企业通过虚开发票抵扣增值税进项税额，该行为是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 34
+            },
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 37
+            }
+          ],
+          "notes": "税务稽查重点领域"
+        },
+        {
+          "id": "risk_vat_input_deduction_001",
+          "question": "企业取得的餐饮发票是否可以用于抵扣增值税进项税额？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 22
+            }
+          ],
+          "notes": "常见财务误区"
+        },
+        {
+          "id": "risk_vat_tax_rate_misapply_001",
+          "question": "某企业将适用13%税率的货物按9%税率开具发票，是否存在风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 10
+            }
+          ],
+          "notes": "税率适用错误典型场景",
+          "acceptable_evidence": []
+        },
+        {
+          "id": "risk_vat_no_invoice_income_001",
+          "question": "企业取得收入但未开具发票，也未申报纳税，该行为是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 3
+            },
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 34
+            },
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 37
+            }
+          ],
+          "notes": "税务高风险行为"
+        },
+        {
+          "id": "risk_vat_export_refund_001",
+          "question": "企业在出口退税中虚报出口金额以获取更多退税，是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 37
+            }
+          ],
+          "notes": "出口企业重点风险"
+        },
+        {
+          "id": "risk_vat_mixed_sales_001",
+          "question": "企业同时销售货物并提供安装服务，但未区分收入统一按低税率纳税，是否存在风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 12
+            },
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 13
+            }
+          ],
+          "notes": "业务复杂企业常见问题"
+        },
+        {
+          "id": "risk_antitrust_price_fixing_001",
+          "question": "多家同行企业通过行业会议约定统一提高产品价格，该行为是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反垄断法",
+              "article_no": 17
+            }
+          ],
+          "notes": "典型横向垄断行为"
+        },
+        {
+          "id": "risk_antitrust_market_dominance_001",
+          "question": "某互联网平台在具有市场支配地位的情况下，对商家实施“二选一”排他合作要求，是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反垄断法",
+              "article_no": 22
+            }
+          ],
+          "notes": "平台经济典型案例"
+        },
+        {
+          "id": "risk_antitrust_concentration_001",
+          "question": "两家大型企业合并但未依法进行经营者集中申报，是否存在风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反垄断法",
+              "article_no": 26
+            }
+          ],
+          "notes": "并购交易关键风险"
+        },
+        {
+          "id": "risk_unfair_competition_false_promotion_001",
+          "question": "某企业在广告中虚构产品功能和效果以吸引消费者，该行为是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 9
+            }
+          ],
+          "notes": "广告合规核心风险"
+        },
+        {
+          "id": "risk_unfair_competition_trade_secret_001",
+          "question": "员工离职后将原公司客户名单带至新公司使用，是否构成违法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 10
+            }
+          ],
+          "notes": "企业数据资产保护关键问题"
+        },
+        {
+          "id": "risk_unfair_competition_confusion_001",
+          "question": "某商家使用与知名品牌近似的店铺名称和装修风格，导致消费者误认，该行为是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 7
+            }
+          ],
+          "notes": "品牌竞争常见问题"
+        },
+        {
+          "id": "positive_company_capital_contribution_001",
+          "question": "某公司股东按照公司章程约定按期足额缴纳出资，是否存在法律风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 49
+            }
+          ],
+          "notes": "标准合规行为"
+        },
+        {
+          "id": "positive_company_dividend_001",
+          "question": "公司在弥补亏损并提取法定公积金后依法向股东分配利润，该行为是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 210
+            }
+          ],
+          "notes": "财务合规正例"
+        },
+        {
+          "id": "positive_vat_compliance_001",
+          "question": "企业如实申报收入并依法开具增值税发票，是否存在税务风险？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 3
+            },
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 34
+            }
+          ],
+          "notes": "税务合规标准行为"
+        },
+        {
+          "id": "positive_vat_deduction_001",
+          "question": "企业取得合法有效的增值税专用发票并用于生产经营活动，是否可以抵扣进项税额？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 14
+            },
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 22
+            }
+          ],
+          "notes": "发票合规场景"
+        },
+        {
+          "id": "positive_antitrust_independent_pricing_001",
+          "question": "企业根据自身成本和市场情况独立制定产品价格，未与竞争对手协商，是否合法？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反垄断法",
+              "article_no": 17
+            }
+          ],
+          "notes": "反垄断合规示范"
+        },
+        {
+          "id": "positive_unfair_competition_true_ad_001",
+          "question": "企业在广告中真实描述产品性能且无夸大或虚假内容，是否构成不正当竞争？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 9
+            }
+          ],
+          "notes": "广告合规正例"
+        }
+      ]
+    },
+    "heldout": {
+      "version": "heldout_v0_draft",
+      "status": "draft_pending_legal_review",
+      "rules": [
+        "Held-out set: never used for tuning prompts, weights, rules or anchors. Only run after a change is frozen.",
+        "expected_evidence = core norms (recall denominator). acceptable_evidence = also-correct norms, not in the denominator.",
+        "Questions are written in lay language on purpose; statutory wording is avoided.",
+        "Every article number was checked against data/corpus text on 2026-11-03."
+      ],
+      "cases": [
+        {
+          "id": "ho_r01_ai_face_swap_ad",
+          "track": "retrieval",
+          "question": "一家小公司用AI把某个明星的脸换到自己拍的广告视频里，用来推广产品，没有跟明星本人打过招呼，这样做有什么问题？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1019
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 9
+            }
+          ],
+          "notes": "肖像权：利用信息技术手段伪造、未经同意使用肖像。"
+        },
+        {
+          "id": "ho_r02_voice_clone_pack",
+          "track": "retrieval",
+          "question": "有人把一位配音演员公开作品里的声音拿去训练AI，做成语音包在网上卖，配音演员能主张什么权利？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1023
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1019
+            }
+          ],
+          "notes": "声音参照适用肖像权保护；著作权（表演者权）另议，库中未纳入相关邻接权条文作为核心。"
+        },
+        {
+          "id": "ho_r03_fake_import_formula",
+          "track": "retrieval",
+          "question": "网店卖的“原装进口奶粉”后来查出是国内贴牌的，买家除了退款还能多要多少钱？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国消费者权益保护法",
+              "article_no": 55
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国消费者权益保护法",
+              "article_no": 24
+            }
+          ],
+          "notes": "欺诈三倍增加赔偿，不足五百元按五百元。"
+        },
+        {
+          "id": "ho_r04_unpaid_overtime",
+          "track": "retrieval",
+          "question": "老板让我们每天多干三个小时，周末也经常叫回来上班，但从来不给加班费，可以要求补发吗，按什么标准？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国劳动法",
+              "article_no": 44
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国劳动法",
+              "article_no": 41
+            },
+            {
+              "law_name": "中华人民共和国劳动法",
+              "article_no": 91
+            }
+          ],
+          "notes": "语料缺《劳动合同法》，以《劳动法》为准。"
+        },
+        {
+          "id": "ho_r05_wage_arbitration_deadline",
+          "track": "retrieval",
+          "question": "离职时公司欠了我两个月工资，过了一年多我才想起来去申请劳动仲裁，现在还来得及吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国劳动争议调解仲裁法",
+              "article_no": 27
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国劳动法",
+              "article_no": 50
+            }
+          ],
+          "notes": "仲裁时效一年；拖欠劳动报酬的，劳动关系终止后应自终止之日起一年内提出（第四款）。可能争点：时效是否中断或中止。"
+        },
+        {
+          "id": "ho_r06_neighbor_camera",
+          "track": "retrieval",
+          "question": "对门邻居在门口装了个摄像头，正好对着我家大门，进出都被拍得清清楚楚，我能让他拆掉吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1032
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1033
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1034
+            }
+          ],
+          "notes": "隐私权、私密空间与私人生活安宁。"
+        },
+        {
+          "id": "ho_r07_quote_sheet_poaching",
+          "track": "retrieval",
+          "question": "销售主管离职时把公司的客户报价单和底价表拷走了，入职竞争对手后专挑我们的老客户压价抢单，公司该怎么追究？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 10
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 22
+            }
+          ],
+          "notes": "语料为反不正当竞争法现行文本，商业秘密条文为第十条（与2019年版第九条编号不同）。刑法侵犯商业秘密罪未作为核心。"
+        },
+        {
+          "id": "ho_r08_one_char_brand",
+          "track": "retrieval",
+          "question": "有人在电商平台上卖和我们牌子只差一个字的同类小家电，包装也很像，顾客经常买错，这算侵权吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国商标法",
+              "article_no": 57
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国商标法",
+              "article_no": 63
+            },
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 7
+            }
+          ],
+          "notes": "近似商标、类似商品、容易导致混淆。包装近似亦可能构成反不正当竞争法第七条混淆行为（已核对原文）。"
+        },
+        {
+          "id": "ho_r09_article_reposting",
+          "track": "retrieval",
+          "question": "我写的长文被一个自媒体号整篇搬运过去，没署我的名，还开了打赏，我能要求赔偿吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国著作权法",
+              "article_no": 53
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国著作权法",
+              "article_no": 52
+            },
+            {
+              "law_name": "中华人民共和国著作权法",
+              "article_no": 10
+            }
+          ],
+          "notes": "未经许可通过信息网络向公众传播；署名权见第五十二条、第十条。"
+        },
+        {
+          "id": "ho_r10_platform_fake_heater",
+          "track": "retrieval",
+          "question": "在购物平台买的取暖器用了几天就起火烧坏了家具，后来发现这家店之前被投诉过很多次，平台一直没处理，平台要不要一起赔？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国电子商务法",
+              "article_no": 38
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1203
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1184
+            }
+          ],
+          "notes": "平台知道或应当知道而未采取必要措施的连带责任。"
+        },
+        {
+          "id": "ho_r11_unpaid_subscribed_capital",
+          "track": "retrieval",
+          "question": "一家公司欠我们货款还不上，它的股东注册时认缴了一千万但一分钱没实缴，我们能直接找股东要钱吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 54
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 49
+            }
+          ],
+          "notes": "2023年修订公司法：不能清偿到期债务时要求未届期股东提前缴纳出资（入库后归公司）。"
+        },
+        {
+          "id": "ho_r12_rider_injures_pedestrian",
+          "track": "retrieval",
+          "question": "外卖骑手送餐路上闯红灯把行人撞伤了，医药费和误工费该找骑手本人还是找他所在的公司？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1191
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1165
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1179
+            }
+          ],
+          "notes": "用人单位责任；骑手与平台/站点的用工关系是潜在争点。"
+        },
+        {
+          "id": "ho_r13_ebike_battery_fire",
+          "track": "retrieval",
+          "question": "新买的电动车充电时电池爆炸把人烧伤了，是该找卖车的门店赔还是找生产厂家赔？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1203
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1202
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1179
+            }
+          ],
+          "notes": "产品责任，被侵权人可选择生产者或销售者。"
+        },
+        {
+          "id": "ho_r14_restaurant_rumor",
+          "track": "retrieval",
+          "question": "有网友在微博上说某家餐馆用地沟油做菜，配了几张不知道哪来的图，餐馆生意一落千丈，餐馆能告他吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1024
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 1165
+            }
+          ],
+          "notes": "法人名誉权（民事主体享有名誉权）。"
+        },
+        {
+          "id": "ho_c01_late_delivery_lost_season",
+          "track": "contract_graph",
+          "question": "我们和服装厂签合同订了一批羽绒服，约定10月1日前交货，结果拖到12月底才交，冬季销售旺季都过去了，货只能打折卖。我们能要求赔偿本来能赚到的利润吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 577
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 584
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 583
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 563
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 591
+            }
+          ],
+          "claim": {
+            "request": "买方请求卖方赔偿可得利益损失",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 577
+              },
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 584
+              }
+            ],
+            "elements": [
+              "合同有效成立",
+              "卖方违约（迟延交付）",
+              "买方受有损失（含可得利益）",
+              "违约与损失之间有因果关系",
+              "损失在订约时可预见"
+            ],
+            "defenses": [
+              {
+                "name": "减损规则",
+                "basis": {
+                  "law_name": "中华人民共和国民法典",
+                  "article_no": 591
+                }
+              }
+            ],
+            "potential_issues": [
+              "卖方订约时是否知道货物用于冬季转售（可预见性）",
+              "利润损失的计算与证明"
+            ]
+          }
+        },
+        {
+          "id": "ho_c02_lockdown_force_majeure",
+          "track": "contract_graph",
+          "question": "供货商说他们所在的城市突然封控，工厂停工，所以没法按期交货，要求免责。可是封控是在约定交货日之后一周才开始的，我们能不接受吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 590
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 577
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 563
+            }
+          ],
+          "claim": {
+            "request": "买方拒绝卖方的不可抗力免责主张，请求承担违约责任",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 577
+              }
+            ],
+            "elements": [
+              "合同有效成立",
+              "卖方未按期交货"
+            ],
+            "defenses": [
+              {
+                "name": "不可抗力免责",
+                "basis": {
+                  "law_name": "中华人民共和国民法典",
+                  "article_no": 590
+                },
+                "expected_status": "不成立：迟延履行后发生不可抗力的，不免除违约责任"
+              }
+            ],
+            "potential_issues": [
+              "封控开始时间与约定交货日的先后",
+              "卖方是否及时通知并提供证明"
+            ]
+          }
+        },
+        {
+          "id": "ho_c03_excessive_penalty",
+          "track": "contract_graph",
+          "question": "装修合同里写着业主逾期付款要付工程总价50%的违约金。业主晚付了10天尾款，装修公司就要几十万违约金，这个能少付吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 585
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 577
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 579
+            }
+          ],
+          "claim": {
+            "request": "业主请求调减违约金",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 585
+              }
+            ],
+            "elements": [
+              "存在违约金约定",
+              "业主违约（迟延付款）",
+              "约定违约金过分高于造成的损失",
+              "业主提出调减请求"
+            ],
+            "defenses": [],
+            "potential_issues": [
+              "装修公司实际损失的举证",
+              "何为“过分高于”（司法解释中的参考比例未入库）"
+            ]
+          }
+        },
+        {
+          "id": "ho_c04_deposit_and_penalty",
+          "track": "contract_graph",
+          "question": "买家交了2万元定金后反悔不买了，卖家说定金不退，还要按合同另外再付5万违约金，两样都能要吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 587
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 588
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 586
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 585
+            }
+          ],
+          "claim": {
+            "request": "卖方请求没收定金并支付违约金",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 587
+              },
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 585
+              }
+            ],
+            "elements": [
+              "定金合同成立（实际交付）",
+              "给付定金方不履行致使不能实现合同目的",
+              "存在违约金约定"
+            ],
+            "defenses": [
+              {
+                "name": "定金与违约金择一适用",
+                "basis": {
+                  "law_name": "中华人民共和国民法典",
+                  "article_no": 588
+                },
+                "expected_status": "成立：只能选择其一，损失超过定金的可另行请求"
+              }
+            ],
+            "potential_issues": [
+              "定金数额是否超过主合同标的额20%"
+            ]
+          }
+        },
+        {
+          "id": "ho_c05_late_quality_notice",
+          "track": "contract_graph",
+          "question": "公司采购了一批零件，合同约定到货15天内验货，我们半年后组装时才发现大部分尺寸不对，找卖家退货，卖家说早过了验货期，不认了。还有办法吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 621
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 620
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 617
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 582
+            }
+          ],
+          "claim": {
+            "request": "买方请求退货或承担违约责任",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 617
+              },
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 582
+              }
+            ],
+            "elements": [
+              "买卖合同有效",
+              "标的物质量（尺寸）不符合约定",
+              "买方在检验期限内通知出卖人"
+            ],
+            "defenses": [
+              {
+                "name": "检验期届满视为合格",
+                "basis": {
+                  "law_name": "中华人民共和国民法典",
+                  "article_no": 621
+                },
+                "expected_status": "原则上成立；例外：出卖人知道或应当知道不符合约定的不受通知时间限制"
+              }
+            ],
+            "potential_issues": [
+              "卖方是否明知尺寸不符",
+              "约定15天检验期对隐蔽瑕疵是否合理"
+            ]
+          }
+        },
+        {
+          "id": "ho_c06_tenant_stops_paying",
+          "track": "contract_graph",
+          "question": "租客已经三个月没交房租了，打电话也不接，我想把房子收回来，还要他把欠的租金补上，应该怎么做？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 722
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 579
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 566
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 563
+            }
+          ],
+          "claim": {
+            "request": "出租人解除租赁合同并请求支付欠付租金",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 722
+              },
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 579
+              }
+            ],
+            "elements": [
+              "租赁合同有效",
+              "承租人无正当理由未支付租金",
+              "出租人催告在合理期限内支付",
+              "承租人逾期仍不支付"
+            ],
+            "defenses": [],
+            "potential_issues": [
+              "是否已有效催告（电话不接是否构成催告）",
+              "解除通知的送达"
+            ]
+          }
+        },
+        {
+          "id": "ho_c07_supplier_announces_stop",
+          "track": "contract_graph",
+          "question": "长期供货合同还有半年才到期，供应商突然发函说下个月起不再给我们供货了。现在还没到下个月，我们能马上追究他的责任吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 578
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 563
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 577
+            }
+          ],
+          "claim": {
+            "request": "买方在履行期届满前请求供应商承担违约责任",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 578
+              }
+            ],
+            "elements": [
+              "合同有效",
+              "履行期限届满前",
+              "供应商明确表示不履行合同义务"
+            ],
+            "defenses": [],
+            "potential_issues": [
+              "发函内容是否构成“明确表示”不履行"
+            ]
+          }
+        },
+        {
+          "id": "ho_c08_seller_assets_seized",
+          "track": "contract_graph",
+          "question": "合同约定我们先付全款、对方再发货。付款前听说对方厂房被法院查封了，还上了失信名单，我们能先不付款吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 527
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 526
+            }
+          ],
+          "claim": {
+            "request": "先履行方中止付款（不安抗辩）",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 527
+              }
+            ],
+            "elements": [
+              "双务合同，买方应先履行",
+              "有确切证据证明对方经营状况严重恶化或丧失商业信誉等"
+            ],
+            "defenses": [],
+            "potential_issues": [
+              "“听说”是否构成确切证据——证据不足中止履行的，自身承担违约责任"
+            ]
+          }
+        },
+        {
+          "id": "ho_c09_friend_loan_interest",
+          "track": "contract_graph",
+          "question": "朋友找我借了5万块，当时只写了借条没写利息，到期后拖了一年都不还。我现在能按年利率10%要利息吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 680
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 676
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 579
+            }
+          ],
+          "claim": {
+            "request": "出借人请求返还本金并支付利息",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 579
+              },
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 676
+              }
+            ],
+            "elements": [
+              "借款合同成立并已交付借款",
+              "借款人到期未还"
+            ],
+            "defenses": [
+              {
+                "name": "未约定利息视为无息",
+                "basis": {
+                  "law_name": "中华人民共和国民法典",
+                  "article_no": 680
+                },
+                "expected_status": "期内利息不成立；逾期利息按约定或国家有关规定（具体标准见司法解释，未入库）"
+              }
+            ],
+            "potential_issues": [
+              "期内利息与逾期利息的区分",
+              "逾期利息标准"
+            ]
+          }
+        },
+        {
+          "id": "ho_c10_raw_material_spike",
+          "track": "contract_graph",
+          "question": "签了一年期的固定价格供货合同，结果原材料价格涨了三倍，供货方说再按原价供货就要亏本，要求涨价，不同意就解约。这种情况合同能改吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 533
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 590
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 577
+            }
+          ],
+          "claim": {
+            "request": "供货方请求变更或解除合同（情势变更）",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 533
+              }
+            ],
+            "elements": [
+              "合同基础条件发生重大变化",
+              "订约时无法预见",
+              "不属于商业风险",
+              "继续履行明显不公平",
+              "已与对方重新协商且在合理期限内未成"
+            ],
+            "defenses": [],
+            "potential_issues": [
+              "价格上涨属于商业风险还是情势变更",
+              "与不可抗力的区分"
+            ]
+          }
+        },
+        {
+          "id": "ho_c11_buyer_lets_loss_grow",
+          "track": "contract_graph",
+          "question": "卖家交的一批水果因为冷链问题有一部分开始坏了，我们收货后没有及时挑拣处理，一周后整批都烂了，现在要卖家赔全部货款和损失，卖家说后面烂掉的不该他赔。谁有道理？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 591
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 592
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 584
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 582
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 577
+            }
+          ],
+          "claim": {
+            "request": "买方请求卖方赔偿全部损失",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 577
+              },
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 584
+              }
+            ],
+            "elements": [
+              "买卖合同有效",
+              "标的物质量不符合约定",
+              "买方受有损失",
+              "因果关系"
+            ],
+            "defenses": [
+              {
+                "name": "减损规则",
+                "basis": {
+                  "law_name": "中华人民共和国民法典",
+                  "article_no": 591
+                },
+                "expected_status": "就扩大部分可能成立"
+              }
+            ],
+            "potential_issues": [
+              "买方是否有条件及时处理",
+              "扩大损失的范围认定"
+            ]
+          }
+        },
+        {
+          "id": "ho_c12_refund_after_termination",
+          "track": "contract_graph",
+          "question": "定制的生产设备对方拖了五个月还没交付，催了两次也没用，我们已经发函解除合同了。之前付的预付款能要回来吗，另外买替代设备多花的钱能让他赔吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 566
+            }
+          ],
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 563
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 584
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 577
+            }
+          ],
+          "claim": {
+            "request": "合同解除后请求返还预付款并赔偿替代交易差价",
+            "basis": [
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 566
+              },
+              {
+                "law_name": "中华人民共和国民法典",
+                "article_no": 584
+              }
+            ],
+            "elements": [
+              "合同有效成立",
+              "对方迟延履行主要债务经催告后仍未履行",
+              "解除通知已到达对方",
+              "买方受有损失（替代交易差价）"
+            ],
+            "defenses": [],
+            "potential_issues": [
+              "催告后的“合理期限”是否已过",
+              "替代交易价格是否合理"
+            ]
+          }
+        }
+      ]
+    },
+    "robustness": {
+      "source": "rag_robustness_perturbation_cases_20260815.json",
+      "dropped_ids": [],
+      "cases": [
+        {
+          "id": "colloquial_pipl_principles",
+          "question": "企业处理用户资料，最基本得守哪些规矩？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 5
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 6
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 7
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 8
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "colloquial",
+            "reference_case_id": "pipl_principles_001"
+          }
+        },
+        {
+          "id": "colloquial_sensitive_info",
+          "question": "像病历、银行卡号这类泄露后很麻烦的信息，法律把它叫作什么？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "colloquial",
+            "reference_case_id": "pipl_sensitive_definition_001"
+          }
+        },
+        {
+          "id": "colloquial_data_classification",
+          "question": "数据要按重要程度分级保护，这是谁规定的？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国数据安全法",
+              "article_no": 21
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "colloquial",
+            "reference_case_id": "dsl_data_classification_001"
+          }
+        },
+        {
+          "id": "colloquial_trade_secret",
+          "question": "员工跳槽时把原公司的客户清单带给新东家用，会踩到什么法律红线？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 10
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "colloquial",
+            "reference_case_id": "risk_unfair_competition_trade_secret_001"
+          }
+        },
+        {
+          "id": "colloquial_confusion",
+          "question": "开店故意把招牌和装修做得像大牌，顾客认错了，算不算不正当竞争？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 7
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "colloquial",
+            "reference_case_id": "risk_unfair_competition_confusion_001"
+          }
+        },
+        {
+          "id": "colloquial_related_transaction",
+          "question": "董事没走公司批准程序就和自家公司做买卖并赚钱，这能行吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 182
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "colloquial",
+            "reference_case_id": "risk_company_related_transaction_001"
+          },
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 180
+            }
+          ]
+        },
+        {
+          "id": "colloquial_false_invoice",
+          "question": "拿假发票去抵税，增值税法里有什么后果？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 34
+            },
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 37
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "colloquial",
+            "reference_case_id": "risk_vat_false_invoice_001"
+          }
+        },
+        {
+          "id": "colloquial_patent_license",
+          "question": "别人有发明专利，没打招呼就照着生产销售，风险大吗？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国专利法",
+              "article_no": 11
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "colloquial",
+            "reference_case_id": "risk_patent_infringement_001"
+          }
+        },
+        {
+          "id": "term_consent_withdrawal",
+          "question": "个人信息主体行使同意撤回权后，处理者能否以此拒绝提供非核心产品功能？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 15
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 16
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "term_substitution",
+            "reference_case_id": "pipl_consent_withdrawal_001"
+          }
+        },
+        {
+          "id": "term_minimization",
+          "question": "与处理目的无直接关联的职业、收入和婚姻信息，是否违反个人信息处理的最小必要原则？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 6
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "term_substitution",
+            "reference_case_id": "risk_data_minimization_violation_001"
+          }
+        },
+        {
+          "id": "term_algorithm_price",
+          "question": "经营者利用自动化决策和用户画像实施个性化价格展示，涉及哪些公平交易要求？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 24
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "term_substitution",
+            "reference_case_id": "risk_user_profile_overuse_001"
+          }
+        },
+        {
+          "id": "term_auto_renewal",
+          "question": "经营者预先拟定的自动续费条款未履行提示说明义务时，格式条款的效力应如何审查？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 496
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 497
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "term_substitution",
+            "reference_case_id": "risk_contract_auto_renewal_001"
+          }
+        },
+        {
+          "id": "term_sensitive_info",
+          "question": "生物识别、宗教信仰和金融账户等高风险个人信息，在个保法中的法定概念是什么？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "term_substitution",
+            "reference_case_id": "pipl_sensitive_definition_001"
+          }
+        },
+        {
+          "id": "term_trade_secret",
+          "question": "离职雇员擅自披露并允许竞争者使用客户资源，是否可能构成商业秘密侵害？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 10
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "term_substitution",
+            "reference_case_id": "risk_unfair_competition_trade_secret_001"
+          }
+        },
+        {
+          "id": "term_related_transaction",
+          "question": "公司董事实质上从事自我交易却未完成关联交易决议程序，应适用何种忠实义务规则？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 182
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "term_substitution",
+            "reference_case_id": "risk_company_related_transaction_001"
+          },
+          "acceptable_evidence": [
+            {
+              "law_name": "中华人民共和国公司法",
+              "article_no": 180
+            }
+          ]
+        },
+        {
+          "id": "term_false_invoice",
+          "question": "纳税人以虚开的增值税专用发票申报抵扣，相关违法行为与处罚依据为何？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 34
+            },
+            {
+              "law_name": "中华人民共和国增值税法",
+              "article_no": 37
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "term_substitution",
+            "reference_case_id": "risk_vat_false_invoice_001"
+          }
+        },
+        {
+          "id": "multi_withdrawal_service",
+          "question": "某平台允许用户撤回个人信息处理同意，但随后同时关闭消息提醒和订单查询功能。哪些功能可以停止、哪些不应因此拒绝提供？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 15
+            },
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 16
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "multi_issue",
+            "reference_case_id": "pipl_consent_withdrawal_001"
+          }
+        },
+        {
+          "id": "multi_minimization_registration",
+          "question": "天气应用为完成注册要求填写职业、收入和婚姻状况，并称这些字段有助于个性化界面。该收集目的与必要范围应怎样判断？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 6
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "multi_issue",
+            "reference_case_id": "risk_data_minimization_violation_001"
+          }
+        },
+        {
+          "id": "multi_algorithm_price",
+          "question": "电商根据浏览记录推断消费能力，再由系统向不同用户展示不同会员价格；用户要求解释且拒绝自动化处理时，平台应关注什么规则？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 24
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "multi_issue",
+            "reference_case_id": "risk_user_profile_overuse_001"
+          }
+        },
+        {
+          "id": "multi_auto_renewal",
+          "question": "视频会员页面勾选了自动续费，协议中虽有扣费条款却没有在续费前突出提醒。消费者主张条款无效时，应先审查哪些格式条款规则？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 496
+            },
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 497
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "multi_issue",
+            "reference_case_id": "risk_contract_auto_renewal_001"
+          }
+        },
+        {
+          "id": "multi_patent_sales",
+          "question": "制造商明知竞争对手的发明专利仍组织生产，销售商再将该产品投放市场。制造和销售环节分别会触及什么专利权边界？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国专利法",
+              "article_no": 11
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "multi_issue",
+            "reference_case_id": "risk_patent_infringement_001"
+          }
+        },
+        {
+          "id": "multi_confusion_store",
+          "question": "新店同时模仿知名品牌名称、包装和门店装潢，并在同类商品上销售，导致消费者误认来源。应如何定性这种市场混淆行为？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国反不正当竞争法",
+              "article_no": 7
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "multi_issue",
+            "reference_case_id": "risk_unfair_competition_confusion_001"
+          }
+        },
+        {
+          "id": "multi_data_classification",
+          "question": "公司既保存普通运营数据，也保存可能影响公共安全的重要数据；建立分类分级、风险监测与保护措施时，首先应依据哪项数据安全制度？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国数据安全法",
+              "article_no": 21
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "multi_issue",
+            "reference_case_id": "dsl_data_classification_001"
+          }
+        },
+        {
+          "id": "multi_sensitive_processing",
+          "question": "健康档案和金融账户资料被用于用户画像。企业需要先判断这类信息的法定性质，再决定是否可以继续处理；适用的核心定义规则是什么？",
+          "expected_evidence": [
+            {
+              "law_name": "中华人民共和国个人信息保护法",
+              "article_no": 28
+            }
+          ],
+          "metadata": {
+            "perturbation_type": "multi_issue",
+            "reference_case_id": "pipl_sensitive_definition_001"
+          }
+        }
+      ]
+    }
+  }
+}

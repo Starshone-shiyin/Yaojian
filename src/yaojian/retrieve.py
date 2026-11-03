@@ -185,17 +185,14 @@ def search(
         pts = _sparse_query(client, settings.collection, query, top_k)
         return [_to_result(pt, i, sparse_rank=i) for i, pt in enumerate(pts, start=1)]
 
-    if mode in ("hybrid", "hybrid_rerank"):
+    if mode in ("hybrid", "hybrid_rerank", "union_rerank"):
         dense_pts = _dense_query(client, settings.collection, provider.embed_query(query), PREFETCH_LIMIT)
         sparse_pts = _sparse_query(client, settings.collection, query, PREFETCH_LIMIT)
+        if mode == "union_rerank":
+            return _rerank(settings, query, union_pool(dense_pts, sparse_pts), top_k)
         fused = fuse_rrf(dense_pts, sparse_pts)
         if mode == "hybrid":
             return fused[:top_k]
         return _rerank(settings, query, fused[:RERANK_CANDIDATES], top_k)
-
-    if mode == "union_rerank":
-        dense_pts = _dense_query(client, settings.collection, provider.embed_query(query), PREFETCH_LIMIT)
-        sparse_pts = _sparse_query(client, settings.collection, query, PREFETCH_LIMIT)
-        return _rerank(settings, query, union_pool(dense_pts, sparse_pts, n_dense=RERANK_CANDIDATES), top_k)
 
     raise ValueError(f"unknown search mode: {mode!r}")

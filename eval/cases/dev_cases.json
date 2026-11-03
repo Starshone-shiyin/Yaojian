@@ -3,7 +3,8 @@
   "dropped_ids": [
     "standard_minimum_necessary_001",
     "standard_personal_info_scope_001",
-    "standard_query_right_001"
+    "standard_query_right_001",
+    "risk_labor_dispatch_001"
   ],
   "cases": [
     {
@@ -62,13 +63,15 @@
         {
           "law_name": "中华人民共和国个人信息保护法",
           "article_no": 38
-        },
+        }
+      ],
+      "notes": "核心为个人信息保护法第三十八条；标准合同办法第五条为影响评估的关联依据，不计入核心证据。",
+      "acceptable_evidence": [
         {
           "law_name": "个人信息出境标准合同办法",
           "article_no": 5
         }
-      ],
-      "notes": "可跨法律召回，至少命中中华人民共和国个人信息保护法第38条或个人信息出境标准合同办法第五条"
+      ]
     },
     {
       "id": "dsl_data_classification_001",
@@ -99,13 +102,15 @@
         {
           "law_name": "数据出境安全评估办法",
           "article_no": 5
-        },
+        }
+      ],
+      "notes": "核心为数据出境安全评估办法第五条；个人信息保护法第五十五条为可接受的关联依据。",
+      "acceptable_evidence": [
         {
           "law_name": "中华人民共和国个人信息保护法",
           "article_no": 55
         }
-      ],
-      "notes": "至少命中办法第五条或个保法第五十五条"
+      ]
     },
     {
       "id": "risk_app_location_ads_002",
@@ -170,7 +175,13 @@
           "article_no": 4
         }
       ],
-      "notes": "处理超过100万用户个人信息的数据出境须申报安全评估"
+      "notes": "处理超过100万用户个人信息的数据出境须申报安全评估",
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国个人信息保护法",
+          "article_no": 40
+        }
+      ]
     },
     {
       "id": "risk_chatbot_training_001",
@@ -255,13 +266,15 @@
         {
           "law_name": "中华人民共和国个人信息保护法",
           "article_no": 24
-        },
+        }
+      ],
+      "notes": "自动化决策应保证透明和公平，用户有权拒绝",
+      "acceptable_evidence": [
         {
           "law_name": "中华人民共和国个人信息保护法",
           "article_no": 48
         }
-      ],
-      "notes": "自动化决策应保证透明和公平，用户有权拒绝"
+      ]
     },
     {
       "id": "risk_children_data_001",
@@ -396,17 +409,6 @@
       "notes": "互联网平台自动续费典型合规风险"
     },
     {
-      "id": "risk_labor_dispatch_001",
-      "question": "某公司长期通过劳务派遣形式使用员工从事核心岗位工作，该做法是否合法？",
-      "expected_evidence": [
-        {
-          "law_name": "中华人民共和国民法典",
-          "article_no": 509
-        }
-      ],
-      "notes": "企业用工合规场景（结合劳动法延伸）"
-    },
-    {
       "id": "risk_data_leak_contract_001",
       "question": "某企业与第三方签订数据处理协议，但未约定数据泄露责任分配，发生泄露后责任如何认定？",
       "expected_evidence": [
@@ -427,14 +429,20 @@
       "expected_evidence": [
         {
           "law_name": "中华人民共和国民法典",
+          "article_no": 278
+        }
+      ],
+      "notes": "核心为民法典第二百七十八条；共有权与经营收益归属可结合第二百七十一、二百八十二条。",
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
           "article_no": 271
         },
         {
           "law_name": "中华人民共和国民法典",
           "article_no": 282
         }
-      ],
-      "notes": "物业管理常见争议"
+      ]
     },
     {
       "id": "risk_tort_product_liability_001",
@@ -541,10 +549,16 @@
       "expected_evidence": [
         {
           "law_name": "中华人民共和国公司法",
-          "article_no": 180
+          "article_no": 182
         }
       ],
-      "notes": "公司治理关键风险"
+      "notes": "核心为公司法第一百八十二条；第一百八十条为忠实义务的一般依据。",
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 180
+        }
+      ]
     },
     {
       "id": "risk_company_share_transfer_001",
@@ -552,10 +566,10 @@
       "expected_evidence": [
         {
           "law_name": "中华人民共和国公司法",
-          "article_no": 86
+          "article_no": 84
         }
       ],
-      "notes": "股权流转常见问题"
+      "notes": "核心为公司法第八十四条。未依法通知主要涉及其他股东优先购买权，不应仅凭该事实直接断言转让合同无效。"
     },
     {
       "id": "risk_company_personality_denial_001",
@@ -577,7 +591,17 @@
           "article_no": 209
         }
       ],
-      "notes": "公司治理常见争议"
+      "notes": "核心为公司法第二百零九条；股东查阅权另按公司类型适用第五十七条或第一百一十条。",
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 57
+        },
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 110
+        }
+      ]
     },
     {
       "id": "risk_vat_false_invoice_001",
@@ -612,13 +636,10 @@
         {
           "law_name": "中华人民共和国增值税法",
           "article_no": 10
-        },
-        {
-          "law_name": "中华人民共和国增值税法",
-          "article_no": 12
         }
       ],
-      "notes": "税率适用错误典型场景"
+      "notes": "税率适用错误典型场景",
+      "acceptable_evidence": []
     },
     {
       "id": "risk_vat_no_invoice_income_001",
@@ -805,5 +826,9 @@
       ],
       "notes": "广告合规正例"
     }
-  ]
+  ],
+  "derived_from": {
+    "file": "source/legal_rag_eval_v1_normalized.json",
+    "sha256": "22bbf8a2279f14a84570cca1f003f5bbc7468b4a6c7b2b2626ffe619fbb9195e"
+  }
 }

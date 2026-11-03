@@ -38,9 +38,14 @@ Modes: `dense`, `sparse`, `hybrid` (RRF), `hybrid_rerank` (RRF top30 → bge-rer
 
 ## Eval data
 
-- `eval/cases/dev_cases.json`, `robustness_cases.json`: inherited from Legal_Risk_Check; may be tuned on.
-- `eval/cases/heldout_v0_draft.json`: held-out set. NEVER tune on it — run only after a change is frozen.
-  Do not edit its questions or gold labels (legal review is done by the user).
+- Source of truth: `eval/cases/source/legal_rag_eval_v1_normalized.json` (user-normalized, cross-checked
+  against 元典法律数据库). `dev_cases.json` / `robustness_cases.json` / `heldout_v1.json` are derived from it.
+- `dev_cases.json`, `robustness_cases.json`: may be tuned on. Robustness cases perturb dev cases; report by
+  `perturbation_type`, not as independent topics.
+- `heldout_v1.json`: held-out set. NEVER tune on it — run only after a change is frozen.
+  Do not edit its questions or gold labels (legal review is owned by the user / lead).
+- `acceptable_evidence` is also-correct but not in the recall denominator. `out_of_corpus_authorities`
+  records judicial interpretations not in the corpus; they are not scored.
 
 ## Eval
 

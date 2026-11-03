@@ -1,0 +1,954 @@
+{
+  "version": "heldout_v1",
+  "status": "frozen_after_ai_review_pending_user_spot_check",
+  "rules": [
+    "Held-out set: never used for tuning prompts, weights, rules or anchors. Only run after a change is frozen.",
+    "expected_evidence = core norms (recall denominator). acceptable_evidence = also-correct norms, not in the denominator.",
+    "Questions are written in lay language on purpose; statutory wording is avoided.",
+    "Every article number was checked against data/corpus text on 2026-11-03.",
+    "2026-11-03：争议题已联网核对（法院官网、人民法院案例库、地方法院案例）。语料外的司法解释记录在 out_of_corpus_authorities，不计入检索指标。"
+  ],
+  "cases": [
+    {
+      "id": "ho_r01_ai_face_swap_ad",
+      "track": "retrieval",
+      "question": "一家小公司用AI把某个明星的脸换到自己拍的广告视频里，用来推广产品，没有跟明星本人打过招呼，这样做有什么问题？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1019
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 9
+        }
+      ],
+      "notes": "肖像权：利用信息技术手段伪造、未经同意使用肖像。"
+    },
+    {
+      "id": "ho_r02_voice_clone_pack",
+      "track": "retrieval",
+      "question": "有人把一位配音演员公开作品里的声音拿去训练AI，做成语音包在网上卖，配音演员能主张什么权利？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1023
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1019
+        }
+      ],
+      "notes": "声音参照适用肖像权保护；著作权（表演者权）另议，库中未纳入相关邻接权条文作为核心。",
+      "review_notes": [
+        "联网核对：北京互联网法院（2023）京0491民初12142号殷某桢案（入库编号2025-07-2-474-001）依民法典第1023条第2款认定AI生成声音具可识别性时受声音权益保护；对录音制品的授权不等于对声音AI化使用的授权。"
+      ]
+    },
+    {
+      "id": "ho_r03_fake_import_formula",
+      "track": "retrieval",
+      "question": "网店卖的“原装进口奶粉”后来查出是国内贴牌的，买家除了退款还能多要多少钱？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国消费者权益保护法",
+          "article_no": 55
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国消费者权益保护法",
+          "article_no": 24
+        },
+        {
+          "law_name": "中华人民共和国消费者权益保护法",
+          "article_no": 20
+        }
+      ],
+      "notes": "欺诈三倍增加赔偿，不足五百元按五百元。",
+      "out_of_corpus_authorities": [
+        {
+          "title": "《食品安全法》第148条第2款",
+          "relevance": "不符合食品安全标准的食品可主张价款十倍赔偿；与消保法第55条竞合时消费者可选择（食品安全民事解释（一）第7条）。仅冒充进口而符合食品安全标准时，以消保法欺诈为主。"
+        }
+      ]
+    },
+    {
+      "id": "ho_r04_unpaid_overtime",
+      "track": "retrieval",
+      "question": "老板让我们每天多干三个小时，周末也经常叫回来上班，但从来不给加班费，可以要求补发吗，按什么标准？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国劳动法",
+          "article_no": 44
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国劳动法",
+          "article_no": 41
+        },
+        {
+          "law_name": "中华人民共和国劳动法",
+          "article_no": 91
+        }
+      ],
+      "notes": "语料缺《劳动合同法》，以《劳动法》为准。"
+    },
+    {
+      "id": "ho_r05_wage_arbitration_deadline",
+      "track": "retrieval",
+      "question": "离职时公司欠了我两个月工资，过了一年多我才想起来去申请劳动仲裁，现在还来得及吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国劳动争议调解仲裁法",
+          "article_no": 27
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国劳动法",
+          "article_no": 50
+        }
+      ],
+      "notes": "仲裁时效一年；拖欠劳动报酬的，劳动关系终止后应自终止之日起一年内提出（第四款）。可能争点：时效是否中断或中止。"
+    },
+    {
+      "id": "ho_r06_neighbor_camera",
+      "track": "retrieval",
+      "question": "对门邻居在门口装了个摄像头，正好对着我家大门，进出都被拍得清清楚楚，我能让他拆掉吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1032
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1033
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1034
+        }
+      ],
+      "notes": "隐私权、私密空间与私人生活安宁。"
+    },
+    {
+      "id": "ho_r07_quote_sheet_poaching",
+      "track": "retrieval",
+      "question": "销售主管离职时把公司的客户报价单和底价表拷走了，入职竞争对手后专挑我们的老客户压价抢单，公司该怎么追究？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 10
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 22
+        }
+      ],
+      "notes": "语料为反不正当竞争法现行文本，商业秘密条文为第十条（与2019年版第九条编号不同）。刑法侵犯商业秘密罪未作为核心。"
+    },
+    {
+      "id": "ho_r08_one_char_brand",
+      "track": "retrieval",
+      "question": "有人在电商平台上卖和我们牌子只差一个字的同类小家电，包装也很像，顾客经常买错，这算侵权吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国商标法",
+          "article_no": 57
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国商标法",
+          "article_no": 63
+        },
+        {
+          "law_name": "中华人民共和国反不正当竞争法",
+          "article_no": 7
+        }
+      ],
+      "notes": "近似商标、类似商品、容易导致混淆。包装近似亦可能构成反不正当竞争法第七条混淆行为（已核对原文）。"
+    },
+    {
+      "id": "ho_r09_article_reposting",
+      "track": "retrieval",
+      "question": "我写的长文被一个自媒体号整篇搬运过去，没署我的名，还开了打赏，我能要求赔偿吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国著作权法",
+          "article_no": 53
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国著作权法",
+          "article_no": 52
+        },
+        {
+          "law_name": "中华人民共和国著作权法",
+          "article_no": 10
+        }
+      ],
+      "notes": "未经许可通过信息网络向公众传播；署名权见第五十二条、第十条。"
+    },
+    {
+      "id": "ho_r10_platform_fake_heater",
+      "track": "retrieval",
+      "question": "在购物平台买的取暖器用了几天就起火烧坏了家具，后来发现这家店之前被投诉过很多次，平台一直没处理，平台要不要一起赔？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国电子商务法",
+          "article_no": 38
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1203
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1184
+        }
+      ],
+      "notes": "平台知道或应当知道而未采取必要措施的连带责任。"
+    },
+    {
+      "id": "ho_r11_unpaid_subscribed_capital",
+      "track": "retrieval",
+      "question": "一家公司欠我们货款还不上，它的股东注册时认缴了一千万但一分钱没实缴，我们能直接找股东要钱吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 54
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 49
+        }
+      ],
+      "notes": "2023年修订公司法：不能清偿到期债务时要求未届期股东提前缴纳出资（入库后归公司）。"
+    },
+    {
+      "id": "ho_r12_rider_injures_pedestrian",
+      "track": "retrieval",
+      "question": "外卖骑手送餐路上闯红灯把行人撞伤了，医药费和误工费该找骑手本人还是找他所在的公司？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1191
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1165
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1179
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1192
+        }
+      ],
+      "notes": "用人单位责任；骑手与平台/站点的用工关系是潜在争点。",
+      "review_notes": [
+        "联网核对：多地法院案例认定骑手与配送商/外包公司存在劳务或用工关系，由其依民法典第1191条担责；仅提供信息服务的平台通常不担责。个人之间劳务关系才适用第1192条，列为可接受。"
+      ]
+    },
+    {
+      "id": "ho_r13_ebike_battery_fire",
+      "track": "retrieval",
+      "question": "新买的电动车充电时电池爆炸把人烧伤了，是该找卖车的门店赔还是找生产厂家赔？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1203
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1202
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1179
+        }
+      ],
+      "notes": "产品责任，被侵权人可选择生产者或销售者。"
+    },
+    {
+      "id": "ho_r14_restaurant_rumor",
+      "track": "retrieval",
+      "question": "有网友在微博上说某家餐馆用地沟油做菜，配了几张不知道哪来的图，餐馆生意一落千丈，餐馆能告他吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1024
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 1165
+        }
+      ],
+      "notes": "法人名誉权（民事主体享有名誉权）。"
+    },
+    {
+      "id": "ho_c01_late_delivery_lost_season",
+      "track": "contract_graph",
+      "question": "我们和服装厂签合同订了一批羽绒服，约定10月1日前交货，结果拖到12月底才交，冬季销售旺季都过去了，货只能打折卖。我们能要求赔偿本来能赚到的利润吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 584
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 583
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 563
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 591
+        }
+      ],
+      "claim": {
+        "request": "买方请求卖方赔偿可得利益损失",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 577
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 584
+          }
+        ],
+        "elements": [
+          "合同有效成立",
+          "卖方违约（迟延交付）",
+          "买方受有损失（含可得利益）",
+          "违约与损失之间有因果关系",
+          "损失在订约时可预见"
+        ],
+        "defenses": [
+          {
+            "name": "减损规则",
+            "basis": {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 591
+            }
+          }
+        ],
+        "potential_issues": [
+          "卖方订约时是否知道货物用于冬季转售（可预见性）",
+          "利润损失的计算与证明"
+        ]
+      }
+    },
+    {
+      "id": "ho_c02_lockdown_force_majeure",
+      "track": "contract_graph",
+      "question": "供货商说他们所在的城市突然封控，工厂停工，所以没法按期交货，要求免责。可是封控是在约定交货日之后一周才开始的，我们能不接受吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 590
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 563
+        }
+      ],
+      "claim": {
+        "request": "买方拒绝卖方的不可抗力免责主张，请求承担违约责任",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 577
+          }
+        ],
+        "elements": [
+          "合同有效成立",
+          "卖方未按期交货"
+        ],
+        "defenses": [
+          {
+            "name": "不可抗力免责",
+            "basis": {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 590
+            },
+            "expected_status": "不成立：迟延履行后发生不可抗力的，不免除违约责任"
+          }
+        ],
+        "potential_issues": [
+          "封控开始时间与约定交货日的先后",
+          "卖方是否及时通知并提供证明"
+        ]
+      },
+      "review_notes": [
+        "核对：民法典第590条第2款“当事人迟延履行后发生不可抗力的，不免除其违约责任”可直接回答。"
+      ]
+    },
+    {
+      "id": "ho_c03_excessive_penalty",
+      "track": "contract_graph",
+      "question": "装修合同里写着业主逾期付款要付工程总价50%的违约金。业主晚付了10天尾款，装修公司就要几十万违约金，这个能少付吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 585
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 579
+        }
+      ],
+      "claim": {
+        "request": "业主请求调减违约金",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 585
+          }
+        ],
+        "elements": [
+          "存在违约金约定",
+          "业主违约（迟延付款）",
+          "约定违约金过分高于造成的损失",
+          "业主提出调减请求"
+        ],
+        "defenses": [],
+        "potential_issues": [
+          "装修公司实际损失的认定（以民法典第584条损失为基础）",
+          "业主作为违约方对“过分高于损失”的举证",
+          "是否属于恶意违约（恶意违约一般不予调减）"
+        ]
+      },
+      "out_of_corpus_authorities": [
+        {
+          "title": "《合同编通则解释》第64条、第65条",
+          "relevance": "违约方对违约金过高负举证责任；超过损失30%一般可认定为过分高于损失；恶意违约方请求减少一般不予支持。"
+        }
+      ]
+    },
+    {
+      "id": "ho_c04_deposit_and_penalty",
+      "track": "contract_graph",
+      "question": "买家交了2万元定金后反悔不买了，卖家说定金不退，还要按合同另外再付5万违约金，两样都能要吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 587
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 588
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 586
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 585
+        }
+      ],
+      "claim": {
+        "request": "卖方请求没收定金并支付违约金",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 587
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 585
+          }
+        ],
+        "elements": [
+          "定金合同成立（实际交付）",
+          "给付定金方不履行致使不能实现合同目的",
+          "存在违约金约定"
+        ],
+        "defenses": [
+          {
+            "name": "定金与违约金择一适用",
+            "basis": {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 588
+            },
+            "expected_status": "成立：只能选择其一，损失超过定金的可另行请求"
+          }
+        ],
+        "potential_issues": [
+          "定金数额是否超过主合同标的额20%"
+        ]
+      }
+    },
+    {
+      "id": "ho_c05_late_quality_notice",
+      "track": "contract_graph",
+      "question": "公司采购了一批零件，合同约定到货15天内验货，我们半年后组装时才发现大部分尺寸不对，找卖家退货，卖家说早过了验货期，不认了。还有办法吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 621
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 622
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 620
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 617
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 582
+        }
+      ],
+      "claim": {
+        "request": "买方请求退货或承担违约责任",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 617
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 582
+          }
+        ],
+        "elements": [
+          "买卖合同有效",
+          "标的物质量（尺寸）不符合约定",
+          "买方在检验期限内通知出卖人"
+        ],
+        "defenses": [
+          {
+            "name": "检验期届满视为合格",
+            "basis": {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 621
+            },
+            "expected_status": "原则上成立；例外：出卖人知道或应当知道不符合约定的不受通知时间限制"
+          },
+          {
+            "name": "约定检验期过短",
+            "basis": {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 622
+            },
+            "expected_status": "取决于尺寸偏差能否在15天内通过常规检验发现：规格、尺寸等通常属于外观瑕疵，可在约定期内检验的，第622条难以援用"
+          }
+        ],
+        "potential_issues": [
+          "尺寸不符属于外观瑕疵还是隐蔽瑕疵",
+          "15天检验期对该类零件是否过短（第622条）",
+          "卖方是否明知尺寸不符（第621条第3款）"
+        ]
+      }
+    },
+    {
+      "id": "ho_c06_tenant_stops_paying",
+      "track": "contract_graph",
+      "question": "租客已经三个月没交房租了，打电话也不接，我想把房子收回来，还要他把欠的租金补上，应该怎么做？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 722
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 579
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 566
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 563
+        }
+      ],
+      "claim": {
+        "request": "出租人解除租赁合同并请求支付欠付租金",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 722
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 579
+          }
+        ],
+        "elements": [
+          "租赁合同有效",
+          "承租人无正当理由未支付租金",
+          "出租人催告在合理期限内支付",
+          "承租人逾期仍不支付"
+        ],
+        "defenses": [],
+        "potential_issues": [
+          "是否已有效催告（电话不接是否构成催告）",
+          "解除通知的送达"
+        ]
+      }
+    },
+    {
+      "id": "ho_c07_supplier_announces_stop",
+      "track": "contract_graph",
+      "question": "长期供货合同还有半年才到期，供应商突然发函说下个月起不再给我们供货了。现在还没到下个月，我们能马上追究他的责任吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 578
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 563
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        }
+      ],
+      "claim": {
+        "request": "买方在履行期届满前请求供应商承担违约责任",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 578
+          }
+        ],
+        "elements": [
+          "合同有效",
+          "履行期限届满前",
+          "供应商明确表示不履行合同义务"
+        ],
+        "defenses": [],
+        "potential_issues": [
+          "发函内容是否构成“明确表示”不履行"
+        ]
+      }
+    },
+    {
+      "id": "ho_c08_seller_assets_seized",
+      "track": "contract_graph",
+      "question": "合同约定我们先付全款、对方再发货。付款前听说对方厂房被法院查封了，还上了失信名单，我们能先不付款吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 527
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 526
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 528
+        }
+      ],
+      "claim": {
+        "request": "先履行方中止付款（不安抗辩）",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 527
+          }
+        ],
+        "elements": [
+          "双务合同，买方应先履行",
+          "有确切证据证明对方经营状况严重恶化或丧失商业信誉等",
+          "中止履行后及时通知对方（第528条）"
+        ],
+        "defenses": [],
+        "potential_issues": [
+          "“听说”需转化为确切证据（如执行信息公开网失信记录、查封裁定）；没有确切证据中止履行的，自担违约责任",
+          "对方提供适当担保后应恢复履行；合理期限内未恢复履行能力且未提供担保的，可解除合同（第528条）"
+        ]
+      },
+      "review_notes": [
+        "联网核对：多地法院及律师意见认为，被列为失信被执行人可构成民法典第527条第1款第（四）项“有丧失或者可能丧失履行债务能力的其他情形”。"
+      ]
+    },
+    {
+      "id": "ho_c09_friend_loan_interest",
+      "track": "contract_graph",
+      "question": "朋友找我借了5万块，当时只写了借条没写利息，到期后拖了一年都不还。我现在能按年利率10%要利息吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 680
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 676
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 579
+        }
+      ],
+      "claim": {
+        "request": "出借人请求返还本金并支付利息",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 579
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 676
+          }
+        ],
+        "elements": [
+          "借款合同成立并已交付借款",
+          "借款人到期未还"
+        ],
+        "defenses": [
+          {
+            "name": "未约定利息视为无息",
+            "basis": {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 680
+            },
+            "expected_status": "借期内利息不成立（民法典第680条第2款；民间借贷规定第24条）；逾期利息：既未约定借期内利率也未约定逾期利率的，可自逾期还款之日起参照当时一年期LPR主张（民间借贷规定第28条第2款第（一）项），按年利率10%主张缺乏依据"
+          }
+        ],
+        "potential_issues": [
+          "借期内利息与逾期利息的区分",
+          "逾期利息参照当时一年期LPR，而非出借人自定的10%"
+        ]
+      },
+      "out_of_corpus_authorities": [
+        {
+          "title": "《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》第24条、第28条",
+          "relevance": "未约定利息的不支持借期内利息；未约定逾期利率的，可参照当时一年期LPR计算逾期利息。"
+        }
+      ]
+    },
+    {
+      "id": "ho_c10_raw_material_spike",
+      "track": "contract_graph",
+      "question": "签了一年期的固定价格供货合同，结果原材料价格涨了三倍，供货方说再按原价供货就要亏本，要求涨价，不同意就解约。这种情况合同能改吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 533
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 590
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        }
+      ],
+      "claim": {
+        "request": "供货方请求变更或解除合同（情势变更）",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 533
+          }
+        ],
+        "elements": [
+          "合同基础条件发生重大变化",
+          "订约时无法预见",
+          "不属于商业风险",
+          "继续履行明显不公平",
+          "已与对方重新协商且在合理期限内未成"
+        ],
+        "defenses": [],
+        "potential_issues": [
+          "价格上涨是否因政策调整或市场供求异常变动、是否超出商业风险（合同编通则解释第32条第1款）",
+          "该原材料是否属于“市场属性活跃、长期价格波动较大的大宗商品”——属于的，一般不适用情势变更",
+          "仅请求变更合同的，法院不得判决解除（第32条第2款）",
+          "与不可抗力的区分"
+        ]
+      },
+      "out_of_corpus_authorities": [
+        {
+          "title": "《合同编通则解释》第32条",
+          "relevance": "价格异常涨跌可认定为第533条的“重大变化”，但大宗商品及股票、期货等风险投资型金融产品除外；事先约定排除情势变更的无效。"
+        }
+      ]
+    },
+    {
+      "id": "ho_c11_buyer_lets_loss_grow",
+      "track": "contract_graph",
+      "question": "卖家交的一批水果因为冷链问题有一部分开始坏了，我们收货后没有及时挑拣处理，一周后整批都烂了，现在要卖家赔全部货款和损失，卖家说后面烂掉的不该他赔。谁有道理？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 591
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 592
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 584
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 582
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        }
+      ],
+      "claim": {
+        "request": "买方请求卖方赔偿全部损失",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 577
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 584
+          }
+        ],
+        "elements": [
+          "买卖合同有效",
+          "标的物质量不符合约定",
+          "买方受有损失",
+          "因果关系"
+        ],
+        "defenses": [
+          {
+            "name": "减损规则",
+            "basis": {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 591
+            },
+            "expected_status": "就扩大部分可能成立"
+          }
+        ],
+        "potential_issues": [
+          "买方是否有条件及时处理",
+          "扩大损失的范围认定"
+        ]
+      }
+    },
+    {
+      "id": "ho_c12_refund_after_termination",
+      "track": "contract_graph",
+      "question": "定制的生产设备对方拖了五个月还没交付，催了两次也没用，我们已经发函解除合同了。之前付的预付款能要回来吗，另外买替代设备多花的钱能让他赔吗？",
+      "expected_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 566
+        }
+      ],
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 563
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 584
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        }
+      ],
+      "claim": {
+        "request": "合同解除后请求返还预付款并赔偿替代交易差价",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 566
+          },
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 584
+          }
+        ],
+        "elements": [
+          "合同有效成立",
+          "对方迟延履行主要债务经催告后仍未履行",
+          "解除通知已到达对方",
+          "买方受有损失（替代交易差价）"
+        ],
+        "defenses": [],
+        "potential_issues": [
+          "催告后的“合理期限”是否已过",
+          "替代交易价格是否合理"
+        ]
+      }
+    }
+  ],
+  "derived_from": {
+    "file": "source/legal_rag_eval_v1_normalized.json",
+    "sha256": "22bbf8a2279f14a84570cca1f003f5bbc7468b4a6c7b2b2626ffe619fbb9195e"
+  }
+}

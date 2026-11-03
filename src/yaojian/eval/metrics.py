@@ -81,23 +81,37 @@ def case_metrics(expected: list[tuple[str, tuple]], hits: list[set[tuple]]) -> C
     )
 
 
+def acceptable_hit_at_10(expected: list[tuple[str, tuple]],
+                         acceptable: list[tuple[str, tuple]],
+                         hits: list[set[tuple]]) -> float:
+    """1.0 if any expected OR acceptable item appears in top10."""
+    union10: set = set().union(*hits[:10]) if hits else set()
+    for ln, k in list(expected) + list(acceptable):
+        if (ln, *k) in union10:
+            return 1.0
+    return 0.0
+
+
 @dataclass
 class AggregateMetrics:
+    acceptable_hit_at_10: float = 0.0
     n_cases: int = 0
     recall_at_5: float = 0.0
     recall_at_10: float = 0.0
     hit_at_5: float = 0.0
     mrr_at_10: float = 0.0
-    _sum: dict = field(default_factory=lambda: {"r5": 0.0, "r10": 0.0, "h5": 0.0, "mrr": 0.0})
+    _sum: dict = field(default_factory=lambda: {"r5": 0.0, "r10": 0.0, "h5": 0.0, "mrr": 0.0, "ah10": 0.0})
 
-    def add(self, m: CaseMetrics) -> None:
+    def add(self, m: CaseMetrics, acceptable_hit: float = 0.0) -> None:
         self.n_cases += 1
         self._sum["r5"] += m.recall_at_5
         self._sum["r10"] += m.recall_at_10
         self._sum["h5"] += m.hit_at_5
         self._sum["mrr"] += m.mrr_at_10
+        self._sum["ah10"] += acceptable_hit
         if self.n_cases:
             self.recall_at_5 = self._sum["r5"] / self.n_cases
             self.recall_at_10 = self._sum["r10"] / self.n_cases
             self.hit_at_5 = self._sum["h5"] / self.n_cases
             self.mrr_at_10 = self._sum["mrr"] / self.n_cases
+            self.acceptable_hit_at_10 = self._sum["ah10"] / self.n_cases

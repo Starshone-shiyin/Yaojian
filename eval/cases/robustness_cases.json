@@ -67,7 +67,7 @@
       ],
       "metadata": {
         "perturbation_type": "colloquial",
-        "reference_case_id": "risk_trade_secret_001"
+        "reference_case_id": "risk_unfair_competition_trade_secret_001"
       }
     },
     {
@@ -90,13 +90,19 @@
       "expected_evidence": [
         {
           "law_name": "中华人民共和国公司法",
-          "article_no": 180
+          "article_no": 182
         }
       ],
       "metadata": {
         "perturbation_type": "colloquial",
-        "reference_case_id": "company_related_transaction_001"
-      }
+        "reference_case_id": "risk_company_related_transaction_001"
+      },
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 180
+        }
+      ]
     },
     {
       "id": "colloquial_false_invoice",
@@ -113,7 +119,7 @@
       ],
       "metadata": {
         "perturbation_type": "colloquial",
-        "reference_case_id": "tax_false_invoice_001"
+        "reference_case_id": "risk_vat_false_invoice_001"
       }
     },
     {
@@ -127,7 +133,7 @@
       ],
       "metadata": {
         "perturbation_type": "colloquial",
-        "reference_case_id": "patent_license_001"
+        "reference_case_id": "risk_patent_infringement_001"
       }
     },
     {
@@ -219,7 +225,7 @@
       ],
       "metadata": {
         "perturbation_type": "term_substitution",
-        "reference_case_id": "risk_trade_secret_001"
+        "reference_case_id": "risk_unfair_competition_trade_secret_001"
       }
     },
     {
@@ -228,13 +234,19 @@
       "expected_evidence": [
         {
           "law_name": "中华人民共和国公司法",
-          "article_no": 180
+          "article_no": 182
         }
       ],
       "metadata": {
         "perturbation_type": "term_substitution",
-        "reference_case_id": "company_related_transaction_001"
-      }
+        "reference_case_id": "risk_company_related_transaction_001"
+      },
+      "acceptable_evidence": [
+        {
+          "law_name": "中华人民共和国公司法",
+          "article_no": 180
+        }
+      ]
     },
     {
       "id": "term_false_invoice",
@@ -251,7 +263,7 @@
       ],
       "metadata": {
         "perturbation_type": "term_substitution",
-        "reference_case_id": "tax_false_invoice_001"
+        "reference_case_id": "risk_vat_false_invoice_001"
       }
     },
     {
@@ -329,7 +341,7 @@
       ],
       "metadata": {
         "perturbation_type": "multi_issue",
-        "reference_case_id": "patent_license_001"
+        "reference_case_id": "risk_patent_infringement_001"
       }
     },
     {
@@ -374,5 +386,9 @@
         "reference_case_id": "pipl_sensitive_definition_001"
       }
     }
-  ]
+  ],
+  "derived_from": {
+    "file": "source/legal_rag_eval_v1_normalized.json",
+    "sha256": "22bbf8a2279f14a84570cca1f003f5bbc7468b4a6c7b2b2626ffe619fbb9195e"
+  }
 }
