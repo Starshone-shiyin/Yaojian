@@ -16,13 +16,17 @@ def main() -> int:
 
     p_search = sub.add_parser("search", help="run one query")
     p_search.add_argument("query")
-    p_search.add_argument("--mode", default="hybrid",
-                          choices=["dense", "sparse", "hybrid", "hybrid_rerank"])
+    p_search.add_argument("--mode", default="union_rerank",
+                          choices=["dense", "sparse", "hybrid", "hybrid_rerank", "union_rerank"])
     p_search.add_argument("--top-k", type=int, default=10)
 
     p_eval = sub.add_parser("eval", help="run a case file across all modes")
     p_eval.add_argument("case_file")
     p_eval.add_argument("--reports-dir", default="reports")
+
+    p_fexp = sub.add_parser("fusion-exp", help="fusion strategy experiment")
+    p_fexp.add_argument("case_file")
+    p_fexp.add_argument("--reports-dir", default="reports")
 
     args = ap.parse_args()
 
@@ -49,6 +53,12 @@ def main() -> int:
     if args.cmd == "eval":
         from .eval.runner import run_eval
         out = run_eval(Path(args.case_file), reports_dir=Path(args.reports_dir))
+        print(f"report: {out}")
+        print(f"summary: {out.with_suffix('.md')}")
+        return 0
+    if args.cmd == "fusion-exp":
+        from .eval.fusion_experiment import run_experiment
+        out = run_experiment(Path(args.case_file), reports_dir=Path(args.reports_dir))
         print(f"report: {out}")
         print(f"summary: {out.with_suffix('.md')}")
         return 0

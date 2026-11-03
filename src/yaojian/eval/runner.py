@@ -11,7 +11,7 @@ from ..index import doctor
 from ..retrieve import search
 from .metrics import AggregateMetrics, case_metrics, expected_key, result_key
 
-MODES = ["dense", "sparse", "hybrid", "hybrid_rerank"]
+MODES = ["dense", "sparse", "hybrid", "hybrid_rerank", "union_rerank"]
 
 
 def load_cases(path: Path) -> list[dict]:

@@ -29,10 +29,18 @@ Qdrant must run at `QDRANT_URL` (default http://127.0.0.1:6333).
 ## Search
 
 ```powershell
-.\.venv\Scripts\python -m yaojian search "问题文本" --mode hybrid --top-k 10
+.\.venv\Scripts\python -m yaojian search "问题文本" --top-k 10
 ```
 
-Modes: `dense`, `sparse`, `hybrid` (RRF), `hybrid_rerank` (bge-reranker-v2-m3).
+Modes: `dense`, `sparse`, `hybrid` (RRF), `hybrid_rerank` (RRF top30 → bge-reranker-v2-m3),
+`union_rerank` (default: dense top30 + unseen sparse top10 → rerank).
+`python -m yaojian fusion-exp <casefile>` compares fusion variants on identical candidate lists.
+
+## Eval data
+
+- `eval/cases/dev_cases.json`, `robustness_cases.json`: inherited from Legal_Risk_Check; may be tuned on.
+- `eval/cases/heldout_v0_draft.json`: held-out set. NEVER tune on it — run only after a change is frozen.
+  Do not edit its questions or gold labels (legal review is done by the user).
 
 ## Eval
 

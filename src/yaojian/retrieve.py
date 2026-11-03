@@ -1,4 +1,6 @@
-"""Search modes: dense, sparse, hybrid (deterministic client-side RRF), hybrid_rerank."""
+"""Search modes: dense, sparse, hybrid (deterministic client-side RRF), hybrid_rerank,
+union_rerank (default: dense top30 + unseen sparse top10 -> rerank; best on dev in the
+2026-11-03 fusion experiment, see reports/*_fusion_*.md)."""
 
 from __future__ import annotations
 
@@ -71,8 +73,10 @@ def _sparse_query(client: QdrantClient, collection: str, query: str, limit: int)
     ).points
 
 
-def fuse_rrf(dense_points: list, sparse_points: list) -> list[SearchResult]:
-    """Deterministic client-side RRF: score = Σ 1/(RRF_K + rank).
+def fuse_rrf(dense_points: list, sparse_points: list,
+             dense_weight: float = 1.0, sparse_weight: float = 1.0) -> list[SearchResult]:
+    """Deterministic client-side weighted RRF:
+    score = dense_weight/(RRF_K+rd) + sparse_weight/(RRF_K+rs).
 
     Tie-break: best rank across lists, then dense rank (missing = inf),
     then str(point_id) — fully deterministic regardless of input order.
@@ -90,9 +94,9 @@ def fuse_rrf(dense_points: list, sparse_points: list) -> list[SearchResult]:
     def score(pid: str) -> float:
         s = 0.0
         if pid in dense_rank:
-            s += 1.0 / (RRF_K + dense_rank[pid])
+            s += dense_weight / (RRF_K + dense_rank[pid])
         if pid in sparse_rank:
-            s += 1.0 / (RRF_K + sparse_rank[pid])
+            s += sparse_weight / (RRF_K + sparse_rank[pid])
         return s
 
     def sort_key(pid: str):
@@ -105,6 +109,32 @@ def fuse_rrf(dense_points: list, sparse_points: list) -> list[SearchResult]:
                    dense_rank=dense_rank.get(pid), sparse_rank=sparse_rank.get(pid))
         for i, pid in enumerate(ordered, start=1)
     ]
+
+
+def union_pool(dense_points: list, sparse_points: list,
+               n_dense: int = 30, n_sparse: int = 10) -> list[SearchResult]:
+    """Candidate pool: dense top n_dense (dense order), then sparse top
+    n_sparse not already present (sparse order). Deduped by point id."""
+    seen: set[str] = set()
+    pool: list[SearchResult] = []
+    for i, p in enumerate(dense_points[:n_dense], start=1):
+        seen.add(str(p.id))
+        pool.append(_to_result(p, rank=len(pool) + 1, score=0.0,
+                               dense_rank=i, sparse_rank=None))
+    for i, p in enumerate(sparse_points[:n_sparse], start=1):
+        pid = str(p.id)
+        if pid in seen:
+            continue
+        seen.add(pid)
+        pool.append(_to_result(p, rank=len(pool) + 1, score=0.0,
+                               dense_rank=None, sparse_rank=i))
+    # fill dense_rank/sparse_rank where a doc appears in both lists
+    sparse_rank = {str(p.id): i for i, p in enumerate(sparse_points, start=1)}
+    dense_rank = {str(p.id): i for i, p in enumerate(dense_points, start=1)}
+    for r in pool:
+        r.dense_rank = dense_rank.get(r.point_id)
+        r.sparse_rank = sparse_rank.get(r.point_id)
+    return pool
 
 
 def _rerank(settings: Settings, query: str, results: list[SearchResult], top_k: int) -> list[SearchResult]:
@@ -138,7 +168,7 @@ def _rerank(settings: Settings, query: str, results: list[SearchResult], top_k: 
 def search(
     query: str,
     top_k: int = 10,
-    mode: str = "hybrid",
+    mode: str = "union_rerank",
     settings: Settings | None = None,
     client: QdrantClient | None = None,
     provider=None,
@@ -162,5 +192,10 @@ def search(
         if mode == "hybrid":
             return fused[:top_k]
         return _rerank(settings, query, fused[:RERANK_CANDIDATES], top_k)
+
+    if mode == "union_rerank":
+        dense_pts = _dense_query(client, settings.collection, provider.embed_query(query), PREFETCH_LIMIT)
+        sparse_pts = _sparse_query(client, settings.collection, query, PREFETCH_LIMIT)
+        return _rerank(settings, query, union_pool(dense_pts, sparse_pts, n_dense=RERANK_CANDIDATES), top_k)
 
     raise ValueError(f"unknown search mode: {mode!r}")
