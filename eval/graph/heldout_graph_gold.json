@@ -1,0 +1,92 @@
+{
+  "version": "graph_heldout_v1",
+  "status": "frozen",
+  "claim_id": "contract_damages",
+  "questions_from": "eval/cases/heldout_v1.json (track = contract_graph)",
+  "rules": [
+    "Held-out: NEVER tune prompts, configs or code on these results. Run only after a graph change is frozen.",
+    "Same scoring rules as eval/graph/dev_graph_cases.json."
+  ],
+  "cases": [
+    {
+      "id": "ho_c01_late_delivery_lost_season",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["unclear", "no_facts"]
+      },
+      "defenses": {}
+    },
+    {
+      "id": "ho_c02_lockdown_force_majeure",
+      "applies": null,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["no_facts", "unclear"],
+        "causation": ["no_facts", "unclear"],
+        "foreseeability": ["no_facts", "unclear"]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [true],
+          "elements": {
+            "fm_event": ["supported", "unclear"],
+            "fm_causation": ["supported", "unclear", "contradicted"],
+            "fm_notice": ["no_facts", "unclear"]
+          },
+          "blocking_rule": ["supported"]
+        }
+      }
+    },
+    {"id": "ho_c03_excessive_penalty", "applies": false, "elements": {}, "defenses": {}},
+    {"id": "ho_c04_deposit_and_penalty", "applies": false, "elements": {}, "defenses": {}},
+    {"id": "ho_c05_late_quality_notice", "applies": false, "elements": {}, "defenses": {}},
+    {"id": "ho_c06_tenant_stops_paying", "applies": false, "elements": {}, "defenses": {}},
+    {"id": "ho_c07_supplier_announces_stop", "applies": null, "elements": {}, "defenses": {}},
+    {"id": "ho_c08_seller_assets_seized", "applies": false, "elements": {}, "defenses": {}},
+    {"id": "ho_c09_friend_loan_interest", "applies": false, "elements": {}, "defenses": {}},
+    {"id": "ho_c10_raw_material_spike", "applies": false, "elements": {}, "defenses": {}},
+    {
+      "id": "ho_c11_buyer_lets_loss_grow",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear", "no_facts"]
+      },
+      "defenses": {
+        "mitigation": {
+          "raised": [true],
+          "elements": {
+            "mit_failure": ["supported"],
+            "mit_extra_loss": ["supported"]
+          }
+        },
+        "contributory_fault": {
+          "raised": [true, false],
+          "elements": {
+            "cf_fault": ["supported", "unclear", "no_facts"]
+          }
+        }
+      }
+    },
+    {
+      "id": "ho_c12_refund_after_termination",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear", "no_facts"]
+      },
+      "defenses": {}
+    }
+  ]
+}

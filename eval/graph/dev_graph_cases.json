@@ -1,0 +1,139 @@
+{
+  "version": "graph_dev_v1",
+  "status": "tunable",
+  "claim_id": "contract_damages",
+  "rules": [
+    "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+    "applies: true / false / null (null = either answer acceptable; not scored).",
+    "Element and defense labels are scored only when gold applies is true AND the system selected the claim.",
+    "Defenses not listed are expected raised=false; their elements are not scored."
+  ],
+  "cases": [
+    {
+      "id": "gd01_buyer_late_payment_loan",
+      "question": "我们给一家超市供了一批饮料，合同约定收货后30天内付款，结果他们拖了四个月才付。这期间我们资金周转不过来，只好借了一笔年利率12%的贷款发工资。我们能让超市赔这笔贷款利息吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["unclear", "no_facts"]
+      },
+      "defenses": {}
+    },
+    {
+      "id": "gd02_buggy_software_repair_cost",
+      "question": "公司花30万找外包团队开发订货系统，合同写明要能支持500人同时在线。上线后50人就卡死，外包团队修了两个月也没修好，我们只好另找一家公司花了10万把问题修好。这10万能让原来的外包团队出吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear", "no_facts"]
+      },
+      "defenses": {}
+    },
+    {
+      "id": "gd03_hotel_cancels_wedding",
+      "question": "我们半年前和酒店签了婚宴合同，付了定金，婚礼前十天酒店突然说那天的宴会厅给了别人，不能办了。我们只好临时订了另一家更贵的酒店，多花了两万多，之前印好的请柬也全作废了。这些损失能找原酒店赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear", "no_facts"]
+      },
+      "defenses": {}
+    },
+    {
+      "id": "gd04_rainstorm_delay_with_notice",
+      "question": "供货商原定周一把水泥送到工地，周日晚上当地突发特大暴雨，进山的道路被冲毁，他们当晚就打电话通知了我们，第二天还发来了气象局的预警文件和道路封闭通知，结果晚了三天才送到。工地因此停工三天，我们想让供货商赔停工损失，他们说是不可抗力。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear", "no_facts"]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [true],
+          "elements": {
+            "fm_event": ["supported", "unclear"],
+            "fm_causation": ["supported"],
+            "fm_notice": ["supported"]
+          },
+          "blocking_rule": ["contradicted", "no_facts"]
+        }
+      }
+    },
+    {
+      "id": "gd05_wrong_tiles_keep_laying",
+      "question": "装修公司把卫生间的地砖用错了型号，工人铺了一半我就发现了，但我想着先铺完再说，让他们继续铺完了全屋。现在我要求全部拆掉重铺，所有拆除和重铺的费用都让装修公司出，他们说铺了一半时我就该叫停，后一半的损失不该他们负责。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear", "no_facts"]
+      },
+      "defenses": {
+        "mitigation": {
+          "raised": [true],
+          "elements": {
+            "mit_failure": ["supported"],
+            "mit_extra_loss": ["supported"]
+          }
+        },
+        "contributory_fault": {
+          "raised": [true, false],
+          "elements": {
+            "cf_fault": ["supported", "unclear", "no_facts"]
+          }
+        }
+      }
+    },
+    {
+      "id": "gd06_only_continue_delivery",
+      "question": "合同约定对方每月给我们供100吨钢材，这个月他们只发了60吨就说暂时没货了。我们不要赔偿，就想让他们把剩下的40吨按合同补发，能强制他们发货吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {}
+    },
+    {
+      "id": "gd07_double_deposit",
+      "question": "我们买二手车交了5000元定金，结果卖家转手把车卖给了别人。我们就想让卖家双倍退还定金，这个能要吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {}
+    },
+    {
+      "id": "gd08_upstream_supplier_excuse",
+      "question": "经销商答应月底给我们交1000台空调，到期没交，说是上游工厂没按时给他供货，责任不在他。我们因此错过了和商场谈好的促销活动，商场还扣了我们5万元违约金。能让经销商赔这5万吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["unclear", "no_facts"]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [true, false],
+          "elements": {
+            "fm_event": ["contradicted", "unclear", "no_facts"],
+            "fm_causation": ["contradicted", "unclear", "no_facts"],
+            "fm_notice": ["contradicted", "unclear", "no_facts"]
+          },
+          "blocking_rule": ["contradicted", "unclear", "no_facts"]
+        }
+      }
+    }
+  ]
+}

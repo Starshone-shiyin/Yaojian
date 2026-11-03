@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
     qdrant_url: str = "http://127.0.0.1:6333"
     collection: str = "yaojian_articles_v1"
+    llm_model: str = "deepseek-ai/DeepSeek-V3.2"
+    llm_temperature: float = 0.0
 
 
 @lru_cache

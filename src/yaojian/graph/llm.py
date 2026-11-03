@@ -1,0 +1,100 @@
+"""SiliconFlow chat completions + JSON validation with retry-once repair and
+disk cache (.cache/llm)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+from pathlib import Path
+
+import httpx
+from pydantic import BaseModel, ValidationError
+
+from ..config import Settings, get_settings
+
+_CACHE_DIR = Path(".cache/llm")
+_MAX_RETRIES = 5
+_TIMEOUT = 120.0
+
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
+
+
+class LLMClient:
+    def __init__(self, settings: Settings | None = None,
+                 client: httpx.Client | None = None) -> None:
+        self.settings = settings or get_settings()
+        self._client = client or httpx.Client(
+            base_url=self.settings.siliconflow_base_url.rstrip("/"),
+            headers={"Authorization": f"Bearer {self.settings.siliconflow_api_key}"},
+            timeout=_TIMEOUT,
+        )
+
+    def _post(self, messages: list[dict]) -> str:
+        payload = {
+            "model": self.settings.llm_model,
+            "temperature": self.settings.llm_temperature,
+            "messages": messages,
+            "response_format": {"type": "json_object"},
+        }
+        delay = 1.0
+        last_exc: Exception | None = None
+        for _ in range(_MAX_RETRIES):
+            try:
+                resp = self._client.post("/chat/completions", json=payload)
+                if resp.status_code == 429 or resp.status_code >= 500:
+                    time.sleep(delay)
+                    delay *= 2
+                    continue
+                resp.raise_for_status()
+                return resp.json()["choices"][0]["message"]["content"]
+            except httpx.HTTPStatusError as e:
+                last_exc = e
+                break
+            except httpx.TransportError as e:
+                last_exc = e
+                time.sleep(delay)
+                delay *= 2
+        raise RuntimeError(f"/chat/completions failed after {_MAX_RETRIES} attempts: {last_exc}")
+
+    @staticmethod
+    def _cache_key(model: str, temperature: float, messages: list[dict]) -> str:
+        raw = json.dumps({"model": model, "temperature": temperature, "messages": messages},
+                         ensure_ascii=False, sort_keys=True)
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    def complete(self, messages: list[dict], use_cache: bool = True) -> str:
+        key = self._cache_key(self.settings.llm_model, self.settings.llm_temperature, messages)
+        path = _CACHE_DIR / f"{key}.json"
+        if use_cache and path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))["content"]
+        content = self._post(messages)
+        if use_cache:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"messages": messages, "content": content},
+                                       ensure_ascii=False), encoding="utf-8")
+        return content
+
+    def complete_json(self, prompt: str, model_cls: type[BaseModel],
+                      use_cache: bool = True) -> BaseModel:
+        """Single user-message prompt -> validated pydantic model.
+        On parse/validation error, retry ONCE with a repair user message."""
+        messages = [{"role": "user", "content": prompt}]
+        content = self.complete(messages, use_cache=use_cache)
+        try:
+            return model_cls.model_validate_json(_FENCE.sub("", content.strip()))
+        except (ValidationError, ValueError) as e:
+            err = str(e).splitlines()[0][:300]
+            messages.append({"role": "assistant", "content": content})
+            messages.append({
+                "role": "user",
+                "content": f"上次输出无法通过校验：{err}。请只输出符合要求的 JSON。",
+            })
+            content2 = self.complete(messages, use_cache=use_cache)
+            return model_cls.model_validate_json(_FENCE.sub("", content2.strip()))
+
+
+def get_llm_client(settings: Settings | None = None,
+                   client: httpx.Client | None = None) -> LLMClient:
+    return LLMClient(settings=settings, client=client)

@@ -28,6 +28,15 @@ def main() -> int:
     p_fexp.add_argument("case_file")
     p_fexp.add_argument("--reports-dir", default="reports")
 
+    p_an = sub.add_parser("analyze", help="要件图谱 analysis of one question")
+    p_an.add_argument("question")
+    p_an.add_argument("--no-cache", action="store_true")
+
+    p_ge = sub.add_parser("graph-eval", help="graph pipeline eval on a gold file")
+    p_ge.add_argument("gold_file")
+    p_ge.add_argument("--no-cache", action="store_true")
+    p_ge.add_argument("--reports-dir", default="reports/graph")
+
     args = ap.parse_args()
 
     if args.cmd == "index":
@@ -59,6 +68,36 @@ def main() -> int:
     if args.cmd == "fusion-exp":
         from .eval.fusion_experiment import run_experiment
         out = run_experiment(Path(args.case_file), reports_dir=Path(args.reports_dir))
+        print(f"report: {out}")
+        print(f"summary: {out.with_suffix('.md')}")
+        return 0
+    if args.cmd == "analyze":
+        import json
+        from datetime import datetime
+        from .graph.pipeline import analyze
+        a = analyze(args.question, use_cache=not args.no_cache)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        outdir = Path("reports/analyses")
+        outdir.mkdir(parents=True, exist_ok=True)
+        jpath = outdir / f"{stamp}.json"
+        mpath = outdir / f"{stamp}.mmd"
+        jpath.write_text(a.model_dump_json(indent=2), encoding="utf-8")
+        mpath.write_text(a.mermaid, encoding="utf-8")
+        for ca in a.selected_claims:
+            print(f"claim {ca.claim_id}（{ca.label}）: {ca.summary}")
+            for d in ca.defenses:
+                print(f"  defense {d.defense_id}（{d.label}）: raised={d.raised} -> {d.summary}")
+        if a.uncovered_requests:
+            print(f"uncovered_requests: {a.uncovered_requests}")
+        for w in a.warnings:
+            print(f"warning: {w}")
+        print(f"json: {jpath}")
+        print(f"mmd : {mpath}")
+        return 0
+    if args.cmd == "graph-eval":
+        from .eval.graph_eval import run_graph_eval
+        out = run_graph_eval(Path(args.gold_file), reports_dir=Path(args.reports_dir),
+                             use_cache=not args.no_cache)
         print(f"report: {out}")
         print(f"summary: {out.with_suffix('.md')}")
         return 0
