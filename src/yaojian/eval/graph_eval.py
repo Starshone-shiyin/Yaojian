@@ -178,6 +178,7 @@ def run_graph_eval(
     }
 
     report = {"gold_file": str(gold_file), "claim_id": claim_id, "started_at": stamp,
+              "llm_model": settings.llm_model, "llm_temperature": settings.llm_temperature,
               "metrics": metrics, "cases": per_case}
     reports_dir.mkdir(parents=True, exist_ok=True)
     out = reports_dir / f"{stamp}_{gold_file.stem}.json"
@@ -185,6 +186,8 @@ def run_graph_eval(
 
     md = [
         f"# Graph eval {gold_file.name} — {stamp}",
+        "",
+        f"LLM: `{settings.llm_model}` (temperature {settings.llm_temperature})",
         "",
         "| metric | value | n |",
         "|---|---|---|",
