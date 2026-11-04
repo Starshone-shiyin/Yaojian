@@ -451,6 +451,7 @@ def test_graph_eval_scoring(tmp_path, monkeypatch):
             {"id": "c1", "question": "q1", "applies": True,
              "elements": {"contract_valid": ["supported"],
                           "foreseeability": ["unclear"]},
+             "non_defenses": {"third_party_cause": [False]},
              "defenses": {"force_majeure": {"raised": [True],
                                            "elements": {"fm_notice": ["supported"]},
                                            "blocking_rule": ["contradicted"]}}},
@@ -476,6 +477,8 @@ def test_graph_eval_scoring(tmp_path, monkeypatch):
                 blocking_rule=SimpleNamespace(status="contradicted", rationale="no")),
                 SimpleNamespace(defense_id="mitigation", raised=False, elements=[], obligations=[], blocking_rule=None),
                 SimpleNamespace(defense_id="contributory_fault", raised=False, elements=[], obligations=[], blocking_rule=None)],
+            non_defenses=[SimpleNamespace(non_defense_id="third_party_cause",
+                                          triggered=True, rationale="wrong")],
         )
         return SimpleNamespace(
             selected_claims=[ca], uncovered_requests=[],
@@ -488,6 +491,10 @@ def test_graph_eval_scoring(tmp_path, monkeypatch):
     rep = json.loads(out.read_text(encoding="utf-8"))
     m = rep["metrics"]
     assert m["claim_selection_accuracy"] == 0.5  # c1✓ c3✗, c2 skipped
+    assert m["claim_selection_confusion"] == {"tp": 1, "fp": 1, "fn": 0, "tn": 0}
+    # gold third_party_cause [False], pred triggered -> 0/1, recorded as mismatch
+    assert m["non_defense_accuracy"] == 0.0 and m["counts"]["non_defense"] == "0/1"
+    assert any(x["kind"] == "non_defense" for x in rep["cases"][0]["mismatches"])
     # contract_valid✓ + foreseeability found in quantum group and matches -> 2/2
     assert m["element_accuracy"] == 1.0
     assert m["defense_raised_accuracy"] == 1.0

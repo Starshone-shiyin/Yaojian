@@ -50,13 +50,20 @@ human review. Use Simplified Chinese with the project owner.
   element 29/30, defense raised 18/18, defense element 8/11. The V4.1 Flash
   held-out v1 results were 10/10, 14/15, 9/9, 3/3 respectively. Both are tiny
   samples, not accuracy estimates.
-- New `eval/graph/v2_draft_cases.json`: 18 **draft** cases, proposed split 9
-  `dev_v2` / 9 `heldout_v2`; labels need the owner's legal review before
-  freezing. Do not evaluate the proposed held-out split or tune on it while
-  draft. The file's `non_defenses` gold is not yet scored by `graph_eval.py`.
-  Contested examples include third-party earthquake causation, rent-loss
-  mitigation, and sale-of-goods risk transfer. The v01 contract explicitly
-  assigns pre-signature transit risk to the seller; do not silently drop it.
+- Graph v2 sets (owner legal audit applied 2026-11-04), stored in separate
+  files: `eval/graph/dev_v2_cases.json` (11 cases, tunable: 9 positive / 2
+  negative; includes positive mitigation v20 and contributory fault v19) and
+  `eval/graph/heldout_v2_cases.json` (11 cases, **frozen, never run yet**:
+  8 positive / 3 negative). Do not open the held-out file while tuning; run it
+  once per frozen change and record the commit. Audit decisions: v08 keeps
+  only mitigation (no contributory fault — 591 vs 592(2) must not double
+  count); v01/v18 have no force-majeure defense (third-party cause is not
+  force majeure); v02 `fm_causation` is `unclear` only; foreseeability is
+  labelled per case. v01 assigns pre-signature transit risk to the seller to
+  avoid the 607 risk-transfer ambiguity — do not drop that sentence.
+- `graph_eval.py` now scores `non_defenses` (`non_defense_accuracy`) and
+  reports claim-selection tp/fp/fn/tn; always quote the confusion counts —
+  positives outnumber negatives, so accuracy alone is inflated.
 - For any graph change: run offline tests, run `doctor` before a live graph
   evaluation, inspect per-case warnings/mismatches on **dev**, freeze code and
   prompts, then evaluate only on a properly reviewed new held-out set. Keep
@@ -94,9 +101,11 @@ agents should treat graph judgments as suggestions and verify citations.
    change: 8/8, 29-30/30, 18/18, 10/11; residual errors are run-to-run LLM
    variance on gd04/gd05 (model treats an unquantified extended loss as
    "unclear"). Known systematic weakness — fix only from dev evidence.
-2. Obtain the owner's legal review of `v2_draft_cases.json` and the burden
-   assignments in the claim spec. Only after review, split and freeze new
-   held-out data. Never silently "fix" gold from a held-out prediction.
+2. Next: run `dev_v2` (tunable), fix the known "unquantified extended loss →
+   unclear" weakness from dev evidence only, freeze, then run `heldout_v2`
+   once. Burden assignments in the claim spec (blocking rule → claimant,
+   fm_notice → respondent, foreseeability → claimant) still await the owner's
+   explicit confirmation. Never silently "fix" gold from a held-out prediction.
 3. Add gap-driven supplementary retrieval once more claims are configured.
    MCP exists; an API endpoint or lightweight Mermaid viewer can follow.
 4. The graph spec is an initial contract-damages slice (Civil Code 577/583/584,

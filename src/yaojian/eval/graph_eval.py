@@ -4,6 +4,9 @@ Metrics: claim_selection_accuracy (gold applies=null skipped),
 element_accuracy (gold applies=true AND claim selected),
 defense_raised_accuracy (all spec defenses; unlisted gold = [false]),
 defense_element_accuracy (listed defenses only),
+non_defense_accuracy (gold `non_defenses` listed, applies=true AND claim
+selected), claim-selection confusion counts (tp/fp/fn/tn) so a skewed
+positive/negative mix cannot hide behind accuracy,
 fact_span_valid_rate, warnings count.
 """
 
@@ -62,6 +65,8 @@ def run_graph_eval(
     n_el = hit_el = 0
     n_dr = hit_dr = 0
     n_de = hit_de = 0
+    n_nd = hit_nd = 0
+    conf = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
     span_valid_total = facts_total = 0
     warnings_total = 0
 
@@ -93,6 +98,7 @@ def run_graph_eval(
             n_sel += 1
             ok = selected == gc["applies"]
             hit_sel += ok
+            conf[("t" if ok else "f") + ("p" if selected else "n")] += 1
             if not ok:
                 detail["mismatches"].append({
                     "kind": "claim_selection", "gold": gc["applies"], "pred": selected,
@@ -116,6 +122,21 @@ def run_graph_eval(
                         "kind": "element", "id": eid, "gold": gold_statuses,
                         "pred": pstatus,
                         "rationale": pe.rationale if pe else "(element absent)",
+                    })
+
+        # non-defenses: only ids listed in gold; only when the claim was selected
+        if gc.get("applies") is True and selected:
+            pred_nd = {nd.non_defense_id: nd.triggered for nd in pred.non_defenses}
+            for nid, gold_trig in (gc.get("non_defenses") or {}).items():
+                n_nd += 1
+                ptrig = pred_nd.get(nid)
+                if ptrig in gold_trig:
+                    hit_nd += 1
+                else:
+                    detail["mismatches"].append({
+                        "kind": "non_defense", "id": nid, "gold": gold_trig, "pred": ptrig,
+                        "rationale": next((nd.rationale for nd in pred.non_defenses
+                                           if nd.non_defense_id == nid), "(absent)"),
                     })
 
         # defenses: all spec defenses scored per gold-applies-true case;
@@ -176,10 +197,13 @@ def run_graph_eval(
         "element_accuracy": round(hit_el / n_el, 4) if n_el else None,
         "defense_raised_accuracy": round(hit_dr / n_dr, 4) if n_dr else None,
         "defense_element_accuracy": round(hit_de / n_de, 4) if n_de else None,
+        "non_defense_accuracy": round(hit_nd / n_nd, 4) if n_nd else None,
         "fact_span_valid_rate": round(span_valid_total / facts_total, 4) if facts_total else None,
         "warnings": warnings_total,
+        "claim_selection_confusion": conf,
         "counts": {"claim_selection": f"{hit_sel}/{n_sel}", "element": f"{hit_el}/{n_el}",
-                   "defense_raised": f"{hit_dr}/{n_dr}", "defense_element": f"{hit_de}/{n_de}"},
+                   "defense_raised": f"{hit_dr}/{n_dr}", "defense_element": f"{hit_de}/{n_de}",
+                   "non_defense": f"{hit_nd}/{n_nd}"},
     }
 
     report = {"gold_file": str(gold_file), "claim_id": claim_id, "started_at": stamp,
@@ -200,6 +224,8 @@ def run_graph_eval(
         f"| element_accuracy | {metrics['element_accuracy']} | {hit_el}/{n_el} |",
         f"| defense_raised_accuracy | {metrics['defense_raised_accuracy']} | {hit_dr}/{n_dr} |",
         f"| defense_element_accuracy | {metrics['defense_element_accuracy']} | {hit_de}/{n_de} |",
+        f"| non_defense_accuracy | {metrics['non_defense_accuracy']} | {hit_nd}/{n_nd} |",
+        f"| claim_selection tp/fp/fn/tn | {conf['tp']}/{conf['fp']}/{conf['fn']}/{conf['tn']} | - |",
         f"| fact_span_valid_rate | {metrics['fact_span_valid_rate']} | {span_valid_total}/{facts_total} |",
         f"| warnings | {warnings_total} | - |",
         "", "## Mismatches", "",

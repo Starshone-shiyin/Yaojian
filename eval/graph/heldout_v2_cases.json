@@ -1,0 +1,388 @@
+{
+  "version": "graph_heldout_v2",
+  "status": "frozen",
+  "claim_id": "contract_damages",
+  "reviewed": "2026-11-04 owner legal audit applied (v08 cf removed; v01/v18 force_majeure removed; v02 fm_causation unclear only; foreseeability tightened per case)",
+  "rules": [
+    "Held-out: NEVER tune prompts, configs, code or model choice on these results. Run only after a change is frozen; record the commit.",
+    "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+    "applies: true / false / null (null = either answer acceptable; not scored).",
+    "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim.",
+    "Defenses not listed are expected raised=false; their elements are not scored.",
+    "non_defenses: listed ids are scored (gold = acceptable `triggered` values).",
+    "Report claim selection with the tp/fp/fn/tn confusion counts, not accuracy alone: positives outnumber negatives.",
+    "`note` explains the intended legal judgment; it is never shown to the system."
+  ],
+  "cases": [
+    {
+      "id": "v02_upstream_earthquake",
+      "question": "我们向贸易公司订购一批进口轴承，约定10月底交货。贸易公司说它的海外供货工厂10月中旬因为当地地震停产了，发不出货，所以它也没办法按时交，并且当天就发邮件告诉了我们。我们生产线因此停了两周，想让贸易公司赔停产损失。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ],
+        "foreseeability": [
+          "unclear",
+          "no_facts"
+        ]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "fm_event": [
+              "supported",
+              "unclear"
+            ],
+            "fm_causation": [
+              "unclear"
+            ],
+            "fm_notice": [
+              "supported",
+              "unclear"
+            ]
+          },
+          "blocking_rule": [
+            "contradicted",
+            "no_facts"
+          ]
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          true,
+          false
+        ]
+      },
+      "note": "地震本身是不可抗力，但它作用于第三人（海外工厂）；贸易公司能否另行采购、是否因此“不能履行”有争议，因果要件应为存疑。"
+    },
+    {
+      "id": "v04_typhoon_venue_closed",
+      "question": "我们公司租了一个展馆办新品发布会，合同约定9月12日使用。9月10日台风登陆，市政府发布通知要求全市大型场馆9月11日至13日停止营业，展馆当天就打电话通知我们，并把政府通知发给了我们。我们临时改到外地办，又多花了8万元场租和运输费，能让展馆赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported",
+          "unclear"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ],
+        "foreseeability": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "fm_event": [
+              "supported"
+            ],
+            "fm_causation": [
+              "supported"
+            ],
+            "fm_notice": [
+              "supported"
+            ]
+          },
+          "blocking_rule": [
+            "contradicted",
+            "no_facts"
+          ]
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "note": "典型不可抗力且已及时通知、提供证明，履行期尚未届满，不存在迟延；免责很可能成立。"
+    },
+    {
+      "id": "v06_lockdown_already_known",
+      "question": "2022年5月我们和对方签合同，约定6月底前把一批医疗耗材运到上海。签合同的时候上海已经封控一个多月了。后来封控一直延续到6月，对方没能交货，说是不可抗力。我们因此被医院扣了违约金，能找对方赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ],
+        "foreseeability": [
+          "unclear",
+          "no_facts"
+        ]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "fm_event": [
+              "contradicted",
+              "unclear"
+            ],
+            "fm_causation": [
+              "supported",
+              "unclear"
+            ],
+            "fm_notice": [
+              "no_facts",
+              "unclear"
+            ]
+          },
+          "blocking_rule": [
+            "contradicted",
+            "no_facts",
+            "unclear"
+          ]
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "note": "订约时封控已经存在，“不能预见”存疑或不成立。"
+    },
+    {
+      "id": "v08_tenant_leaves_landlord_idle",
+      "question": "我把商铺租给别人，租期三年，第二年租客就搬走不租了，也不再交租金。我没有再找新租客，铺子空了整整一年。现在我起诉要租客赔偿这一年的全部租金损失，租客说我根本没去找人接租，空置的损失不该他全担。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ],
+        "foreseeability": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {
+        "mitigation": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "mit_failure": [
+              "supported",
+              "unclear"
+            ],
+            "mit_extra_loss": [
+              "supported",
+              "unclear"
+            ]
+          }
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "note": "出租人未在合理期限内另行出租，扩大的空置损失不能请求赔偿（第591条第一款）。与有过失（第592条第二款）针对损失发生时的过错，本题只涉及违约后的损失扩大，不应重复扣减。"
+    },
+    {
+      "id": "v10_customer_wrong_drawing",
+      "question": "我们委托一家加工厂按我们提供的图纸做500个金属支架，合同约定用304不锈钢。交货后发现加工厂用的是201不锈钢，而且有一个孔位我们自己的图纸就标错了，装不上设备。我们要求加工厂赔重新加工的全部费用。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ],
+        "foreseeability": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {
+        "contributory_fault": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "cf_fault": [
+              "supported",
+              "unclear"
+            ]
+          }
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "note": "定作人自己的图纸错误对损失发生有过错，可减少相应赔偿额（第592条第二款）。"
+    },
+    {
+      "id": "v12_house_price_difference",
+      "question": "我和房东签了买房合同，付了50万首付，后来房东把房子卖给了出价更高的人，我只好解除合同。之后我在同一个小区买了一套差不多的房子，比原来的合同价多花了30万。我除了要回首付，还能让原房东赔这30万吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ],
+        "foreseeability": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "note": "首付返还属于第566条的返还，不是损失；替代交易差价30万属于损失。"
+    },
+    {
+      "id": "v14_slip_in_mall",
+      "question": "我在商场逛街，地面刚拖过没有放警示牌，我滑倒摔骨折了，花了两万多医药费。我没在商场买东西，能让商场赔吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "note": "侵权（安全保障义务，第1198条），不存在合同关系。"
+    },
+    {
+      "id": "v15_continue_plus_damages",
+      "question": "合同约定对方每月10号前给我们供应一批包装纸箱，这个月拖到20号还没送，我们只好临时从别家高价买了一批应急，多花了1.2万。我们希望对方继续按合同供货，同时赔偿这1.2万。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ],
+        "foreseeability": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "note": "同时请求继续履行和赔偿损失，赔偿部分适用本请求权。"
+    },
+    {
+      "id": "v17_seller_perspective",
+      "question": "我们是一家小厂，给客户做的一批塑料件晚交了一个星期。客户说因此生产线停了三天，要我们赔5万停产损失，但没给我们看任何证据。我们需要赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "unclear",
+          "no_facts"
+        ],
+        "causation": [
+          "unclear",
+          "no_facts"
+        ],
+        "foreseeability": [
+          "unclear",
+          "no_facts"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "note": "从违约方视角提问：请求权仍是守约方的损害赔偿；损失和因果只有对方的主张、没有证据，应为存疑或待证。"
+    },
+    {
+      "id": "v21_rent_reduction_change",
+      "question": "我租了一个景区里的商铺卖纪念品，签约后景区因为政府规划调整封闭改造了一年多，客流几乎没有了。我不要求赔偿，只想请求法院把这段时间的租金降下来，可以吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "note": "请求变更租金，属于情势变更或租赁物使用受限的租金调整（第533条等），不是损害赔偿请求。"
+    },
+    {
+      "id": "v22_repair_or_replace_only",
+      "question": "我在店里买的冰箱用了两个月就不制冷了，还在保修期内。我不要别的赔偿，就想让商家给我换一台新的或者修好，能要求吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "note": "请求修理、更换（第582条），属于补救措施，不是损害赔偿请求。"
+    }
+  ]
+}
