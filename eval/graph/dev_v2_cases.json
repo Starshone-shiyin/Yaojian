@@ -111,7 +111,8 @@
             ],
             "fm_causation": [
               "supported",
-              "unclear"
+              "unclear",
+              "contradicted"
             ],
             "fm_notice": [
               "no_facts",
@@ -128,7 +129,7 @@
           false
         ]
       },
-      "note": "迟延履行后发生不可抗力，不免除违约责任（第590条第二款）。"
+      "note": "迟延履行后发生不可抗力，不免除违约责任（第590条第二款）。迟延在洪水之前，“因该情况不能履行”判为不成立也合理。"
     },
     {
       "id": "v07_rainstorm_no_notice",
@@ -175,6 +176,24 @@
             "contradicted",
             "no_facts"
           ]
+        },
+        "mitigation": {
+          "raised": [
+            true,
+            false
+          ],
+          "elements": {
+            "mit_failure": [
+              "contradicted",
+              "unclear",
+              "no_facts"
+            ],
+            "mit_extra_loss": [
+              "contradicted",
+              "unclear",
+              "no_facts"
+            ]
+          }
         }
       },
       "non_defenses": {
@@ -182,7 +201,7 @@
           false
         ]
       },
-      "note": "未及时通知是附随义务未履行，不否定免责本身，但因未通知而扩大的损失可能仍需赔偿。"
+      "note": "未及时通知是附随义务未履行，不否定免责本身，但因未通知而扩大的损失可能仍需赔偿。叙述提到“本可从别家调货”，触发减损规则再判为不成立（守约方不知情）也合理。"
     },
     {
       "id": "v09_buyer_resells_quickly",
