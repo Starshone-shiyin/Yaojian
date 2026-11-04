@@ -54,11 +54,13 @@ class DefenseJudgment(BaseModel):
     defense_id: str
     raised: bool = False
     elements: list[ElementJudgment] = []
+    obligations: list[ElementJudgment] = []
     blocking_rule: BlockingRuleJudgment | None = None
 
 
 class ElementMapping(BaseModel):
     elements: list[ElementJudgment] = []
+    quantum_constraints: list[ElementJudgment] = []
     defenses: list[DefenseJudgment] = []
     open_questions: list[str] = []
 
@@ -70,6 +72,7 @@ class NormRef(BaseModel):
     text: str
     role: str | None = None
     point_id: str | None = None
+    paragraph: int | None = None
 
 
 class ElementResult(BaseModel):
@@ -79,7 +82,8 @@ class ElementResult(BaseModel):
     fact_ids: list[str] = []
     rationale: str = ""
     norms: list[NormRef] = []
-    limits_amount_only: bool = False
+    burden: str | None = None
+    effect_if_unmet: str | None = None  # obligations only
     missing_from_llm: bool = False
 
 
@@ -89,6 +93,7 @@ class DefenseResult(BaseModel):
     kind: str | None = None
     raised: bool
     elements: list[ElementResult] = []
+    obligations: list[ElementResult] = []
     blocking_rule: ElementResult | None = None
     effect: str | None = None
     summary: str = ""
@@ -100,6 +105,7 @@ class ClaimAnalysis(BaseModel):
     selection_reason: str = ""
     selection_fact_ids: list[str] = []
     elements: list[ElementResult] = []
+    quantum_constraints: list[ElementResult] = []
     defenses: list[DefenseResult] = []
     basis_norms: list[NormRef] = []
     summary: str = ""

@@ -96,7 +96,10 @@ def run_graph_eval(
 
         # elements: only gold applies=true AND pred selected
         if gc.get("applies") is True and selected:
-            pred_elements = {e.element_id: e for e in pred.elements}
+            # v2 spec: gold still lists e.g. foreseeability under `elements`;
+            # look up across elements + quantum_constraints
+            pred_elements = {e.element_id: e
+                             for e in list(pred.elements) + list(pred.quantum_constraints)}
             for eid, gold_statuses in (gc.get("elements") or {}).items():
                 n_el += 1
                 pe = pred_elements.get(eid)
@@ -130,7 +133,8 @@ def run_graph_eval(
                 # defense elements only for defenses listed in gold
                 if not gold_def or not dres:
                     continue
-                pred_de = {e.element_id: e for e in dres.elements}
+                pred_de = {e.element_id: e
+                           for e in list(dres.elements) + list(dres.obligations)}
                 for eid, gold_statuses in (gold_def.get("elements") or {}).items():
                     n_de += 1
                     pe = pred_de.get(eid)

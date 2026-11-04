@@ -1,5 +1,10 @@
 """要件图谱 v1 pipeline: facts → claim selection → element mapping → norms →
-deterministic summary → graph JSON + Mermaid. Plain Python, no agent framework."""
+deterministic summary → graph JSON + Mermaid. Plain Python, no agent framework.
+
+v2 spec: claim `elements` are liability elements (all required);
+`quantum_constraints` limit 赔偿范围 only; defense `obligations` are 附随义务,
+not conjunctive elements of the defense.
+"""
 
 from __future__ import annotations
 
@@ -46,8 +51,11 @@ def _ws_strip(s: str) -> str:
     return re.sub(r"\s+", "", s)
 
 
-def _article_label(article_no: int) -> str:
-    return f"第{int_to_chinese_numeral(article_no)}条"
+def _article_label(article_no: int, paragraph: int | None = None) -> str:
+    label = f"第{int_to_chinese_numeral(article_no)}条"
+    if paragraph is not None:
+        label += f"第{int_to_chinese_numeral(paragraph)}款"
+    return label
 
 
 def _norm_point_id(law_name: str, article_no: int) -> str:
@@ -63,13 +71,24 @@ def _fetch_norm(client: QdrantClient, collection: str, ref: BasisRef) -> NormRef
             f"第{ref.article_no}条 (point {pid}) — fix the claim config"
         )
     p = recs[0].payload or {}
+    text = p.get("text", "")
+    if ref.paragraph is not None:
+        paras = p.get("paragraphs")
+        if not paras or not (1 <= ref.paragraph <= len(paras)):
+            raise RuntimeError(
+                f"claim spec basis paragraph out of range: 《{ref.law_name}》"
+                f"第{ref.article_no}条第{ref.paragraph}款 (paragraphs={len(paras) if paras else None}) "
+                "— fix the claim config"
+            )
+        text = paras[ref.paragraph - 1]
     return NormRef(
         law_name=ref.law_name,
         article_no=ref.article_no,
-        article_label=p.get("article_label", _article_label(ref.article_no)),
-        text=p.get("text", ""),
+        article_label=_article_label(ref.article_no, ref.paragraph),
+        text=text,
         role=ref.role,
         point_id=pid,
+        paragraph=ref.paragraph,
     )
 
 
@@ -85,16 +104,18 @@ def _spec_for_llm(spec: ClaimSpec) -> str:
         "id": spec.id,
         "label": spec.label,
         "elements": [
-            {
-                "id": e.id, "label": e.label, "meaning": e.meaning,
-                **({"limits_amount_only": True} if e.limits_amount_only else {}),
-            }
+            {"id": e.id, "label": e.label, "meaning": e.meaning}
             for e in spec.elements
+        ],
+        "quantum_constraints": [
+            {"id": e.id, "label": e.label, "meaning": e.meaning}
+            for e in spec.quantum_constraints
         ],
         "defenses": [
             {
                 "id": df.id, "label": df.label, "kind": df.kind,
                 "elements": [{"id": de.id, "label": de.label} for de in df.elements],
+                "obligations": [{"id": o.id, "label": o.label} for o in df.obligations],
                 **({"blocking_rule": {"id": df.blocking_rule.id, "label": df.blocking_rule.label}}
                    if df.blocking_rule else {}),
                 "effect": df.effect,
@@ -105,38 +126,65 @@ def _spec_for_llm(spec: ClaimSpec) -> str:
     return json.dumps(d, ensure_ascii=False, indent=1)
 
 
+def _fix_judgment(j: ElementJudgment, valid_fact_ids: set[str],
+                  warnings: list[str], prefix: str) -> ElementJudgment:
+    bad = [f for f in j.fact_ids if f not in valid_fact_ids]
+    if bad:
+        j.fact_ids = [f for f in j.fact_ids if f in valid_fact_ids]
+        warnings.append(f"{prefix}: removed unknown fact ids {bad}")
+    if j.status != _NO_FACTS and not j.fact_ids:
+        warnings.append(f"{prefix}: {j.status} with no fact ids -> no_facts")
+        j.status = _NO_FACTS
+    if j.status == _NO_FACTS and j.fact_ids:
+        warnings.append(f"{prefix}: no_facts with fact ids -> ids dropped")
+        j.fact_ids = []
+    return j
+
+
+def _route_groups(lists: list[tuple[str, list[ElementJudgment]]],
+                  groups: list[tuple[str, list[str]]],
+                  valid_fact_ids: set[str], warnings: list[str],
+                  prefix: str) -> dict[str, list[ElementJudgment]]:
+    """Route pooled judgments to their spec group by id.
+
+    `lists` = [(list_name, judgments)] as the LLM returned them;
+    `groups` = [(group_name, [spec ids in order])]. A judgment in the wrong
+    list is accepted into its correct group with a `misplaced` warning;
+    unknown ids are dropped; spec ids the LLM omitted become no_facts with
+    `missing_from_llm` + warning. Output preserves spec order.
+    """
+    id_to_group = {eid: gname for gname, ids in groups for eid in ids}
+    out: dict[str, dict[str, ElementJudgment]] = {g: {} for g, _ in groups}
+    for lname, items in lists:
+        for j in items:
+            g = id_to_group.get(j.element_id)
+            if g is None:
+                warnings.append(f"{prefix}: dropped unknown element_id {j.element_id!r}")
+                continue
+            if g != lname:
+                warnings.append(f"{prefix}/{j.element_id}: misplaced in {lname} -> moved to {g}")
+            out[g][j.element_id] = _fix_judgment(
+                j, valid_fact_ids, warnings, f"{prefix}/{j.element_id}")
+    for gname, ids in groups:
+        for eid in ids:
+            if eid not in out[gname]:
+                warnings.append(f"{prefix}/{eid}: missing_from_llm -> no_facts")
+                out[gname][eid] = ElementJudgment(element_id=eid, status=_NO_FACTS,
+                                                  missing_from_llm=True)
+    return {g: [out[g][eid] for eid in ids] for g, ids in groups}
+
+
 def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
                       valid_fact_ids: set[str], warnings: list[str],
                       claim_id: str) -> ElementMapping:
     """Post-validation of LLM element mapping; every fix recorded in warnings."""
-    spec_elements = {e.id for e in spec.elements}
-    out_elements: list[ElementJudgment] = []
-    seen: set[str] = set()
-    for j in mapping.elements:
-        if j.element_id not in spec_elements:
-            warnings.append(f"{claim_id}: dropped unknown element_id {j.element_id!r}")
-            continue
-        bad = [f for f in j.fact_ids if f not in valid_fact_ids]
-        if bad:
-            j.fact_ids = [f for f in j.fact_ids if f in valid_fact_ids]
-            warnings.append(f"{claim_id}/{j.element_id}: removed unknown fact ids {bad}")
-        if j.status != _NO_FACTS and not j.fact_ids:
-            warnings.append(f"{claim_id}/{j.element_id}: {j.status} with no fact ids -> no_facts")
-            j.status = _NO_FACTS
-        if j.status == _NO_FACTS and j.fact_ids:
-            warnings.append(f"{claim_id}/{j.element_id}: no_facts with fact ids -> ids dropped")
-            j.fact_ids = []
-        seen.add(j.element_id)
-        out_elements.append(j)
-    for e in spec.elements:
-        if e.id not in seen:
-            warnings.append(f"{claim_id}/{e.id}: missing_from_llm -> no_facts")
-            out_elements.append(ElementJudgment(element_id=e.id, status=_NO_FACTS,
-                                                missing_from_llm=True))
-    # restore spec order
-    order = {e.id: i for i, e in enumerate(spec.elements)}
-    out_elements.sort(key=lambda j: order[j.element_id])
-    mapping.elements = out_elements
+    routed = _route_groups(
+        [("elements", mapping.elements), ("quantum_constraints", mapping.quantum_constraints)],
+        [("elements", [e.id for e in spec.elements]),
+         ("quantum_constraints", [e.id for e in spec.quantum_constraints])],
+        valid_fact_ids, warnings, claim_id)
+    mapping.elements = routed["elements"]
+    mapping.quantum_constraints = routed["quantum_constraints"]
 
     spec_defenses = {d.id: d for d in spec.defenses}
     out_defenses: list[DefenseJudgment] = []
@@ -146,65 +194,37 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
             warnings.append(f"{claim_id}: dropped unknown defense_id {dj.defense_id!r}")
             continue
         dspec = spec_defenses[dj.defense_id]
-        spec_de = {e.id for e in dspec.elements}
-        fixed_e: list[ElementJudgment] = []
-        seen_de: set[str] = set()
-        for j in dj.elements:
-            if j.element_id not in spec_de:
-                warnings.append(f"{claim_id}/{dj.defense_id}: dropped unknown element {j.element_id!r}")
-                continue
-            bad = [f for f in j.fact_ids if f not in valid_fact_ids]
-            if bad:
-                j.fact_ids = [f for f in j.fact_ids if f in valid_fact_ids]
-                warnings.append(f"{claim_id}/{dj.defense_id}/{j.element_id}: removed unknown fact ids {bad}")
-            if j.status != _NO_FACTS and not j.fact_ids:
-                warnings.append(f"{claim_id}/{dj.defense_id}/{j.element_id}: {j.status} with no facts -> no_facts")
-                j.status = _NO_FACTS
-            if j.status == _NO_FACTS and j.fact_ids:
-                warnings.append(f"{claim_id}/{dj.defense_id}/{j.element_id}: no_facts with fact ids -> dropped")
-                j.fact_ids = []
-            seen_de.add(j.element_id)
-            fixed_e.append(j)
-        for e in dspec.elements:
-            if e.id not in seen_de:
-                warnings.append(f"{claim_id}/{dj.defense_id}/{e.id}: missing_from_llm -> no_facts")
-                fixed_e.append(ElementJudgment(element_id=e.id, status=_NO_FACTS,
-                                               missing_from_llm=True))
-        order_de = {e.id: i for i, e in enumerate(dspec.elements)}
-        fixed_e.sort(key=lambda j: order_de[j.element_id])
-        dj.elements = fixed_e
+        prefix = f"{claim_id}/{dj.defense_id}"
+        routed = _route_groups(
+            [("elements", dj.elements), ("obligations", dj.obligations)],
+            [("elements", [e.id for e in dspec.elements]),
+             ("obligations", [o.id for o in dspec.obligations])],
+            valid_fact_ids, warnings, prefix)
+        dj.elements = routed["elements"]
+        dj.obligations = routed["obligations"]
         if dj.blocking_rule is not None:
             br = dj.blocking_rule
             if dspec.blocking_rule is None:
-                warnings.append(f"{claim_id}/{dj.defense_id}: blocking_rule not in spec -> dropped")
+                warnings.append(f"{prefix}: blocking_rule not in spec -> dropped")
                 dj.blocking_rule = None
             else:
                 if br.rule_id != dspec.blocking_rule.id:
                     warnings.append(
-                        f"{claim_id}/{dj.defense_id}: blocking_rule id {br.rule_id!r} "
+                        f"{prefix}: blocking_rule id {br.rule_id!r} "
                         f"!= spec {dspec.blocking_rule.id!r} -> corrected")
                     br.rule_id = dspec.blocking_rule.id
-                bad = [f for f in br.fact_ids if f not in valid_fact_ids]
-                if bad:
-                    br.fact_ids = [f for f in br.fact_ids if f in valid_fact_ids]
-                    warnings.append(f"{claim_id}/{dj.defense_id}/blocking_rule: removed unknown fact ids {bad}")
-                if br.status != _NO_FACTS and not br.fact_ids:
-                    warnings.append(f"{claim_id}/{dj.defense_id}/blocking_rule: {br.status} with no facts -> no_facts")
-                    br.status = _NO_FACTS
-                if br.status == _NO_FACTS and br.fact_ids:
-                    warnings.append(f"{claim_id}/{dj.defense_id}/blocking_rule: no_facts with fact ids -> dropped")
-                    br.fact_ids = []
+                _fix_judgment(br, valid_fact_ids, warnings, f"{prefix}/blocking_rule")
         elif dspec.blocking_rule is not None:
-            warnings.append(f"{claim_id}/{dj.defense_id}: blocking_rule missing_from_llm -> no_facts")
+            warnings.append(f"{prefix}: blocking_rule missing_from_llm -> no_facts")
             dj.blocking_rule = BlockingRuleJudgment(rule_id=dspec.blocking_rule.id, status=_NO_FACTS)
         if not dj.raised:
-            for j in dj.elements:
+            for j in dj.elements + dj.obligations:
                 if j.status != _NO_FACTS:
-                    warnings.append(f"{claim_id}/{dj.defense_id}/{j.element_id}: raised=false -> forced no_facts")
+                    warnings.append(f"{prefix}/{j.element_id}: raised=false -> forced no_facts")
                     j.status = _NO_FACTS
                     j.fact_ids = []
             if dj.blocking_rule and dj.blocking_rule.status != _NO_FACTS:
-                warnings.append(f"{claim_id}/{dj.defense_id}/blocking_rule: raised=false -> forced no_facts")
+                warnings.append(f"{prefix}/blocking_rule: raised=false -> forced no_facts")
                 dj.blocking_rule.status = _NO_FACTS
                 dj.blocking_rule.fact_ids = []
         seen_d.add(dj.defense_id)
@@ -215,6 +235,7 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
             dj = DefenseJudgment(
                 defense_id=d.id, raised=False,
                 elements=[ElementJudgment(element_id=e.id, status=_NO_FACTS) for e in d.elements],
+                obligations=[ElementJudgment(element_id=o.id, status=_NO_FACTS) for o in d.obligations],
                 blocking_rule=(BlockingRuleJudgment(rule_id=d.blocking_rule.id, status=_NO_FACTS)
                                if d.blocking_rule else None),
             )
@@ -226,6 +247,7 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
 
 
 def _defense_summary(dj: DefenseResult) -> str:
+    """Elements + blocking_rule only; obligations (附随义务) do not decide."""
     if not dj.raised:
         return "未触发"
     if dj.blocking_rule and dj.blocking_rule.status == "supported":
@@ -236,10 +258,11 @@ def _defense_summary(dj: DefenseResult) -> str:
 
 
 def _claim_summary(elements: list[ElementResult]) -> str:
-    required = [e for e in elements if not e.limits_amount_only]
-    if any(e.status == "contradicted" for e in required):
+    """All spec `elements` are required liability elements (v2: no
+    limits_amount_only); quantum_constraints do not decide 成立."""
+    if any(e.status == "contradicted" for e in elements):
         return "要件不满足"
-    if required and all(e.status == "supported" for e in required):
+    if elements and all(e.status == "supported" for e in elements):
         return "初步成立（待复核）"
     return "待补充事实"
 
@@ -250,6 +273,17 @@ def _mermaid(analysis: Analysis) -> str:
 
     def trunc(s: str, n: int = 30) -> str:
         return s if len(s) <= n else s[: n - 1] + "…"
+
+    def emit_status_node(nid: str, label: str, status: str) -> None:
+        prefix = {"unclear": "争点：", "no_facts": "待证："}.get(status, "")
+        lines.append(f'    {nid}["{prefix}{esc(label)}"]')
+        cls[nid] = status
+
+    def emit_fact_edges(j: ElementResult, target: str) -> None:
+        label = _EDGE_LABEL.get(j.status)
+        if label:
+            for fid in j.fact_ids:
+                lines.append(f"    {fid} -->|{label}| {target}")
 
     lines = [
         "flowchart TD",
@@ -268,45 +302,40 @@ def _mermaid(analysis: Analysis) -> str:
         cid = f"C_{ca.claim_id}"
         lines.append(f'    {cid}["{esc(ca.label)}\\n{ca.summary}"]')
         for n in ca.basis_norms:
-            nid = f"N_{ca.claim_id}_{n.article_no}"
+            nid = f"N_{ca.claim_id}_{n.article_no}_{n.paragraph or 0}"
             lines.append(f'    {nid}["《{esc(n.law_name)}》{esc(n.article_label)}"]')
             cls[nid] = "norm"
             lines.append(f"    {cid} -->|依据| {nid}")
         for e in ca.elements:
             eid = f"E_{ca.claim_id}_{e.element_id}"
-            prefix = {"unclear": "争点：", "no_facts": "待证："}.get(e.status, "")
-            lines.append(f'    {eid}["{prefix}{esc(e.label)}"]')
-            cls[eid] = e.status
+            emit_status_node(eid, e.label, e.status)
             lines.append(f"    {cid} -->|要件| {eid}")
-            label = _EDGE_LABEL.get(e.status)
-            if label:
-                for fid in e.fact_ids:
-                    lines.append(f"    {fid} -->|{label}| {eid}")
+            emit_fact_edges(e, eid)
+        for e in ca.quantum_constraints:
+            qid = f"Q_{ca.claim_id}_{e.element_id}"
+            emit_status_node(qid, e.label, e.status)
+            lines.append(f"    {cid} -->|赔偿范围限制| {qid}")
+            emit_fact_edges(e, qid)
         for d in ca.defenses:
             did = f"D_{ca.claim_id}_{d.defense_id}"
             lines.append(f'    {did}["抗辩：{esc(d.label)}\\n{d.summary}"]')
             lines.append(f"    {did} -->|抗辩| {cid}")
             for e in d.elements:
                 deid = f"DE_{ca.claim_id}_{d.defense_id}_{e.element_id}"
-                prefix = {"unclear": "争点：", "no_facts": "待证："}.get(e.status, "")
-                lines.append(f'    {deid}["{prefix}{esc(e.label)}"]')
-                cls[deid] = e.status
+                emit_status_node(deid, e.label, e.status)
                 lines.append(f"    {did} -->|要件| {deid}")
-                label = _EDGE_LABEL.get(e.status)
-                if label:
-                    for fid in e.fact_ids:
-                        lines.append(f"    {fid} -->|{label}| {deid}")
+                emit_fact_edges(e, deid)
+            for e in d.obligations:
+                oid = f"O_{ca.claim_id}_{d.defense_id}_{e.element_id}"
+                emit_status_node(oid, e.label, e.status)
+                lines.append(f"    {did} -->|附随义务| {oid}")
+                emit_fact_edges(e, oid)
             if d.blocking_rule:
                 br = d.blocking_rule
                 brid = f"BR_{ca.claim_id}_{d.defense_id}"
-                prefix = {"unclear": "争点：", "no_facts": "待证："}.get(br.status, "")
-                lines.append(f'    {brid}["{prefix}阻却：{esc(br.label)}"]')
-                cls[brid] = br.status
+                emit_status_node(brid, f"阻却：{br.label}", br.status)
                 lines.append(f"    {brid} -->|阻却| {did}")
-                label = _EDGE_LABEL.get(br.status)
-                if label:
-                    for fid in br.fact_ids:
-                        lines.append(f"    {fid} -->|{label}| {brid}")
+                emit_fact_edges(br, brid)
     by_cls: dict[str, list[str]] = {}
     for nid, c in cls.items():
         by_cls.setdefault(c, []).append(nid)
@@ -318,6 +347,13 @@ def _mermaid(analysis: Analysis) -> str:
 def _build_graph(analysis: Analysis) -> dict:
     nodes: list[GraphNode] = []
     edges: list[GraphEdge] = []
+
+    def add_status_edges(j: ElementResult, target: str) -> None:
+        lbl = _EDGE_LABEL.get(j.status)
+        if lbl:
+            for fid in j.fact_ids:
+                edges.append(GraphEdge(source=fid, target=target, label=lbl))
+
     for f in analysis.facts:
         nodes.append(GraphNode(id=f.id, type="fact", label=f.statement))
     for ca in analysis.selected_claims:
@@ -325,7 +361,7 @@ def _build_graph(analysis: Analysis) -> dict:
         nodes.append(GraphNode(id=cid, type="claim", label=ca.label, status=ca.summary,
                                norms=[n.point_id or "" for n in ca.basis_norms]))
         for n in ca.basis_norms:
-            nid = f"N_{ca.claim_id}_{n.article_no}"
+            nid = f"N_{ca.claim_id}_{n.article_no}_{n.paragraph or 0}"
             nodes.append(GraphNode(id=nid, type="norm",
                                    label=f"《{n.law_name}》{n.article_label}", status=None))
             edges.append(GraphEdge(source=cid, target=nid, label="依据"))
@@ -334,34 +370,36 @@ def _build_graph(analysis: Analysis) -> dict:
             nodes.append(GraphNode(id=eid, type="element", label=e.label, status=e.status,
                                    norms=[n.point_id or "" for n in e.norms]))
             edges.append(GraphEdge(source=cid, target=eid, label="要件"))
-            lbl = _EDGE_LABEL.get(e.status)
-            if lbl:
-                for fid in e.fact_ids:
-                    edges.append(GraphEdge(source=fid, target=eid, label=lbl))
+            add_status_edges(e, eid)
+        for e in ca.quantum_constraints:
+            qid = f"Q_{ca.claim_id}_{e.element_id}"
+            nodes.append(GraphNode(id=qid, type="quantum_constraint", label=e.label,
+                                   status=e.status, norms=[n.point_id or "" for n in e.norms]))
+            edges.append(GraphEdge(source=cid, target=qid, label="赔偿范围限制"))
+            add_status_edges(e, qid)
         for d in ca.defenses:
             did = f"D_{ca.claim_id}_{d.defense_id}"
-            nodes.append(GraphNode(id=did, type="defense", label=d.label, status=d.summary,
-                                   norms=[n.point_id or "" for de in d.elements for n in de.norms]))
+            nodes.append(GraphNode(id=did, type="defense", label=d.label, status=d.summary))
             edges.append(GraphEdge(source=did, target=cid, label="抗辩"))
             for e in d.elements:
                 deid = f"DE_{ca.claim_id}_{d.defense_id}_{e.element_id}"
                 nodes.append(GraphNode(id=deid, type="defense_element", label=e.label,
                                        status=e.status, norms=[n.point_id or "" for n in e.norms]))
                 edges.append(GraphEdge(source=did, target=deid, label="要件"))
-                lbl = _EDGE_LABEL.get(e.status)
-                if lbl:
-                    for fid in e.fact_ids:
-                        edges.append(GraphEdge(source=fid, target=deid, label=lbl))
+                add_status_edges(e, deid)
+            for e in d.obligations:
+                oid = f"O_{ca.claim_id}_{d.defense_id}_{e.element_id}"
+                nodes.append(GraphNode(id=oid, type="obligation", label=e.label,
+                                       status=e.status, norms=[n.point_id or "" for n in e.norms]))
+                edges.append(GraphEdge(source=did, target=oid, label="附随义务"))
+                add_status_edges(e, oid)
             if d.blocking_rule:
                 br = d.blocking_rule
                 brid = f"BR_{ca.claim_id}_{d.defense_id}"
                 nodes.append(GraphNode(id=brid, type="blocking_rule", label=br.label,
                                        status=br.status, norms=[n.point_id or "" for n in br.norms]))
                 edges.append(GraphEdge(source=brid, target=did, label="阻却"))
-                lbl = _EDGE_LABEL.get(br.status)
-                if lbl:
-                    for fid in br.fact_ids:
-                        edges.append(GraphEdge(source=fid, target=brid, label=lbl))
+                add_status_edges(br, brid)
     return {"nodes": [n.model_dump() for n in nodes], "edges": [e.model_dump() for e in edges]}
 
 
@@ -421,16 +459,25 @@ def analyze(question: str, use_cache: bool = True,
 
         # --- d. norms ---
         spec_ej = {j.element_id: j for j in mapping.elements}
-        elements: list[ElementResult] = []
-        for es in spec.elements:
-            j = spec_ej[es.id]
-            elements.append(ElementResult(
-                element_id=es.id, label=es.label, status=j.status,
-                fact_ids=j.fact_ids, rationale=j.rationale,
+        elements = [
+            ElementResult(
+                element_id=es.id, label=es.label, status=spec_ej[es.id].status,
+                fact_ids=spec_ej[es.id].fact_ids, rationale=spec_ej[es.id].rationale,
                 norms=[_fetch_norm(client, settings.collection, b) for b in es.basis],
-                limits_amount_only=es.limits_amount_only,
-                missing_from_llm=j.missing_from_llm,
-            ))
+                burden=es.burden, missing_from_llm=spec_ej[es.id].missing_from_llm,
+            )
+            for es in spec.elements
+        ]
+        spec_qj = {j.element_id: j for j in mapping.quantum_constraints}
+        quantum = [
+            ElementResult(
+                element_id=es.id, label=es.label, status=spec_qj[es.id].status,
+                fact_ids=spec_qj[es.id].fact_ids, rationale=spec_qj[es.id].rationale,
+                norms=[_fetch_norm(client, settings.collection, b) for b in es.basis],
+                burden=es.burden, missing_from_llm=spec_qj[es.id].missing_from_llm,
+            )
+            for es in spec.quantum_constraints
+        ]
         dmap = {dj.defense_id: dj for dj in mapping.defenses}
         defenses: list[DefenseResult] = []
         for ds in spec.defenses:
@@ -441,8 +488,20 @@ def analyze(question: str, use_cache: bool = True,
                     element_id=de.id, label=de.label, status=dej[de.id].status,
                     fact_ids=dej[de.id].fact_ids, rationale=dej[de.id].rationale,
                     norms=[_fetch_norm(client, settings.collection, b) for b in de.basis],
+                    burden=de.burden, missing_from_llm=dej[de.id].missing_from_llm,
                 )
                 for de in ds.elements
+            ]
+            obj = {j.element_id: j for j in dj.obligations}
+            ob_results = [
+                ElementResult(
+                    element_id=o.id, label=o.label, status=obj[o.id].status,
+                    fact_ids=obj[o.id].fact_ids, rationale=obj[o.id].rationale,
+                    norms=[_fetch_norm(client, settings.collection, b) for b in o.basis],
+                    burden=o.burden, effect_if_unmet=o.effect_if_unmet,
+                    missing_from_llm=obj[o.id].missing_from_llm,
+                )
+                for o in ds.obligations
             ]
             br_result = None
             if ds.blocking_rule:
@@ -452,25 +511,31 @@ def analyze(question: str, use_cache: bool = True,
                     element_id=ds.blocking_rule.id, label=ds.blocking_rule.label,
                     status=brj.status, fact_ids=brj.fact_ids, rationale=brj.rationale,
                     norms=[_fetch_norm(client, settings.collection, ds.blocking_rule.basis)],
+                    burden=ds.blocking_rule.burden,
                 )
             dres = DefenseResult(
                 defense_id=ds.id, label=ds.label, kind=ds.kind, raised=dj.raised,
-                elements=de_results, blocking_rule=br_result, effect=ds.effect,
+                elements=de_results, obligations=ob_results,
+                blocking_rule=br_result, effect=ds.effect,
             )
             dres.summary = _defense_summary(dres)
             defenses.append(dres)
         ca = ClaimAnalysis(
             claim_id=spec.id, label=spec.label,
             selection_reason=sc.reason, selection_fact_ids=sc.fact_ids,
-            elements=elements, defenses=defenses,
+            elements=elements, quantum_constraints=quantum, defenses=defenses,
             basis_norms=[_fetch_norm(client, settings.collection, b) for b in spec.basis],
             open_questions=mapping.open_questions,
         )
         ca.summary = _claim_summary(ca.elements)
-        ca.potential_issues = [e.label for e in ca.elements if e.status == "unclear"] + [
-            f"{d.label}：{e.label}" for d in ca.defenses for e in d.elements if e.status == "unclear"]
-        ca.needs_evidence = [e.label for e in ca.elements if e.status == _NO_FACTS] + [
-            f"{d.label}：{e.label}" for d in ca.defenses for e in d.elements if e.status == _NO_FACTS]
+        ca.potential_issues = (
+            [e.label for e in ca.elements + ca.quantum_constraints if e.status == "unclear"]
+            + [f"{d.label}：{e.label}" for d in ca.defenses
+               for e in d.elements + d.obligations if e.status == "unclear"])
+        ca.needs_evidence = (
+            [e.label for e in ca.elements + ca.quantum_constraints if e.status == _NO_FACTS]
+            + [f"{d.label}：{e.label}" for d in ca.defenses
+               for e in d.elements + d.obligations if e.status == _NO_FACTS])
         analyses.append(ca)
 
     # --- e. related norms ---

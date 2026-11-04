@@ -1,4 +1,4 @@
-"""Claim spec models (mirrors config/claims/*.json)."""
+"""Claim spec models (mirrors config/claims/*.json, v2 schema)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from pydantic import BaseModel
 class BasisRef(BaseModel):
     law_name: str
     article_no: int
+    paragraph: int | None = None  # 1-based
     role: str | None = None
 
 
@@ -19,20 +20,30 @@ class ElementSpec(BaseModel):
     label: str
     meaning: str | None = None
     basis: list[BasisRef] = []
-    burden: str | None = None
-    limits_amount_only: bool = False
+    burden: str  # required — no inheritance from raised_by
     fact_hints: list[str] = []
 
 
 class DefenseElementSpec(BaseModel):
     id: str
     label: str
+    burden: str
     basis: list[BasisRef] = []
+
+
+class ObligationSpec(BaseModel):
+    """附随义务 — NOT a conjunctive element of the defense."""
+    id: str
+    label: str
+    burden: str
+    basis: list[BasisRef] = []
+    effect_if_unmet: str | None = None
 
 
 class BlockingRuleSpec(BaseModel):
     id: str
     label: str
+    burden: str
     basis: BasisRef
 
 
@@ -43,6 +54,7 @@ class DefenseSpec(BaseModel):
     raised_by: str | None = None
     basis: list[BasisRef] = []
     elements: list[DefenseElementSpec] = []
+    obligations: list[ObligationSpec] = []
     blocking_rule: BlockingRuleSpec | None = None
     effect: str | None = None
 
@@ -62,8 +74,10 @@ class ClaimSpec(BaseModel):
     applies_when: str
     basis: list[BasisRef] = []
     elements: list[ElementSpec] = []
+    quantum_constraints: list[ElementSpec] = []
     defenses: list[DefenseSpec] = []
     non_defenses: list[NonDefense] = []
+    notes: list[str] = []
     out_of_corpus_authorities: list[dict] = []
 
 

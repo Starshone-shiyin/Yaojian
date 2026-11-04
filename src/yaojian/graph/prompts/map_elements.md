@@ -13,8 +13,10 @@
 4. 叙述只来自一方当事人。不要因为对方“可能不同意”就标记 `unclear`；只有事实本身含糊或要件判断确有疑问时才标记。
 5. 对每个抗辩，先判断 `raised`：叙述中是否出现了可能触发该抗辩的事实（无论是对方已经提出，还是事实本身显示了这种可能）。`raised` 为 false 时，其下各要件填 `no_facts`。
 6. 抗辩配置中如有 `blocking_rule`（阻却该抗辩的规则），单独判断其状态，状态取值同上。
-7. `rationale` 用一两句话说明理由，必须指向具体事实，不要泛泛而谈。
-8. `open_questions` 列出为了确定要件状态最需要向当事人追问的问题。
+7. `quantum_constraints` 只限制赔偿数额，不影响请求权是否成立；单独判断，放在输出的 `quantum_constraints` 中。
+8. 抗辩配置中的 `obligations` 是主张抗辩一方的附随义务，不是抗辩成立的要件；单独判断其是否履行（`supported` 表示有事实表明已履行，`contradicted` 表示有事实表明未履行），放在该抗辩的 `obligations` 中。`raised` 为 false 时同样填 `no_facts`。
+9. `rationale` 用一两句话说明理由，必须指向具体事实，不要泛泛而谈。
+10. `open_questions` 列出为了确定要件状态最需要向当事人追问的问题。
 
 ## 输出
 只输出一个 JSON 对象，不要输出任何其他文字：
@@ -24,12 +26,18 @@
   "elements": [
     {"element_id": "要件 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": ["F1"], "rationale": "理由"}
   ],
+  "quantum_constraints": [
+    {"element_id": "限制项 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": [], "rationale": "理由"}
+  ],
   "defenses": [
     {
       "defense_id": "抗辩 id",
       "raised": true,
       "elements": [
         {"element_id": "抗辩要件 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": [], "rationale": "理由"}
+      ],
+      "obligations": [
+        {"element_id": "附随义务 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": [], "rationale": "理由"}
       ],
       "blocking_rule": {"rule_id": "阻却规则 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": [], "rationale": "理由"}
     }
@@ -38,7 +46,7 @@
 }
 ```
 
-没有 `blocking_rule` 的抗辩，省略该字段。
+没有 `blocking_rule` 的抗辩，省略该字段；没有 `obligations` 的抗辩，填空数组。
 
 ## 请求权配置
 {claim_json}

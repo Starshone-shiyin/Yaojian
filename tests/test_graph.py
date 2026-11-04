@@ -7,17 +7,56 @@ import pytest
 import yaojian.eval.graph_eval as ge
 import yaojian.graph.pipeline as pipe
 from yaojian.graph.llm import LLMClient
-from yaojian.graph.pipeline import _validate_mapping, analyze
+from yaojian.graph.pipeline import _fetch_norm, _validate_mapping, analyze
 from yaojian.graph.schemas import (
     ElementMapping,
     ExtractedFacts,
 )
-from yaojian.graph.specs import load_claim_specs
+from yaojian.graph.specs import BasisRef, ClaimSpec, load_claim_specs
 
 QUESTION = "我们签了合同，对方没交货，我们损失了五万元。能要求赔偿吗？"
 
 SPECS = load_claim_specs()
 SPEC = SPECS["contract_damages"]
+
+
+def test_real_spec_validates():
+    specs = load_claim_specs()
+    spec = specs["contract_damages"]
+    assert spec.quantum_constraints and spec.elements
+    assert all(e.burden for e in spec.elements)
+    fm = next(d for d in spec.defenses if d.id == "force_majeure")
+    assert fm.obligations and fm.obligations[0].id == "fm_notice"
+    assert fm.blocking_rule.burden
+
+
+def test_loader_rejects_missing_burden(tmp_path):
+    bad = {
+        "id": "x", "label": "x", "applies_when": "x",
+        "elements": [{"id": "e1", "label": "l"}],
+    }
+    p = tmp_path / "bad.json"
+    p.write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(Exception):
+        load_claim_specs(tmp_path)
+
+
+def test_fetch_norm_paragraph():
+    class C:
+        def retrieve(self, collection_name=None, ids=None, with_payload=None, **kw):
+            return [SimpleNamespace(
+                id=ids[0],
+                payload={"article_label": "第五百九十二条",
+                         "text": "全文", "paragraphs": ["第一款内容", "第二款内容"]},
+            )]
+
+    ref = BasisRef(law_name="中华人民共和国民法典", article_no=592, paragraph=2)
+    n = _fetch_norm(C(), "c", ref)
+    assert n.text == "第二款内容"
+    assert n.article_label == "第五百九十二条第二款"
+    with pytest.raises(RuntimeError):
+        _fetch_norm(C(), "c", BasisRef(law_name="中华人民共和国民法典",
+                                       article_no=592, paragraph=3))
 
 
 def facts_json():
@@ -48,11 +87,17 @@ def map_json():
             {"element_id": "loss", "status": "no_facts", "fact_ids": [], "rationale": "无"},
             {"element_id": "causation", "status": "unclear", "fact_ids": ["F2"], "rationale": "关联待证"},
         ],
+        "quantum_constraints": [
+            {"element_id": "foreseeability", "status": "unclear", "fact_ids": ["F2"], "rationale": "范围待证"},
+        ],
         "defenses": [
             {"defense_id": "force_majeure", "raised": True,
              "elements": [
                  {"element_id": "fm_event", "status": "supported", "fact_ids": ["F2"], "rationale": "r"},
                  {"element_id": "fm_causation", "status": "supported", "fact_ids": [], "rationale": "r"},
+             ],
+             "obligations": [
+                 {"element_id": "fm_notice", "status": "supported", "fact_ids": ["F2"], "rationale": "r"},
              ],
              "blocking_rule": {"rule_id": "fm_after_delay", "status": "contradicted",
                                "fact_ids": ["F1"], "rationale": "r"}},
@@ -81,7 +126,8 @@ class FakeQdrant:
         for pid in ids:
             out.append(SimpleNamespace(
                 id=pid,
-                payload={"article_label": "第X条", "text": "条文内容", "law_name": "法"},
+                payload={"article_label": "第X条", "text": "条文内容",
+                         "paragraphs": ["款一", "款二"], "law_name": "法"},
             ))
         return out
 
@@ -99,13 +145,11 @@ def test_span_validation_excludes_invalid(monkeypatch):
     a, _ = run_analyze(monkeypatch)
     f3 = [f for f in a.facts if f.id == "F3"][0]
     assert f3.span_valid is False
-    # whitespace-insensitive match: "对方 没交货" vs "对方没交货" -> valid
     f2 = [f for f in a.facts if f.id == "F2"][0]
     assert f2.span_valid is True
     assert any("F3" in w for w in a.warnings)
-    # F3 excluded downstream: no element may reference it
     for ca in a.selected_claims:
-        for e in ca.elements:
+        for e in ca.elements + ca.quantum_constraints:
             assert "F3" not in e.fact_ids
 
 
@@ -120,44 +164,106 @@ def test_postvalidation_rules(monkeypatch):
     a, _ = run_analyze(monkeypatch)
     ca = a.selected_claims[0]
     el = {e.element_id: e for e in ca.elements}
-    # supported with empty fact ids after filtering? fm_causation has [] -> no_facts
     assert el["loss"].status == "no_facts"
-    # missing element foreseeability added as no_facts + flagged
-    assert el["foreseeability"].status == "no_facts"
-    assert el["foreseeability"].missing_from_llm is True
-    assert any("foreseeability" in w and "missing_from_llm" in w for w in a.warnings)
-    # defenses: only force_majeure present; other two -> raised=false
+    # all 4 liability elements present
+    assert set(el) == {"contract_valid", "breach", "loss", "causation"}
+    # foreseeability lives in quantum_constraints, not elements
+    qc = {e.element_id: e for e in ca.quantum_constraints}
+    assert set(qc) == {"foreseeability"}
+    assert qc["foreseeability"].status == "unclear"
+    # claim summary: causation unclear + loss no_facts -> 待补充事实
+    assert ca.summary == "待补充事实"
+    assert qc["foreseeability"].label in " ".join(ca.potential_issues) or any(
+        "预见" in s for s in ca.potential_issues)
+    assert any("损失" in s for s in ca.needs_evidence)
+    # defenses
     defs = {d.defense_id: d for d in ca.defenses}
     assert defs["force_majeure"].raised is True
     assert defs["mitigation"].raised is False
     assert defs["contributory_fault"].raised is False
     assert any("missing from LLM" in w for w in a.warnings)
-    # fm_causation: supported with zero fact ids -> no_facts
     de = {e.element_id: e for e in defs["force_majeure"].elements}
-    assert de["fm_causation"].status == "no_facts"
+    assert de["fm_causation"].status == "no_facts"  # supported w/o fact ids -> no_facts
     assert de["fm_event"].status == "supported"
-    # missing fm_notice added
-    assert de["fm_notice"].status == "no_facts"
-    # blocking_rule contradicted kept
+    ob = {e.element_id: e for e in defs["force_majeure"].obligations}
+    assert ob["fm_notice"].status == "supported"
     assert defs["force_majeure"].blocking_rule.status == "contradicted"
-    # summary
-    assert ca.summary == "待补充事实"  # loss no_facts
+    # fm_causation no_facts -> not all elements supported -> 待核实
     assert defs["force_majeure"].summary == "待核实"
-    assert el["causation"].status == "unclear"
-    assert "因果关系" in " ".join(ca.potential_issues) or el["causation"].label in " ".join(ca.potential_issues)
 
 
-def test_validate_mapping_forces_no_facts_when_not_raised():
+def test_misplaced_judgments_routed():
     mapping = ElementMapping.model_validate({
-        "elements": [{"element_id": e.id, "status": "no_facts", "fact_ids": []} for e in SPEC.elements],
+        # foreseeability wrongly placed in `elements`; fm_notice wrongly in defense `elements`
+        "elements": [{"element_id": "foreseeability", "status": "supported", "fact_ids": ["F1"]}],
+        "defenses": [{"defense_id": "force_majeure", "raised": True,
+                      "elements": [{"element_id": "fm_notice", "status": "supported", "fact_ids": ["F1"]}]}],
+    })
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1"}, warnings, "contract_damages")
+    assert [e.element_id for e in mapping.quantum_constraints] == ["foreseeability"]
+    assert mapping.quantum_constraints[0].status == "supported"
+    de_ob = [e.element_id for e in mapping.defenses[0].obligations]
+    assert de_ob == ["fm_notice"]
+    assert mapping.defenses[0].obligations[0].status == "supported"
+    assert sum("misplaced" in w for w in warnings) >= 2
+
+
+def test_defense_summary_ignores_obligations():
+    # fm_event+fm_causation supported, fm_notice no_facts, blocking no_facts -> 可能成立
+    mapping = ElementMapping.model_validate({
+        "elements": [{"element_id": e.id, "status": "supported", "fact_ids": ["F1"]}
+                     for e in SPEC.elements],
+        "quantum_constraints": [{"element_id": q.id, "status": "no_facts"}
+                                for q in SPEC.quantum_constraints],
+        "defenses": [{"defense_id": "force_majeure", "raised": True,
+                      "elements": [
+                          {"element_id": "fm_event", "status": "supported", "fact_ids": ["F1"]},
+                          {"element_id": "fm_causation", "status": "supported", "fact_ids": ["F1"]},
+                      ],
+                      "obligations": [{"element_id": "fm_notice", "status": "no_facts"}],
+                      "blocking_rule": {"rule_id": "fm_after_delay", "status": "no_facts"}}],
+    })
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1"}, warnings, "contract_damages")
+    dj = mapping.defenses[0]
+    from yaojian.graph.schemas import DefenseResult, ElementResult
+    dres = DefenseResult(
+        defense_id=dj.defense_id, label="x", raised=dj.raised,
+        elements=[ElementResult(element_id=j.element_id, label=j.element_id,
+                                status=j.status, fact_ids=j.fact_ids) for j in dj.elements],
+        obligations=[ElementResult(element_id=j.element_id, label=j.element_id,
+                                   status=j.status) for j in dj.obligations],
+        blocking_rule=ElementResult(element_id="fm_after_delay", label="x",
+                                    status=dj.blocking_rule.status),
+    )
+    assert pipe._defense_summary(dres) == "可能成立"
+
+
+def test_contradicted_quantum_still_allows_claim(monkeypatch):
+    outputs = {"facts": facts_json(), "select": select_json(), "map": map_json()}
+    outputs["map"]["quantum_constraints"][0]["status"] = "contradicted"
+    # all liability elements supported
+    outputs["map"]["elements"] = [
+        {"element_id": e.id, "status": "supported", "fact_ids": ["F1"], "rationale": "r"}
+        for e in SPEC.elements
+    ]
+    a, _ = run_analyze(monkeypatch, outputs)
+    assert a.selected_claims[0].summary == "初步成立（待复核）"
+
+
+def test_raised_false_forces_obligations_no_facts():
+    mapping = ElementMapping.model_validate({
+        "elements": [{"element_id": e.id, "status": "no_facts"} for e in SPEC.elements],
         "defenses": [{"defense_id": "force_majeure", "raised": False,
                       "elements": [{"element_id": "fm_event", "status": "supported", "fact_ids": ["F1"]}],
+                      "obligations": [{"element_id": "fm_notice", "status": "supported", "fact_ids": ["F1"]}],
                       "blocking_rule": {"rule_id": "fm_after_delay", "status": "supported", "fact_ids": ["F1"]}}],
     })
     warnings = []
     _validate_mapping(mapping, SPEC, {"F1"}, warnings, "contract_damages")
     dj = mapping.defenses[0]
-    assert all(e.status == "no_facts" and e.fact_ids == [] for e in dj.elements)
+    assert all(e.status == "no_facts" and e.fact_ids == [] for e in dj.elements + dj.obligations)
     assert dj.blocking_rule.status == "no_facts"
     assert any("raised=false" in w for w in warnings)
 
@@ -167,19 +273,17 @@ def test_llm_retry_once_then_raise():
 
     def handler(request):
         calls.append(request)
-        # always invalid JSON for schema
         return httpx.Response(200, json={
             "choices": [{"message": {"content": '{"wrong": true}'}}]})
 
-    transport = httpx.MockTransport(handler)
-    client = httpx.Client(transport=transport, base_url="https://x/v1")
+    client = httpx.Client(transport=httpx.MockTransport(handler), base_url="https://x/v1")
     settings = SimpleNamespace(siliconflow_base_url="https://x/v1",
                                siliconflow_api_key="k", llm_model="m",
                                llm_temperature=0.0)
     llm = LLMClient(settings=settings, client=client)
     with pytest.raises(Exception):
         llm.complete_json("prompt", ExtractedFacts, use_cache=False)
-    assert len(calls) == 2  # original + one repair retry
+    assert len(calls) == 2
 
 
 def test_llm_cache_hit_avoids_http(tmp_path, monkeypatch):
@@ -207,8 +311,11 @@ def test_mermaid_classes_and_escaping(monkeypatch):
     assert "flowchart TD" in mm
     assert "classDef supported" in mm and "classDef no_facts" in mm
     assert "争点：" in mm and "待证：" in mm
-    assert '"[' not in mm  # brackets escaped inside labels
+    assert '"[' not in mm
     assert "|抗辩|" in mm and "|阻却|" in mm and "|要件|" in mm
+    assert "|赔偿范围限制|" in mm and "|附随义务|" in mm
+    assert "Q_contract_damages_foreseeability" in mm
+    assert "O_contract_damages_force_majeure_fm_notice" in mm
 
 
 def test_summary_contradicted_element(monkeypatch):
@@ -223,9 +330,10 @@ def test_graph_eval_scoring(tmp_path, monkeypatch):
         "claim_id": "contract_damages",
         "cases": [
             {"id": "c1", "question": "q1", "applies": True,
-             "elements": {"contract_valid": ["supported"], "breach": ["supported"]},
+             "elements": {"contract_valid": ["supported"],
+                          "foreseeability": ["unclear"]},
              "defenses": {"force_majeure": {"raised": [True],
-                                           "elements": {"fm_event": ["supported"]},
+                                           "elements": {"fm_notice": ["supported"]},
                                            "blocking_rule": ["contradicted"]}}},
             {"id": "c2", "question": "q2", "applies": None, "elements": {}, "defenses": {}},
             {"id": "c3", "question": "q3", "applies": False, "elements": {}, "defenses": {}},
@@ -237,14 +345,18 @@ def test_graph_eval_scoring(tmp_path, monkeypatch):
     def fake_analyze(question, **kw):
         ca = SimpleNamespace(
             claim_id="contract_damages", selection_reason="r",
-            elements=[SimpleNamespace(element_id="contract_valid", status="supported", rationale="ok"),
-                      SimpleNamespace(element_id="breach", status="no_facts", rationale="no")],
+            elements=[SimpleNamespace(element_id="contract_valid", status="supported", rationale="ok")],
+            # foreseeability predicted under the NEW group
+            quantum_constraints=[SimpleNamespace(element_id="foreseeability",
+                                                 status="unclear", rationale="?")],
             defenses=[SimpleNamespace(
                 defense_id="force_majeure", raised=True,
-                elements=[SimpleNamespace(element_id="fm_event", status="unclear", rationale="?")],
+                elements=[],
+                # fm_notice predicted under the NEW group
+                obligations=[SimpleNamespace(element_id="fm_notice", status="supported", rationale="r")],
                 blocking_rule=SimpleNamespace(status="contradicted", rationale="no")),
-                SimpleNamespace(defense_id="mitigation", raised=False, elements=[], blocking_rule=None),
-                SimpleNamespace(defense_id="contributory_fault", raised=False, elements=[], blocking_rule=None)],
+                SimpleNamespace(defense_id="mitigation", raised=False, elements=[], obligations=[], blocking_rule=None),
+                SimpleNamespace(defense_id="contributory_fault", raised=False, elements=[], obligations=[], blocking_rule=None)],
         )
         return SimpleNamespace(
             selected_claims=[ca], uncovered_requests=[],
@@ -256,15 +368,11 @@ def test_graph_eval_scoring(tmp_path, monkeypatch):
                             heldout_file=tmp_path / "missing.json")
     rep = json.loads(out.read_text(encoding="utf-8"))
     m = rep["metrics"]
-    # selection: c1 true(selected✓), c3 false(selected✗), c2 null skipped -> 1/2
-    assert m["claim_selection_accuracy"] == 0.5
-    # elements: contract_valid✓ breach✗ -> 1/2
-    assert m["element_accuracy"] == 0.5
-    # defense raised: fm True✓ mitigation False✓ cf False✓ -> 3/3 (c1 only)
+    assert m["claim_selection_accuracy"] == 0.5  # c1✓ c3✗, c2 skipped
+    # contract_valid✓ + foreseeability found in quantum group and matches -> 2/2
+    assert m["element_accuracy"] == 1.0
     assert m["defense_raised_accuracy"] == 1.0
-    # defense elements: fm_event unclear vs [supported] ✗ -> 0/1; blocking contradicted✓ -> 1/2
-    assert m["defense_element_accuracy"] == 0.5
+    # fm_notice found in obligations group and matches + blocking✓ -> 2/2
+    assert m["defense_element_accuracy"] == 1.0
     assert m["fact_span_valid_rate"] == 1.0
     assert m["warnings"] == 3
-    kinds = [mm["kind"] for mm in rep["cases"][0]["mismatches"]]
-    assert "element" in kinds and "defense_element" in kinds
