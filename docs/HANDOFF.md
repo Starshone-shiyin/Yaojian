@@ -101,9 +101,22 @@ agents should treat graph judgments as suggestions and verify citations.
    change: 8/8, 29-30/30, 18/18, 10/11; residual errors are run-to-run LLM
    variance on gd04/gd05 (model treats an unquantified extended loss as
    "unclear"). Known systematic weakness — fix only from dev evidence.
-2. Next: run `dev_v2` (tunable), fix the known "unquantified extended loss →
-   unclear" weakness from dev evidence only, freeze, then run `heldout_v2`
-   once. Burden assignments in the claim spec (blocking rule → claimant,
+2. Done 2026-11-04: prompt fixed on dev evidence, frozen as tag
+   `graph-v3-frozen` (`df53540`), `heldout_v2` run **once** (V4.1 Flash):
+   selection 11/11 (tp8 tn3), elements 38/40, defense raised 22/24, defense
+   elements 15/15, non-defense 8/8. `heldout_v2` is now spent for tuning.
+   Held-out findings (do NOT fix by looking at heldout_v2 again; reproduce on
+   new dev cases first):
+   - v17: the "loss existence" rule over-applies to a loss the *opposing party*
+     merely asserts without evidence (model marked loss/causation supported
+     while its own rationale says proof is pending).
+   - v12: polarity slip — `mit_failure` ("守约方未采取措施") marked supported
+     while the rationale says the claimant did mitigate. A deterministic
+     rationale/status consistency check or polarity-neutral element labels
+     are candidate fixes.
+   - v12/v15: mitigation raised although the claimant did mitigate (harmless
+     when elements are contradicted, but noisy).
+   Next new held-out set must be authored before any further graph tuning. Burden assignments in the claim spec (blocking rule → claimant,
    fm_notice → respondent, foreseeability → claimant) still await the owner's
    explicit confirmation. Never silently "fix" gold from a held-out prediction.
 3. Add gap-driven supplementary retrieval once more claims are configured.
