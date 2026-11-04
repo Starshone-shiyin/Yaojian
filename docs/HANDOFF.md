@@ -1,0 +1,107 @@
+# Yaojian: cross-agent handoff
+
+Read this file and [AGENTS.md](../AGENTS.md) before changing code. This is a
+portfolio-focused Chinese-law prototype, not a source of legal advice or a
+production legal-decision system. Responses and legal-element labels require
+human review. Use Simplified Chinese with the project owner.
+
+## Scope and provenance
+
+- Repository: `D:\Projects\Yaojian`. The old competition repository
+  `D:\Projects\Legal_Risk_Check` and all `legal_knowledge*` Qdrant collections
+  are **read-only**. Never rerun `scripts/setup_data_from_legal_risk_check.py`:
+  it was a one-time bootstrap and would overwrite the local `.env` and corpus.
+- Scope: reliable statute retrieval, mainland-law claim/element graphs, and an
+  MCP integration surface; API-first embeddings, switchable API/local provider.
+  The frontend may be refactored later; do not build a large temporary UI.
+- The original project's `OpenAIEmbeddings` tokenizer path sent token IDs
+  instead of raw strings to SiliconFlow bge-m3. The new provider sends text
+  strings only; `doctor` re-embeds indexed text and checks stored vectors.
+  There are 5,735 articles from 30 laws in `yaojian_articles_v1`, including
+  separate `之X` sub-article identities. The corpus and index are not a
+  complete statement of current Chinese law.
+- Do not store or echo API keys. `.env`, `.cache/`, and `reports/` are ignored.
+  Reports on this machine are **not** in Git; quote essential results in a
+  tracked document rather than assuming another agent will have the reports.
+
+## Architecture map
+
+| Layer | Entry points and contract |
+| --- | --- |
+| Embeddings/index | `src/yaojian/embeddings/`, `index.py`; stable UUID5 over `law_name|article_label`, named dense/lexical Qdrant vectors. |
+| Retrieval | `retrieve.py`: `dense`, `sparse`, `hybrid`, `hybrid_rerank`, `union_rerank` (default). Rerank errors raise; never silently fall back. |
+| Graph | `config/claims/contract_damages.json` defines one claim, defenses, obligations, non-defenses and cited law; `graph/specs.py` and `graph/schemas.py` define interfaces; `graph/pipeline.py` validates LLM suggestions, fetches cited text, builds JSON + Mermaid. |
+| LLM | `graph/llm.py` uses configurable `LLM_MODEL` (currently `deepseek-ai/DeepSeek-V4.1-Flash`) and caches keyed by model, temperature and messages. Prompts live in `graph/prompts/`; changing them invalidates comparability with older reports. |
+| MCP | `mcp_server.py`, `citations.py`: stdio tools `search_statutes`, `verify_citation`, `analyze_claim`. `verify_citation` checks this indexed corpus only, not whether a law exists in the world. |
+| Evaluation | `eval/cases/` for retrieval; `eval/graph/` for graph labels; `eval/graph_eval.py` scores status and fact-span metrics. |
+
+## Evaluation boundaries
+
+- The reviewed retrieval sets have 56 dev, 24 robustness, and 26 held-out v1
+  cases. `acceptable_evidence` does **not** count in the core recall
+  denominator. Robustness cases are perturbations of dev cases; report by
+  `perturbation_type`. Never tune on `heldout_v1.json`.
+- Graph dev v1 has 8 cases; graph held-out v1 has 12 contract scenarios, of
+  which only 3 are unambiguously positive. Graph held-out v1 was already run
+  twice (V3.2 and V4.1 Flash); it is **no longer unseen**. Do not reuse its
+  results to tune the model, prompt, spec or rules.
+- The previous frozen graph spec/prompt is Git tag `graph-v2-frozen`
+  (`b89d6b5`). On that version, V4.1 Flash dev results were selection 8/8,
+  element 29/30, defense raised 18/18, defense element 8/11. The V4.1 Flash
+  held-out v1 results were 10/10, 14/15, 9/9, 3/3 respectively. Both are tiny
+  samples, not accuracy estimates.
+- New `eval/graph/v2_draft_cases.json`: 18 **draft** cases, proposed split 9
+  `dev_v2` / 9 `heldout_v2`; labels need the owner's legal review before
+  freezing. Do not evaluate the proposed held-out split or tune on it while
+  draft. The file's `non_defenses` gold is not yet scored by `graph_eval.py`.
+  Contested examples include third-party earthquake causation, rent-loss
+  mitigation, and sale-of-goods risk transfer. The v01 contract explicitly
+  assigns pre-signature transit risk to the seller; do not silently drop it.
+- For any graph change: run offline tests, run `doctor` before a live graph
+  evaluation, inspect per-case warnings/mismatches on **dev**, freeze code and
+  prompts, then evaluate only on a properly reviewed new held-out set. Keep
+  old reports as historical observations; LLM calls can vary at temperature 0.
+
+## Running and connecting
+
+PowerShell only (Bash/WSL is unavailable here). The existing venv is
+`D:\Projects\Yaojian\.venv`; Docker Desktop + the `qdrant` container provide
+`http://127.0.0.1:6333`. Reuse a running container instead of recreating or
+re-indexing; only `yaojian_*` collections may ever be recreated.
+
+```powershell
+.\.venv\Scripts\pytest -q
+.\.venv\Scripts\python -m yaojian doctor
+.\.venv\Scripts\python -m yaojian search "问题" --mode union_rerank --top-k 10
+.\.venv\Scripts\python -m yaojian analyze "案情"
+.\.venv\Scripts\python -m yaojian graph-eval eval/graph/dev_graph_cases.json
+.\.venv\Scripts\python -m yaojian mcp
+```
+
+MCP is stdio: never print diagnostics or credentials to stdout. A host can
+launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
+the server resolves the repository root for cwd-relative config. External
+agents should treat graph judgments as suggestions and verify citations.
+
+## Open work / decisions
+
+1. Non-defense guard (third-party cause, Civil Code 593) is implemented: a
+   supported `fm_causation` is downgraded to `unclear` only when **all** its
+   fact ids come from the triggered non-defense; `fm_event` is never touched,
+   so an independent disaster upstream is still evaluated. The trigger hint
+   excludes the debtor's own choices (e.g. re-letting the venue to someone
+   else; this was a gd03 false trigger). Dev runs on V4.1 Flash after this
+   change: 8/8, 29-30/30, 18/18, 10/11; residual errors are run-to-run LLM
+   variance on gd04/gd05 (model treats an unquantified extended loss as
+   "unclear"). Known systematic weakness — fix only from dev evidence.
+2. Obtain the owner's legal review of `v2_draft_cases.json` and the burden
+   assignments in the claim spec. Only after review, split and freeze new
+   held-out data. Never silently "fix" gold from a held-out prediction.
+3. Add gap-driven supplementary retrieval once more claims are configured.
+   MCP exists; an API endpoint or lightweight Mermaid viewer can follow.
+4. The graph spec is an initial contract-damages slice (Civil Code 577/583/584,
+   force majeure 590/180, mitigation 591, contributory fault 592(2), third
+   party 593), not a complete model of contractual remedies. Article 593
+   alone is not evidence that every independent event affecting an upstream
+   supplier fails the 590 force-majeure test: examine direct effect and
+   alternatives. If unsure, leave the status `unclear` for human review.

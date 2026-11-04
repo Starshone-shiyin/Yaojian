@@ -33,6 +33,8 @@ from .schemas import (
     Fact,
     GraphEdge,
     GraphNode,
+    NonDefenseJudgment,
+    NonDefenseResult,
     NormRef,
 )
 from .specs import BasisRef, ClaimSpec, load_claim_specs
@@ -59,7 +61,8 @@ def _article_label(article_no: int, paragraph: int | None = None) -> str:
 
 
 def _norm_point_id(law_name: str, article_no: int) -> str:
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{law_name}|{_article_label(article_no)}"))
+    from ..index import norm_point_id
+    return norm_point_id(law_name, article_no)
 
 
 def _fetch_norm(client: QdrantClient, collection: str, ref: BasisRef) -> NormRef:
@@ -121,6 +124,10 @@ def _spec_for_llm(spec: ClaimSpec) -> str:
                 "effect": df.effect,
             }
             for df in spec.defenses
+        ],
+        "non_defenses": [
+            {"id": nd.id, "label": nd.label, "trigger_hint": nd.trigger_hint}
+            for nd in spec.non_defenses
         ],
     }
     return json.dumps(d, ensure_ascii=False, indent=1)
@@ -243,6 +250,54 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
     order_d = {d.id: i for i, d in enumerate(spec.defenses)}
     out_defenses.sort(key=lambda j: order_d[j.defense_id])
     mapping.defenses = out_defenses
+
+    spec_nd = {nd.id for nd in spec.non_defenses}
+    out_nd: list[NonDefenseJudgment] = []
+    seen_nd: set[str] = set()
+    for nj in mapping.non_defenses:
+        if nj.non_defense_id not in spec_nd:
+            warnings.append(f"{claim_id}: dropped unknown non_defense_id {nj.non_defense_id!r}")
+            continue
+        bad = [f for f in nj.fact_ids if f not in valid_fact_ids]
+        if bad:
+            nj.fact_ids = [f for f in nj.fact_ids if f in valid_fact_ids]
+            warnings.append(f"{claim_id}/{nj.non_defense_id}: removed unknown fact ids {bad}")
+        if nj.triggered and not nj.fact_ids:
+            warnings.append(f"{claim_id}/{nj.non_defense_id}: triggered with no fact ids -> triggered=false")
+            nj.triggered = False
+        if nj.non_defense_id in seen_nd:
+            warnings.append(f"{claim_id}: duplicate non_defense_id {nj.non_defense_id!r} -> first kept")
+            continue
+        seen_nd.add(nj.non_defense_id)
+        out_nd.append(nj)
+    for nd in spec.non_defenses:
+        if nd.id not in seen_nd:
+            warnings.append(f"{claim_id}/{nd.id}: non_defense missing_from_llm -> triggered=false")
+            out_nd.append(NonDefenseJudgment(non_defense_id=nd.id, triggered=False))
+    order_nd = {nd.id: i for i, nd in enumerate(spec.non_defenses)}
+    out_nd.sort(key=lambda j: order_nd[j.non_defense_id])
+    mapping.non_defenses = out_nd
+
+    # --- non-defense guard: exact rule — a defense element listed in
+    # cannot_support is downgraded only when it is supported AND every one of
+    # its supporting fact_ids comes from the triggered non-defense's fact_ids
+    # (i.e. the third-party fact alone). Independent supporting facts preserve
+    # the element's status.
+    nd_by_id = {nd.id: nd for nd in spec.non_defenses}
+    for nj in mapping.non_defenses:
+        if not nj.triggered:
+            continue
+        for cs in nd_by_id[nj.non_defense_id].cannot_support:
+            dj = next((d for d in mapping.defenses if d.defense_id == cs.defense_id), None)
+            if dj is None:
+                continue
+            for ej in dj.elements:
+                if (ej.element_id in cs.element_ids and ej.status == "supported"
+                        and set(ej.fact_ids) <= set(nj.fact_ids)):
+                    ej.status = "unclear"
+                    warnings.append(
+                        f"{claim_id}/{dj.defense_id}/{ej.element_id}: non_defense "
+                        f"{nj.non_defense_id} alone supports defense -> downgraded to unclear")
     return mapping
 
 
@@ -293,6 +348,7 @@ def _mermaid(analysis: Analysis) -> str:
         "    classDef no_facts fill:#e0e0e0,stroke:#999",
         "    classDef fact fill:#eef,stroke:#66c",
         "    classDef norm fill:#fde,stroke:#a6a",
+        "    classDef non_defense fill:#ffd9b3,stroke:#e60",
     ]
     cls: dict[str, str] = {}
     for f in analysis.facts:
@@ -336,6 +392,15 @@ def _mermaid(analysis: Analysis) -> str:
                 emit_status_node(brid, f"阻却：{br.label}", br.status)
                 lines.append(f"    {brid} -->|阻却| {did}")
                 emit_fact_edges(br, brid)
+        for nd in ca.non_defenses:
+            if not nd.triggered:
+                continue
+            ndid = f"ND_{ca.claim_id}_{nd.non_defense_id}"
+            lines.append(f'    {ndid}["不免责：{esc(nd.label)}"]')
+            cls[ndid] = "non_defense"
+            lines.append(f"    {ndid} -->|不免责| {cid}")
+            for fid in nd.fact_ids:
+                lines.append(f"    {fid} -->|触发| {ndid}")
     by_cls: dict[str, list[str]] = {}
     for nid, c in cls.items():
         by_cls.setdefault(c, []).append(nid)
@@ -400,6 +465,15 @@ def _build_graph(analysis: Analysis) -> dict:
                                        status=br.status, norms=[n.point_id or "" for n in br.norms]))
                 edges.append(GraphEdge(source=brid, target=did, label="阻却"))
                 add_status_edges(br, brid)
+        for nd in ca.non_defenses:
+            if not nd.triggered:
+                continue
+            ndid = f"ND_{ca.claim_id}_{nd.non_defense_id}"
+            nodes.append(GraphNode(id=ndid, type="non_defense", label=f"不免责：{nd.label}",
+                                   status="triggered", norms=[n.point_id or "" for n in nd.norms]))
+            edges.append(GraphEdge(source=ndid, target=cid, label="不免责"))
+            for fid in nd.fact_ids:
+                edges.append(GraphEdge(source=fid, target=ndid, label="触发"))
     return {"nodes": [n.model_dump() for n in nodes], "edges": [e.model_dump() for e in edges]}
 
 
@@ -520,10 +594,20 @@ def analyze(question: str, use_cache: bool = True,
             )
             dres.summary = _defense_summary(dres)
             defenses.append(dres)
+        ndmap = {nj.non_defense_id: nj for nj in mapping.non_defenses}
+        nd_results = []
+        for nd in spec.non_defenses:
+            nj = ndmap[nd.id]
+            nd_results.append(NonDefenseResult(
+                non_defense_id=nd.id, label=nd.label, triggered=nj.triggered,
+                fact_ids=nj.fact_ids, rationale=nj.rationale, note=nd.note,
+                norms=[_fetch_norm(client, settings.collection, nd.basis)] if nj.triggered else [],
+            ))
         ca = ClaimAnalysis(
             claim_id=spec.id, label=spec.label,
             selection_reason=sc.reason, selection_fact_ids=sc.fact_ids,
             elements=elements, quantum_constraints=quantum, defenses=defenses,
+            non_defenses=nd_results,
             basis_norms=[_fetch_norm(client, settings.collection, b) for b in spec.basis],
             open_questions=mapping.open_questions,
         )
@@ -531,7 +615,8 @@ def analyze(question: str, use_cache: bool = True,
         ca.potential_issues = (
             [e.label for e in ca.elements + ca.quantum_constraints if e.status == "unclear"]
             + [f"{d.label}：{e.label}" for d in ca.defenses
-               for e in d.elements + d.obligations if e.status == "unclear"])
+               for e in d.elements + d.obligations if e.status == "unclear"]
+            + [f"{nd.label}：不构成抗辩" for nd in ca.non_defenses if nd.triggered])
         ca.needs_evidence = (
             [e.label for e in ca.elements + ca.quantum_constraints if e.status == _NO_FACTS]
             + [f"{d.label}：{e.label}" for d in ca.defenses

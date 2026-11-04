@@ -102,6 +102,10 @@ def map_json():
              "blocking_rule": {"rule_id": "fm_after_delay", "status": "contradicted",
                                "fact_ids": ["F1"], "rationale": "r"}},
         ],
+        "non_defenses": [
+            {"non_defense_id": "third_party_cause", "triggered": False,
+             "fact_ids": [], "rationale": "无"},
+        ],
         "open_questions": ["损失具体多少？"],
     }
 
@@ -266,6 +270,121 @@ def test_raised_false_forces_obligations_no_facts():
     assert all(e.status == "no_facts" and e.fact_ids == [] for e in dj.elements + dj.obligations)
     assert dj.blocking_rule.status == "no_facts"
     assert any("raised=false" in w for w in warnings)
+
+
+def _map_with_nd(triggered, fact_ids, fm_elements=None):
+    fm_elements = fm_elements or [
+        {"element_id": "fm_event", "status": "supported", "fact_ids": ["F2"]},
+        {"element_id": "fm_causation", "status": "supported", "fact_ids": ["F2"]},
+    ]
+    return {
+        "elements": [{"element_id": e.id, "status": "supported", "fact_ids": ["F1"]}
+                     for e in SPEC.elements],
+        "quantum_constraints": [{"element_id": q.id, "status": "no_facts"}
+                                for q in SPEC.quantum_constraints],
+        "defenses": [{"defense_id": "force_majeure", "raised": True,
+                      "elements": fm_elements,
+                      "obligations": [{"element_id": "fm_notice", "status": "no_facts"}],
+                      "blocking_rule": {"rule_id": "fm_after_delay", "status": "no_facts"}}],
+        "non_defenses": [{"non_defense_id": "third_party_cause", "triggered": triggered,
+                          "fact_ids": fact_ids, "rationale": "r"}],
+    }
+
+
+def test_non_defense_guard_downgrades():
+    # cannot_support lists only fm_causation: both elements supported by the
+    # third-party fact F2 -> only fm_causation downgraded, fm_event untouched.
+    mapping = ElementMapping.model_validate(_map_with_nd(True, ["F2"]))
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1", "F2"}, warnings, "contract_damages")
+    dj = mapping.defenses[0]
+    de = {e.element_id: e for e in dj.elements}
+    assert de["fm_causation"].status == "unclear" and de["fm_causation"].fact_ids == ["F2"]
+    assert de["fm_event"].status == "supported"
+    assert any("non_defense" in w and "downgraded" in w for w in warnings)
+    from yaojian.graph.schemas import DefenseResult, ElementResult
+    dres = DefenseResult(
+        defense_id="force_majeure", label="x", raised=True,
+        elements=[ElementResult(element_id=j.element_id, label=j.element_id,
+                                status=j.status, fact_ids=j.fact_ids) for j in dj.elements])
+    assert pipe._defense_summary(dres) == "待核实"
+
+
+def test_non_defense_guard_independent_facts_preserved():
+    # fm_causation supported by F2 (third-party) + F3 (independent) -> stays
+    fm = [
+        {"element_id": "fm_event", "status": "supported", "fact_ids": ["F2"]},
+        {"element_id": "fm_causation", "status": "supported", "fact_ids": ["F2", "F3"]},
+    ]
+    mapping = ElementMapping.model_validate(_map_with_nd(True, ["F2"], fm_elements=fm))
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1", "F2", "F3"}, warnings, "contract_damages")
+    de = {e.element_id: e for e in mapping.defenses[0].elements}
+    assert de["fm_causation"].status == "supported"
+    assert not any("downgraded" in w for w in warnings)
+    # fm_causation supported by F3 only (independent) -> stays
+    fm = [
+        {"element_id": "fm_event", "status": "supported", "fact_ids": ["F2"]},
+        {"element_id": "fm_causation", "status": "supported", "fact_ids": ["F3"]},
+    ]
+    mapping = ElementMapping.model_validate(_map_with_nd(True, ["F2"], fm_elements=fm))
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1", "F2", "F3"}, warnings, "contract_damages")
+    de = {e.element_id: e for e in mapping.defenses[0].elements}
+    assert de["fm_causation"].status == "supported"
+    assert not any("downgraded" in w for w in warnings)
+
+
+def test_non_defense_duplicate_ids_deduped():
+    m = _map_with_nd(True, ["F2"])
+    m["non_defenses"].append({"non_defense_id": "third_party_cause",
+                              "triggered": False, "fact_ids": [], "rationale": "dup"})
+    mapping = ElementMapping.model_validate(m)
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1", "F2"}, warnings, "contract_damages")
+    assert len(mapping.non_defenses) == 1
+    assert mapping.non_defenses[0].triggered is True
+    assert any("duplicate non_defense_id" in w for w in warnings)
+
+
+def test_non_defense_not_triggered_leaves_elements():
+    mapping = ElementMapping.model_validate(_map_with_nd(False, []))
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1", "F2"}, warnings, "contract_damages")
+    de = {e.element_id: e for e in mapping.defenses[0].elements}
+    assert de["fm_causation"].status == "supported"
+    assert not any("downgraded" in w for w in warnings)
+
+
+def test_non_defense_triggered_without_facts_and_missing():
+    m1 = ElementMapping.model_validate(_map_with_nd(True, []))
+    warnings = []
+    _validate_mapping(m1, SPEC, {"F1", "F2"}, warnings, "contract_damages")
+    assert m1.non_defenses[0].triggered is False
+    assert any("triggered with no fact ids" in w for w in warnings)
+    m2 = ElementMapping.model_validate({k: v for k, v in _map_with_nd(False, []).items()
+                                        if k != "non_defenses"})
+    warnings = []
+    _validate_mapping(m2, SPEC, {"F1", "F2"}, warnings, "contract_damages")
+    assert m2.non_defenses[0].triggered is False
+    assert any("non_defense missing_from_llm" in w for w in warnings)
+
+
+def test_non_defense_graph_nodes_only_when_triggered(monkeypatch):
+    outputs = {"facts": facts_json(), "select": select_json(),
+               "map": _map_with_nd(True, ["F2"])}
+    a, _ = run_analyze(monkeypatch, outputs)
+    assert "ND_contract_damages_third_party_cause" in a.mermaid
+    assert "|不免责|" in a.mermaid and "|触发|" in a.mermaid
+    assert "non_defense" in a.mermaid
+    nd = a.selected_claims[0].non_defenses[0]
+    assert nd.triggered and nd.norms  # 593 fetched only when triggered
+    assert any("不构成抗辩" in s for s in a.selected_claims[0].potential_issues)
+    outputs2 = {"facts": facts_json(), "select": select_json(),
+                "map": _map_with_nd(False, [])}
+    a2, _ = run_analyze(monkeypatch, outputs2)
+    assert "ND_" not in a2.mermaid
+    assert a2.selected_claims[0].non_defenses[0].norms == []
 
 
 def test_llm_retry_once_then_raise():

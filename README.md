@@ -17,6 +17,25 @@ bge-m3，于是整个索引的向量本身就没有语义（稠密 Recall 约 0.
 截断，BM25 实际从未影响输出。本项目不依赖 LangChain，并通过类型断言 +
 `doctor` 抽检 + 索引清单（manifest）让这类失效**不可能发生或必然可见**。
 
+## MCP
+
+提供 stdio MCP server（`python -m yaojian mcp`）。宿主配置示例：
+
+```json
+{
+  "mcpServers": {
+    "yaojian": {
+      "command": "D:\\Projects\\Yaojian\\.venv\\Scripts\\python.exe",
+      "args": ["-X", "utf8", "-m", "yaojian", "mcp"],
+      "cwd": "D:\\Projects\\Yaojian"
+    }
+  }
+}
+```
+
+工具：`search_statutes`（法条检索）、`verify_citation`（引用核验，无 LLM）、
+`analyze_claim`（要件图谱初步分析）。
+
 ## 快速开始
 
 见 [AGENTS.md](AGENTS.md)。一句话：建 venv、`pip install -e .[dev]`、填

@@ -10,9 +10,10 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi==0.136.1",
     "uvicorn==0.46.0",
-    "pydantic==2.11.10",
+    "pydantic==2.13.5",
     "pydantic-settings==2.10.1",
     "qdrant-client==1.17.1",
+    "mcp==2.3.0",
     "httpx==0.28.1",
     "jieba==0.42.1",
     "numpy==2.4.4",

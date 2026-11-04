@@ -37,6 +37,8 @@ def main() -> int:
     p_ge.add_argument("--no-cache", action="store_true")
     p_ge.add_argument("--reports-dir", default="reports/graph")
 
+    sub.add_parser("mcp", help="run the MCP server (stdio)")
+
     args = ap.parse_args()
 
     if args.cmd == "index":
@@ -100,6 +102,10 @@ def main() -> int:
                              use_cache=not args.no_cache)
         print(f"report: {out}")
         print(f"summary: {out.with_suffix('.md')}")
+        return 0
+    if args.cmd == "mcp":
+        from .mcp_server import main as mcp_main
+        mcp_main()
         return 0
     return 1
 

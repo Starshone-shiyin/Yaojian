@@ -81,6 +81,11 @@ def run_graph_eval(
             ],
             "mismatches": [],
             "warnings": analysis.warnings,
+            "non_defenses": [
+                {"id": nd.non_defense_id, "triggered": nd.triggered}
+                for ca in analysis.selected_claims
+                for nd in getattr(ca, "non_defenses", [])
+            ],
         }
 
         # claim selection

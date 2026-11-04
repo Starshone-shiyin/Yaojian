@@ -58,10 +58,18 @@ class DefenseJudgment(BaseModel):
     blocking_rule: BlockingRuleJudgment | None = None
 
 
+class NonDefenseJudgment(BaseModel):
+    non_defense_id: str
+    triggered: bool = False
+    fact_ids: list[str] = []
+    rationale: str = ""
+
+
 class ElementMapping(BaseModel):
     elements: list[ElementJudgment] = []
     quantum_constraints: list[ElementJudgment] = []
     defenses: list[DefenseJudgment] = []
+    non_defenses: list[NonDefenseJudgment] = []
     open_questions: list[str] = []
 
 
@@ -99,6 +107,16 @@ class DefenseResult(BaseModel):
     summary: str = ""
 
 
+class NonDefenseResult(BaseModel):
+    non_defense_id: str
+    label: str
+    triggered: bool
+    fact_ids: list[str] = []
+    rationale: str = ""
+    note: str | None = None
+    norms: list[NormRef] = []
+
+
 class ClaimAnalysis(BaseModel):
     claim_id: str
     label: str
@@ -107,6 +125,7 @@ class ClaimAnalysis(BaseModel):
     elements: list[ElementResult] = []
     quantum_constraints: list[ElementResult] = []
     defenses: list[DefenseResult] = []
+    non_defenses: list[NonDefenseResult] = []
     basis_norms: list[NormRef] = []
     summary: str = ""
     potential_issues: list[str] = []

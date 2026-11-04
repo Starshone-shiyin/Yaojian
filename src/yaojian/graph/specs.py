@@ -59,10 +59,18 @@ class DefenseSpec(BaseModel):
     effect: str | None = None
 
 
+class CannotSupport(BaseModel):
+    defense_id: str
+    element_ids: list[str] = []
+
+
 class NonDefense(BaseModel):
+    id: str
     label: str
     basis: BasisRef
     note: str | None = None
+    trigger_hint: str | None = None
+    cannot_support: list[CannotSupport] = []
 
 
 class ClaimSpec(BaseModel):

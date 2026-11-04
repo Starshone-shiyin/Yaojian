@@ -29,11 +29,22 @@ DENSE_NAME = "dense"
 SPARSE_NAME = "lexical"
 
 
+def article_point_id(law_name: str, article_label: str) -> str:
+    """Shared deterministic point id for a statute article."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{law_name}|{article_label}"))
+
+
 def point_id(article: Article) -> str:
     # article_label (第N条 / 第N条之一) is 1:1 with article_no for normal
     # articles and additionally disambiguates 之N sub-articles (e.g. 刑法
     # 第一百三十四条之一), which would otherwise collide on article_no.
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{article.law_name}|{article.article_label}"))
+    return article_point_id(article.law_name, article.article_label)
+
+
+def norm_point_id(law_name: str, article_no: int) -> str:
+    """Point id for a plain 第N条 article (no 之X sub-articles)."""
+    from .corpus.parser import int_to_chinese_numeral
+    return article_point_id(law_name, f"第{int_to_chinese_numeral(article_no)}条")
 
 
 def embed_text(article: Article) -> str:

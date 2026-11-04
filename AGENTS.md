@@ -1,5 +1,8 @@
 # Yaojian — agent guide
 
+For project state, evaluation boundaries, and cross-agent handoff, read
+[`docs/HANDOFF.md`](docs/HANDOFF.md) before starting work.
+
 ## Setup
 
 ```powershell
@@ -56,6 +59,15 @@ Modes: `dense`, `sparse`, `hybrid` (RRF), `hybrid_rerank` (RRF top30 → bge-rer
 
 Writes `reports/<timestamp>_<casefile>.json` + `.md` summary. `doctor` runs
 automatically before eval — a suspect index aborts the run.
+
+## MCP
+
+```powershell
+.\.venv\Scripts\python -m yaojian mcp   # stdio MCP server
+```
+
+Tools: `search_statutes`, `verify_citation`, `analyze_claim`. Server chdirs to
+the repo root at startup, so any host cwd works.
 
 ## Provenance
 
