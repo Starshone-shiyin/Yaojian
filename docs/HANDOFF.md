@@ -143,8 +143,22 @@ agents should treat graph judgments as suggestions and verify citations.
    `heldout_v3_cases.json`, and the code is tagged frozen.
    `graph_eval.py` now also reports fixed-cohort metrics (`*_fixed`: every
    gold-positive case's labels in the denominator, unselected = wrong) and
-   records analysis exceptions in `errors` (scored as not selected) instead of
-   aborting the run. Quote both conditional and fixed numbers. Burden assignments in the claim spec (blocking rule → claimant,
+   records analysis exceptions in `errors` instead of aborting the run. Quote
+   both conditional and fixed numbers.
+   Owner audit #2 (2026-11-05) applied: errored cases earn no tp/fp/fn/tn
+   (`claim_selection_accuracy_conservative` counts them wrong); every judgment
+   the LLM did not emit carries `missing_from_llm` (elements, status field,
+   defense/raised, blocking rule, non-defense/triggered) and is scored as
+   `missing`; sub-judgments of an explicit raised=false defense are derived
+   and score normally; per-case `unscored_defenses`; per-defense raised
+   tp/fp/fn/tn + `defense_raised_positive_recall` (an all-false system gets
+   ~84% raised accuracy on heldout_v3 — always quote recall). h17 fixed;
+   claim spec `applies_when` now lists liquidated damages (585), repair/
+   replacement and restitution after invalidity as out of scope (benchmark
+   scope rule). Strict scoring exposed whole-`defenses` omissions (w05, gd01);
+   `map_elements.md` now has a completeness requirement. After: dev_v3, dev_v2,
+   dev v1 all labels correct, 0 warnings, 0 errors (single runs; temperature-0
+   variance remains). Burden assignments in the claim spec (blocking rule → claimant,
    fm_notice → respondent, foreseeability → claimant) still await the owner's
    explicit confirmation. Never silently "fix" gold from a held-out prediction.
 3. Add gap-driven supplementary retrieval once more claims are configured.

@@ -12,9 +12,18 @@ fact_span_valid_rate, warnings count.
 All counts are micro-averaged over labels. Element / defense-element /
 non-defense metrics are reported twice: conditional (denominator = labels of
 gold-positive cases the system selected) and `_fixed` (denominator = labels of
-ALL gold-positive cases; an unselected positive scores 0 on its labels). A
-case whose analysis raises (malformed LLM output after one repair, API
-failure) is recorded in `errors` and scored as "claim not selected".
+ALL gold-positive cases; an unselected positive scores 0 on its labels).
+
+A case whose analysis raises (malformed LLM output after one repair, API
+failure) is recorded in `errors`: it earns no tp/fp/fn/tn credit (selection
+accuracy is reported on valid outputs and, conservatively, with every errored
+case counted wrong), and its defense-raised labels count but never score.
+A judgment the LLM did not emit (pipeline `missing_from_llm`) is scored as
+`missing`, never as the default `no_facts`/false it was filled with. Sub-
+judgments of a defense with an explicit raised=false are derived no_facts and
+score normally. Per-case `unscored_defenses` are excluded entirely. Raised
+labels with a single-valued gold also feed a per-defense confusion matrix and
+the positive-defense recall.
 """
 
 from __future__ import annotations
@@ -32,6 +41,7 @@ METRICS = [
     "claim_selection_accuracy", "element_accuracy", "defense_raised_accuracy",
     "defense_element_accuracy", "fact_span_valid_rate", "warnings",
 ]
+MISSING = "missing"
 
 
 def _load_gold(path: Path) -> tuple[str, list[dict]]:
@@ -79,36 +89,48 @@ def run_graph_eval(
     warnings_total = 0
 
     # fixed-cohort denominators: every gold-positive case counts, whether or not
-    # the system selected the claim (unselected -> all its labels wrong)
+    # the system selected the claim (unselected / errored -> all its labels wrong)
     n_el_fx = n_de_fx = n_nd_fx = 0
     errors = 0
+    n_sel_err = 0  # errored cases with scorable applies: no confusion credit
+    # per-defense raised confusion over single-valued gold labels only
+    def_conf = {d.id: {"tp": 0, "fp": 0, "fn": 0, "tn": 0} for d in spec.defenses}
+
+    def _status(obj, attr="status"):
+        """Prediction value, or MISSING when absent or not emitted by the LLM."""
+        if obj is None or getattr(obj, "missing_from_llm", False):
+            return MISSING
+        return getattr(obj, attr)
 
     for gc in gold_cases:
         question = _resolve_question(gc, heldout_cases)
         try:
             analysis = analyze(question, use_cache=use_cache, settings=settings, specs=specs)
+            error = None
         except Exception as e:  # malformed LLM output after repair, API failure
             errors += 1
-            analysis = SimpleNamespace(selected_claims=[], facts=[], warnings=[],
-                                       error=f"{type(e).__name__}: {e}")
+            error = f"{type(e).__name__}: {e}"
+            analysis = SimpleNamespace(selected_claims=[], facts=[], warnings=[])
         pred = next((c for c in analysis.selected_claims if c.claim_id == claim_id), None)
         selected = pred is not None
+        unscored = set(gc.get("unscored_defenses") or [])
         if gc.get("applies") is True:
             n_el_fx += len(gc.get("elements") or {})
             n_nd_fx += len(gc.get("non_defenses") or {})
-            for gd in (gc.get("defenses") or {}).values():
-                n_de_fx += len(gd.get("elements") or {}) + ("blocking_rule" in gd)
+            for did, gd in (gc.get("defenses") or {}).items():
+                if did not in unscored:
+                    n_de_fx += len(gd.get("elements") or {}) + ("blocking_rule" in gd)
 
         detail: dict = {
             "id": gc["id"], "question": question,
             "gold_applies": gc.get("applies"),
-            "pred_selected": selected,
+            "pred_selected": None if error else selected,
             "selection_reasons": [
                 {"claim_id": c.claim_id, "reason": c.selection_reason}
                 for c in analysis.selected_claims
             ],
             "mismatches": [],
-            "error": getattr(analysis, "error", None),
+            "error": error,
             "warnings": analysis.warnings,
             "non_defenses": [
                 {"id": nd.non_defense_id, "triggered": nd.triggered}
@@ -117,17 +139,24 @@ def run_graph_eval(
             ],
         }
 
-        # claim selection
+        # claim selection: errored cases earn no tp/fp/fn/tn credit
         if gc.get("applies") is not None:
-            n_sel += 1
-            ok = selected == gc["applies"]
-            hit_sel += ok
-            conf[("t" if ok else "f") + ("p" if selected else "n")] += 1
-            if not ok:
+            if error:
+                n_sel_err += 1
                 detail["mismatches"].append({
-                    "kind": "claim_selection", "gold": gc["applies"], "pred": selected,
-                    "rationale": pred.selection_reason if pred else "(not selected)",
+                    "kind": "claim_selection", "gold": gc["applies"], "pred": "error",
+                    "rationale": error,
                 })
+            else:
+                n_sel += 1
+                ok = selected == gc["applies"]
+                hit_sel += ok
+                conf[("t" if ok else "f") + ("p" if selected else "n")] += 1
+                if not ok:
+                    detail["mismatches"].append({
+                        "kind": "claim_selection", "gold": gc["applies"], "pred": selected,
+                        "rationale": pred.selection_reason if pred else "(not selected)",
+                    })
 
         # elements: only gold applies=true AND pred selected
         if gc.get("applies") is True and selected:
@@ -138,7 +167,7 @@ def run_graph_eval(
             for eid, gold_statuses in (gc.get("elements") or {}).items():
                 n_el += 1
                 pe = pred_elements.get(eid)
-                pstatus = pe.status if pe else None
+                pstatus = _status(pe)
                 if pstatus in gold_statuses:
                     hit_el += 1
                 else:
@@ -150,29 +179,37 @@ def run_graph_eval(
 
         # non-defenses: only ids listed in gold; only when the claim was selected
         if gc.get("applies") is True and selected:
-            pred_nd = {nd.non_defense_id: nd.triggered for nd in pred.non_defenses}
+            pred_nd = {nd.non_defense_id: nd for nd in pred.non_defenses}
             for nid, gold_trig in (gc.get("non_defenses") or {}).items():
                 n_nd += 1
-                ptrig = pred_nd.get(nid)
+                nd = pred_nd.get(nid)
+                ptrig = _status(nd, "triggered")
                 if ptrig in gold_trig:
                     hit_nd += 1
                 else:
                     detail["mismatches"].append({
                         "kind": "non_defense", "id": nid, "gold": gold_trig, "pred": ptrig,
-                        "rationale": next((nd.rationale for nd in pred.non_defenses
-                                           if nd.non_defense_id == nid), "(absent)"),
+                        "rationale": nd.rationale if nd else "(absent)",
                     })
 
-        # defenses: all spec defenses scored per gold-applies-true case;
-        # unlisted defense gold = [false]; missing claim -> raised=false
+        # defenses: every spec defense not in `unscored_defenses`, per
+        # gold-applies-true case; unlisted gold = [false]. Unselected claim ->
+        # raised=false; errored case -> counted, never credited.
         if gc.get("applies") is True:
             pred_def = {d.defense_id: d for d in pred.defenses} if pred else {}
             for ds in spec.defenses:
+                if ds.id in unscored:
+                    continue
                 gold_def = (gc.get("defenses") or {}).get(ds.id)
                 gold_raised = gold_def["raised"] if gold_def else [False]
                 n_dr += 1
                 dres = pred_def.get(ds.id)
-                praised = dres.raised if dres else False
+                if error:
+                    praised = "error"
+                elif dres is None:
+                    praised = False  # claim not selected
+                else:
+                    praised = _status(dres, "raised")
                 if praised in gold_raised:
                     hit_dr += 1
                 else:
@@ -180,6 +217,10 @@ def run_graph_eval(
                         "kind": "defense_raised", "id": ds.id,
                         "gold": gold_raised, "pred": praised, "rationale": "",
                     })
+                if len(gold_raised) == 1:
+                    g = gold_raised[0]
+                    p = praised is True
+                    def_conf[ds.id][("t" if p == g else "f") + ("p" if p else "n")] += 1
                 # defense elements only for defenses listed in gold
                 if not gold_def or not dres:
                     continue
@@ -188,7 +229,7 @@ def run_graph_eval(
                 for eid, gold_statuses in (gold_def.get("elements") or {}).items():
                     n_de += 1
                     pe = pred_de.get(eid)
-                    pstatus = pe.status if pe else None
+                    pstatus = _status(pe)
                     if pstatus in gold_statuses:
                         hit_de += 1
                     else:
@@ -200,7 +241,7 @@ def run_graph_eval(
                 if "blocking_rule" in gold_def:
                     n_de += 1
                     br = dres.blocking_rule
-                    pstatus = br.status if br else None
+                    pstatus = _status(br)
                     gold_statuses = gold_def["blocking_rule"]
                     if pstatus in gold_statuses:
                         hit_de += 1
@@ -219,8 +260,13 @@ def run_graph_eval(
     def _r(h, n):
         return round(h / n, 4) if n else None
 
+    tp_pos = sum(c["tp"] for c in def_conf.values())
+    fn_pos = sum(c["fn"] for c in def_conf.values())
     metrics = {
         "claim_selection_accuracy": round(hit_sel / n_sel, 4) if n_sel else None,
+        "claim_selection_accuracy_conservative": _r(hit_sel, n_sel + n_sel_err),
+        "defense_raised_positive_recall": _r(tp_pos, tp_pos + fn_pos),
+        "defense_raised_confusion": def_conf,
         "element_accuracy": round(hit_el / n_el, 4) if n_el else None,
         "element_accuracy_fixed": _r(hit_el, n_el_fx),
         "defense_element_accuracy_fixed": _r(hit_de, n_de_fx),
@@ -237,7 +283,9 @@ def run_graph_eval(
                    "non_defense": f"{hit_nd}/{n_nd}",
                    "element_fixed": f"{hit_el}/{n_el_fx}",
                    "defense_element_fixed": f"{hit_de}/{n_de_fx}",
-                   "non_defense_fixed": f"{hit_nd}/{n_nd_fx}"},
+                   "non_defense_fixed": f"{hit_nd}/{n_nd_fx}",
+                   "claim_selection_conservative": f"{hit_sel}/{n_sel + n_sel_err}",
+                   "defense_raised_positive": f"{tp_pos}/{tp_pos + fn_pos}"},
     }
 
     report = {"gold_file": str(gold_file), "claim_id": claim_id, "started_at": stamp,
@@ -264,7 +312,11 @@ def run_graph_eval(
         f"| element_accuracy (fixed cohort) | {metrics['element_accuracy_fixed']} | {hit_el}/{n_el_fx} |",
         f"| defense_element_accuracy (fixed cohort) | {metrics['defense_element_accuracy_fixed']} | {hit_de}/{n_de_fx} |",
         f"| non_defense_accuracy (fixed cohort) | {metrics['non_defense_accuracy_fixed']} | {hit_nd}/{n_nd_fx} |",
-        f"| errors (case scored as not selected) | {errors} | - |",
+        f"| claim_selection_accuracy (conservative, errors wrong) | {metrics['claim_selection_accuracy_conservative']} | {hit_sel}/{n_sel + n_sel_err} |",
+        f"| defense_raised_positive_recall | {metrics['defense_raised_positive_recall']} | {tp_pos}/{tp_pos + fn_pos} |",
+        *[f"| raised {d} tp/fp/fn/tn | {c['tp']}/{c['fp']}/{c['fn']}/{c['tn']} | - |"
+          for d, c in def_conf.items()],
+        f"| errors (no selection credit) | {errors} | - |",
         f"| warnings | {warnings_total} | - |",
         "", "## Mismatches", "",
     ]

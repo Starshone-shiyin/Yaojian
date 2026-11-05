@@ -170,6 +170,9 @@ def _route_groups(lists: list[tuple[str, list[ElementJudgment]]],
                 continue
             if g != lname:
                 warnings.append(f"{prefix}/{j.element_id}: misplaced in {lname} -> moved to {g}")
+            j.missing_from_llm = "status" not in j.model_fields_set
+            if j.missing_from_llm:
+                warnings.append(f"{prefix}/{j.element_id}: status missing_from_llm -> no_facts")
             out[g][j.element_id] = _fix_judgment(
                 j, valid_fact_ids, warnings, f"{prefix}/{j.element_id}")
     for gname, ids in groups:
@@ -203,6 +206,9 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
             continue
         dspec = spec_defenses[dj.defense_id]
         prefix = f"{claim_id}/{dj.defense_id}"
+        dj.missing_from_llm = "raised" not in dj.model_fields_set
+        if dj.missing_from_llm:
+            warnings.append(f"{prefix}: raised missing_from_llm -> raised=false")
         routed = _route_groups(
             [("elements", dj.elements), ("obligations", dj.obligations)],
             [("elements", [e.id for e in dspec.elements]),
@@ -221,30 +227,39 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
                         f"{prefix}: blocking_rule id {br.rule_id!r} "
                         f"!= spec {dspec.blocking_rule.id!r} -> corrected")
                     br.rule_id = dspec.blocking_rule.id
+                br.missing_from_llm = "status" not in br.model_fields_set
+                if br.missing_from_llm:
+                    warnings.append(f"{prefix}/blocking_rule: status missing_from_llm -> no_facts")
                 _fix_judgment(br, valid_fact_ids, warnings, f"{prefix}/blocking_rule")
         elif dspec.blocking_rule is not None:
             warnings.append(f"{prefix}: blocking_rule missing_from_llm -> no_facts")
-            dj.blocking_rule = BlockingRuleJudgment(rule_id=dspec.blocking_rule.id, status=_NO_FACTS)
+            dj.blocking_rule = BlockingRuleJudgment(rule_id=dspec.blocking_rule.id, status=_NO_FACTS,
+                                                    missing_from_llm=True)
         if not dj.raised:
-            for j in dj.elements + dj.obligations:
+            # an explicit raised=false logically determines no_facts for every
+            # sub-judgment: those are derived answers, not abstentions
+            subs = dj.elements + dj.obligations + ([dj.blocking_rule] if dj.blocking_rule else [])
+            for j in subs:
                 if j.status != _NO_FACTS:
-                    warnings.append(f"{prefix}/{j.element_id}: raised=false -> forced no_facts")
+                    jid = getattr(j, "element_id", None) or "blocking_rule"
+                    warnings.append(f"{prefix}/{jid}: raised=false -> forced no_facts")
                     j.status = _NO_FACTS
                     j.fact_ids = []
-            if dj.blocking_rule and dj.blocking_rule.status != _NO_FACTS:
-                warnings.append(f"{prefix}/blocking_rule: raised=false -> forced no_facts")
-                dj.blocking_rule.status = _NO_FACTS
-                dj.blocking_rule.fact_ids = []
+                if not dj.missing_from_llm:
+                    j.missing_from_llm = False
         seen_d.add(dj.defense_id)
         out_defenses.append(dj)
     for d in spec.defenses:
         if d.id not in seen_d:
             warnings.append(f"{claim_id}/{d.id}: defense missing from LLM output -> raised=false")
             dj = DefenseJudgment(
-                defense_id=d.id, raised=False,
-                elements=[ElementJudgment(element_id=e.id, status=_NO_FACTS) for e in d.elements],
-                obligations=[ElementJudgment(element_id=o.id, status=_NO_FACTS) for o in d.obligations],
-                blocking_rule=(BlockingRuleJudgment(rule_id=d.blocking_rule.id, status=_NO_FACTS)
+                defense_id=d.id, raised=False, missing_from_llm=True,
+                elements=[ElementJudgment(element_id=e.id, status=_NO_FACTS, missing_from_llm=True)
+                          for e in d.elements],
+                obligations=[ElementJudgment(element_id=o.id, status=_NO_FACTS, missing_from_llm=True)
+                             for o in d.obligations],
+                blocking_rule=(BlockingRuleJudgment(rule_id=d.blocking_rule.id, status=_NO_FACTS,
+                                                    missing_from_llm=True)
                                if d.blocking_rule else None),
             )
             out_defenses.append(dj)
@@ -263,6 +278,9 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
         if bad:
             nj.fact_ids = [f for f in nj.fact_ids if f in valid_fact_ids]
             warnings.append(f"{claim_id}/{nj.non_defense_id}: removed unknown fact ids {bad}")
+        nj.missing_from_llm = "triggered" not in nj.model_fields_set
+        if nj.missing_from_llm:
+            warnings.append(f"{claim_id}/{nj.non_defense_id}: triggered missing_from_llm -> false")
         if nj.triggered and not nj.fact_ids:
             warnings.append(f"{claim_id}/{nj.non_defense_id}: triggered with no fact ids -> triggered=false")
             nj.triggered = False
@@ -274,7 +292,8 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
     for nd in spec.non_defenses:
         if nd.id not in seen_nd:
             warnings.append(f"{claim_id}/{nd.id}: non_defense missing_from_llm -> triggered=false")
-            out_nd.append(NonDefenseJudgment(non_defense_id=nd.id, triggered=False))
+            out_nd.append(NonDefenseJudgment(non_defense_id=nd.id, triggered=False,
+                                             missing_from_llm=True))
     order_nd = {nd.id: i for i, nd in enumerate(spec.non_defenses)}
     out_nd.sort(key=lambda j: order_nd[j.non_defense_id])
     mapping.non_defenses = out_nd
@@ -603,12 +622,13 @@ def analyze(question: str, use_cache: bool = True,
                     element_id=ds.blocking_rule.id, label=ds.blocking_rule.label,
                     status=brj.status, fact_ids=brj.fact_ids, rationale=brj.rationale,
                     norms=[_fetch_norm(client, settings.collection, ds.blocking_rule.basis)],
-                    burden=ds.blocking_rule.burden,
+                    burden=ds.blocking_rule.burden, missing_from_llm=brj.missing_from_llm,
                 )
             dres = DefenseResult(
                 defense_id=ds.id, label=ds.label, kind=ds.kind, raised=dj.raised,
                 elements=de_results, obligations=ob_results,
                 blocking_rule=br_result, effect=ds.effect,
+                missing_from_llm=dj.missing_from_llm,
             )
             dres.summary = _defense_summary(dres)
             defenses.append(dres)
@@ -620,6 +640,7 @@ def analyze(question: str, use_cache: bool = True,
                 non_defense_id=nd.id, label=nd.label, triggered=nj.triggered,
                 fact_ids=nj.fact_ids, rationale=nj.rationale, note=nd.note,
                 norms=[_fetch_norm(client, settings.collection, nd.basis)] if nj.triggered else [],
+                missing_from_llm=nj.missing_from_llm,
             ))
         ca = ClaimAnalysis(
             claim_id=spec.id, label=spec.label,

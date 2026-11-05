@@ -48,6 +48,7 @@ class BlockingRuleJudgment(BaseModel):
     status: Status = "no_facts"
     fact_ids: list[str] = []
     rationale: str = ""
+    missing_from_llm: bool = False
 
 
 class DefenseJudgment(BaseModel):
@@ -56,6 +57,7 @@ class DefenseJudgment(BaseModel):
     elements: list[ElementJudgment] = []
     obligations: list[ElementJudgment] = []
     blocking_rule: BlockingRuleJudgment | None = None
+    missing_from_llm: bool = False
 
 
 class NonDefenseJudgment(BaseModel):
@@ -63,6 +65,7 @@ class NonDefenseJudgment(BaseModel):
     triggered: bool = False
     fact_ids: list[str] = []
     rationale: str = ""
+    missing_from_llm: bool = False
 
 
 class ElementMapping(BaseModel):
@@ -105,6 +108,7 @@ class DefenseResult(BaseModel):
     blocking_rule: ElementResult | None = None
     effect: str | None = None
     summary: str = ""
+    missing_from_llm: bool = False
 
 
 class NonDefenseResult(BaseModel):
@@ -115,6 +119,7 @@ class NonDefenseResult(BaseModel):
     rationale: str = ""
     note: str | None = None
     norms: list[NormRef] = []
+    missing_from_llm: bool = False
 
 
 class ClaimAnalysis(BaseModel):

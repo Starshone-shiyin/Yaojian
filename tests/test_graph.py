@@ -222,6 +222,32 @@ def test_certainty_guard_downgrades_supported_on_uncertain_facts_only():
     assert sum("uncertain facts" in w for w in warnings) == 3
 
 
+def test_missing_from_llm_flags():
+    mapping = ElementMapping.model_validate({
+        "elements": [{"element_id": "breach", "fact_ids": []},          # no status
+                     {"element_id": "loss", "status": "no_facts"}],      # explicit
+        "defenses": [
+            {"defense_id": "force_majeure", "raised": True,
+             "elements": [{"element_id": "fm_event", "status": "supported", "fact_ids": ["F1"]}]},
+            {"defense_id": "mitigation", "raised": False},                # explicit false
+        ],
+        "non_defenses": [{"non_defense_id": "third_party_cause", "fact_ids": []}],  # no triggered
+    })
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1"}, warnings, "contract_damages")
+    el = {e.element_id: e for e in mapping.elements}
+    assert el["breach"].missing_from_llm and not el["loss"].missing_from_llm
+    assert el["contract_valid"].missing_from_llm                     # omitted entirely
+    d = {x.defense_id: x for x in mapping.defenses}
+    assert not d["force_majeure"].missing_from_llm
+    assert d["force_majeure"].blocking_rule.missing_from_llm         # omitted blocking rule
+    assert not d["mitigation"].missing_from_llm
+    assert not any(e.missing_from_llm for e in d["mitigation"].elements)  # derived
+    assert d["contributory_fault"].missing_from_llm                  # defense omitted
+    assert all(e.missing_from_llm for e in d["contributory_fault"].elements)
+    assert mapping.non_defenses[0].missing_from_llm
+
+
 def test_misplaced_judgments_routed():
     mapping = ElementMapping.model_validate({
         # foreseeability wrongly placed in `elements`; fm_notice wrongly in defense `elements`
@@ -568,10 +594,70 @@ def test_graph_eval_fixed_cohort_and_errors(tmp_path, monkeypatch):
                             heldout_file=tmp_path / "missing.json")
     rep = json.loads(out.read_text(encoding="utf-8"))
     m = rep["metrics"]
-    assert m["claim_selection_confusion"] == {"tp": 1, "fp": 0, "fn": 2, "tn": 0}
+    # p3 errored: no confusion credit; conservative accuracy counts it wrong
+    assert m["claim_selection_confusion"] == {"tp": 1, "fp": 0, "fn": 1, "tn": 0}
+    assert m["counts"]["claim_selection_conservative"] == "1/3"
     assert m["counts"]["element"] == "2/2"           # conditional: only p1
     assert m["counts"]["element_fixed"] == "2/6"     # all three positives
     assert m["counts"]["defense_element_fixed"] == "1/3"
     assert m["counts"]["non_defense_fixed"] == "1/3"
     assert m["errors"] == 1
     assert rep["cases"][2]["error"].startswith("ValueError")
+    # p3 (errored) gold raised=false for force_majeure etc. -> counted, not credited
+    # p1: 3/3 ; p2 (not selected): fm/cf false ✓, mitigation gold true ✗ ; p3: 0/3
+    assert m["counts"]["defense_raised"] == "5/9"
+    assert m["defense_raised_confusion"]["mitigation"] == {"tp": 1, "fp": 0, "fn": 2, "tn": 0}
+    assert m["counts"]["defense_raised_positive"] == "1/3"
+
+
+def test_graph_eval_error_on_negative_missing_and_unscored(tmp_path, monkeypatch):
+    gold = {"claim_id": "contract_damages", "cases": [
+        {"id": "n1", "question": "boom", "applies": False, "elements": {}, "defenses": {}},
+        {"id": "p1", "question": "ok", "applies": True,
+         "elements": {"loss": ["no_facts", "unclear"]},
+         "non_defenses": {"third_party_cause": [False]},
+         "unscored_defenses": ["mitigation"],
+         "defenses": {"force_majeure": {"raised": [False],
+                                        "elements": {"fm_event": ["no_facts"]}},
+                      "mitigation": {"raised": [True, False]}}},
+    ]}
+    gpath = tmp_path / "gold.json"
+    gpath.write_text(json.dumps(gold, ensure_ascii=False), encoding="utf-8")
+
+    def fake_analyze(question, **kw):
+        if question == "boom":
+            raise RuntimeError("api down")
+        ca = SimpleNamespace(
+            claim_id="contract_damages", selection_reason="r",
+            # LLM omitted loss: filled no_facts but flagged -> must NOT score
+            elements=[SimpleNamespace(element_id="loss", status="no_facts", rationale="",
+                                      missing_from_llm=True)],
+            quantum_constraints=[],
+            defenses=[
+                # explicit raised=false: derived no_facts scores normally
+                SimpleNamespace(defense_id="force_majeure", raised=False, missing_from_llm=False,
+                                obligations=[], blocking_rule=None,
+                                elements=[SimpleNamespace(element_id="fm_event", status="no_facts",
+                                                          rationale="", missing_from_llm=False)]),
+                SimpleNamespace(defense_id="mitigation", raised=True, elements=[],
+                                obligations=[], blocking_rule=None),
+                # whole defense absent from LLM output -> raised "missing"
+                SimpleNamespace(defense_id="contributory_fault", raised=False,
+                                missing_from_llm=True, elements=[], obligations=[],
+                                blocking_rule=None)],
+            non_defenses=[SimpleNamespace(non_defense_id="third_party_cause", triggered=False,
+                                          rationale="", missing_from_llm=True)])
+        return SimpleNamespace(selected_claims=[ca], facts=[], warnings=[])
+
+    monkeypatch.setattr(ge, "analyze", fake_analyze)
+    out = ge.run_graph_eval(gpath, reports_dir=tmp_path / "r",
+                            heldout_file=tmp_path / "missing.json")
+    m = json.loads(out.read_text(encoding="utf-8"))["metrics"]
+    # errored negative earns no tn
+    assert m["claim_selection_confusion"] == {"tp": 1, "fp": 0, "fn": 0, "tn": 0}
+    assert m["counts"]["claim_selection_conservative"] == "1/2"
+    assert m["counts"]["element"] == "0/1"            # missing != no_facts
+    assert m["counts"]["non_defense"] == "0/1"
+    # mitigation unscored; fm ✓ (explicit false); cf missing ✗
+    assert m["counts"]["defense_raised"] == "1/2"
+    assert m["counts"]["defense_element"] == "1/1"    # derived no_facts counts

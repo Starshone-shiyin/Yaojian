@@ -59,6 +59,8 @@
 
 没有 `blocking_rule` 的抗辩，省略该字段；没有 `obligations` 的抗辩，填空数组。
 
+**完整性要求**：`elements`、`quantum_constraints`、`defenses`、`non_defenses` 必须逐项覆盖配置中的**每一个** id，每一项都要显式写出 `status`（或 `raised` / `triggered`）。没有触发的抗辩也要列出，写 `"raised": false`；没有触发的非抗辩写 `"triggered": false`。漏写的项目会被视为未作答。
+
 ## 请求权配置
 {claim_json}
 

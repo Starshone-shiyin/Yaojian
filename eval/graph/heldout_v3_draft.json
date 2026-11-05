@@ -5,16 +5,20 @@
   "frozen": false,
   "review_log": [
     "2026-11-05 lead draft v1 (11 cases).",
-    "2026-11-05 owner audit #1 applied: opaque ids; scoring contract; 8 negatives + 1 applies=null; template positives replaced (typhoon-after-delay, cold-truck contributory fault, mixed rescission+damages); h01 profit wording; h13 timeline; h06 reservation of rights; non-discriminative labels removed instead of widened."
+    "2026-11-05 owner audit #1 applied: opaque ids; scoring contract; 8 negatives + 1 applies=null; template positives replaced (typhoon-after-delay, cold-truck contributory fault, mixed rescission+damages); h01 profit wording; h13 timeline; h06 reservation of rights; non-discriminative labels removed instead of widened.",
+    "2026-11-05 owner audit #2 applied: h04/h16/h19 approved; h17 question states fault-then-switch-off order and mitigation moved to unscored_defenses; errored cases earn no selection credit; missing LLM output scored as `missing`; liquidated-damages scope rule; per-defense raised confusion + positive-defense recall."
   ],
   "claim_id": "contract_damages",
   "scoring": [
     "Input exposure: the evaluated system receives ONLY `question`. `id`, `note`, `review_log` and all gold fields are never sent (graph_eval.py passes question alone to analyze()).",
-    "Output contract: the pipeline's Pydantic schema (graph/schemas.py). Post-validation guarantees every spec element/defense/non-defense is present: omitted items become no_facts / raised=false / triggered=false with a warning; unknown ids are dropped with a warning; invalid status values fail validation.",
-    "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors` and scored exactly as 'claim not selected'.",
+    "Scope: this benchmark separates a claim for agreed liquidated damages (Civil Code 585) from the damages claim (577/584). A request for liquidated damages only does NOT apply; it applies when compensation of actual loss is also requested. Likewise, requests limited to specific performance, repair/replacement, deposit penalty, rescission/refund or restitution after invalidity do not apply; a mixed request that includes loss compensation applies.",
+    "Output contract: the pipeline's Pydantic schema (graph/schemas.py). Unknown ids are dropped with a warning; invalid status values fail validation. Any judgment the LLM did not emit (whole element, its `status`, a defense or its `raised`, a blocking rule, a non-defense or its `triggered`) is flagged `missing_from_llm` and scored as `missing` = wrong, even if the gold accepts the no_facts/false it was filled with.",
+    "Exception: when a defense has an explicit raised=false, its elements/obligations/blocking_rule are derived no_facts and score normally (a non-raised defense has no facts to evaluate by definition).",
+    "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors`: it earns no tp/fp/fn/tn credit, its defense-raised labels count in the denominator but never score, and its element labels count only in the fixed cohort (as wrong). Report selection accuracy on valid outputs AND the conservative variant with every errored case counted wrong.",
     "claim selection: scored when applies is true/false; applies=null is skipped. Always report tp/fp/fn/tn.",
+    "unscored_defenses (per case): listed defenses are excluded from raised and element scoring.",
     "elements: each listed element id is one label; correct iff the predicted status is in the gold list. Elements not listed are unscored (deliberately non-discriminative).",
-    "defense raised: for every gold-positive case, every spec defense (force_majeure, mitigation, contributory_fault) is one label; unlisted defenses have gold [false]; an unselected claim counts as raised=false.",
+    "defense raised: for every gold-positive case, every spec defense (force_majeure, mitigation, contributory_fault) not in unscored_defenses is one label; unlisted defenses have gold [false]; an unselected claim counts as raised=false. Because most raised labels are false (an all-false system scores high), ALWAYS also report the per-defense raised tp/fp/fn/tn and defense_raised_positive_recall (single-valued gold labels only).",
     "defense elements: listed element/obligation ids and `blocking_rule` of listed defenses, one label each.",
     "non_defenses: each listed id is one label; `{}` means intentionally unscored for that case.",
     "Averaging: micro over labels. Element, defense-element and non-defense accuracy are reported conditional (selected positives only) AND fixed-cohort (`*_fixed`: all gold-positive cases; an unselected positive scores 0 on all its labels).",
@@ -254,7 +258,7 @@
     },
     {
       "id": "h17",
-      "question": "我们从租赁公司租了一台冷藏车运海鲜，合同约定车辆制冷正常。途中制冷机时好时坏，是车辆本身的故障；我们的司机为了省油，中途还主动关了两个小时制冷。到地方海鲜坏了一半，损失6万元，要求租赁公司全部赔偿。",
+      "question": "我们从租赁公司租了一台冷藏车运海鲜，合同约定车辆制冷正常。途中制冷机先出了故障，时好时坏，这是车辆本身的问题；之后我们的司机为了省油，又主动关了两个小时制冷。到地方海鲜坏了一半，损失6万元，要求租赁公司全部赔偿。",
       "applies": true,
       "elements": {
         "contract_valid": ["supported"],
@@ -264,11 +268,11 @@
         "foreseeability": ["supported", "unclear"]
       },
       "defenses": {
-        "contributory_fault": {"raised": [true], "elements": {"cf_fault": ["supported", "unclear"]}},
-        "mitigation": {"raised": [false, true]}
+        "contributory_fault": {"raised": [true], "elements": {"cf_fault": ["supported", "unclear"]}}
       },
+      "unscored_defenses": ["mitigation"],
       "non_defenses": {"third_party_cause": [false]},
-      "note": "冷藏车故障+司机关制冷。司机主动关闭制冷参与造成变质，属于对损失发生有过错（第592条第二款）。关制冷发生在故障出现之后，也可能被理解为未防止损失扩大，故 mitigation 的 raised 两种都接受、其要件不计分；但 contributory_fault 必须触发。"
+      "note": "冷藏车故障+司机关制冷。题干已写明先故障、后关制冷。司机主动关闭制冷参与造成变质，属于对损失发生有过错（第592条第二款），contributory_fault 必须触发。关制冷发生在违约之后，也可能被理解为未防止损失扩大，两种法律理解并存，故 mitigation 整体排除评分（unscored_defenses）。"
     },
     {
       "id": "h18",
