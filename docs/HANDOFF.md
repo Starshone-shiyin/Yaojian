@@ -171,7 +171,26 @@ agents should treat graph judgments as suggestions and verify citations.
    v05 foreseeability and v07 blocking rule (both previously correct; not
    tuned). Next acceptance needs a new heldout_v4.
    heldout_v4 is FROZEN as `eval/graph/heldout_v4_cases.json` (owner approved
-   2026-11-05; code tag `graph-v5-frozen`). Draft history: (20 cases k01–k20: 11 positive / 8
+   2026-11-05; code tag `graph-v5-frozen`). Run ONCE 2026-11-05 (V4.1 Flash,
+   temperature 0): selection 18/19 (tp11 fp1 fn0 tn7; conservative 18/19;
+   errors 0); elements 52/54 (fixed 52/54); defense raised 30/32,
+   positive-defense recall 4/4; defense elements 15/15; non-defense 11/11;
+   warnings 0. heldout_v4 is now spent. Findings (diagnosis only):
+   - k09 loss/causation `unclear`: the one-source-per-fact split separated
+     "业主称多花了5000元" (uncertain) from "发票拿给我们看过了" (stated), and
+     the mapper cited only the uncertain facts. The two 2026-11-05 extraction
+     rules interact: corroboration that lands in a separate fact no longer
+     upgrades the claim. Candidate fix: corroborated assertions stay `stated`,
+     or the mapper must cite corroborating facts.
+   - k01/k19 mitigation raised with mit_failure `contradicted` (summary
+     待核实, no wrong outcome). Same pattern as heldout_v3 h03 — now seen in
+     two held-out sets, so systematic: the model raises mitigation whenever
+     substitute measures are mentioned. Candidate fix: define "raised" for
+     mitigation in the spec, or a deterministic rule.
+   - k08 (mall slip-and-fall, gold applies=false) was selected as contract
+     damages via a consumer-contract theory. Gold is defensible (no purchase
+     stated; Art. 1198 tort), but Art. 186 concurrence makes it arguable —
+     flagged to the owner, gold unchanged. Draft history: (20 cases k01–k20: 11 positive / 8
    negative / 1 null; scoring contract copied from heldout_v3) is a lead
    draft; owner audit #1 applied (note fixes k03/k11/k12; scoring text now
    says the `missing` rule applies only to selected claims and errored cases
