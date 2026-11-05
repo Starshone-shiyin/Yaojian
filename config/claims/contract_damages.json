@@ -91,6 +91,7 @@
       "label": "减损规则（扩大损失不赔）",
       "kind": "赔偿范围限制",
       "raised_by": "respondent",
+      "trigger_element": "mit_failure",
       "basis": [{"law_name": "中华人民共和国民法典", "article_no": 591, "paragraph": 1}],
       "elements": [
         {"id": "mit_failure", "label": "守约方在违约后未采取适当措施防止损失扩大", "burden": "respondent",
@@ -122,7 +123,8 @@
   ],
   "notes": [
     "raised_by 只表示由哪一方主张该抗辩；举证责任以各要件的 burden 为准，不从 raised_by 继承。",
-    "图谱里的 raised 指叙述中出现了可能触发该抗辩的事实，不等于对方已经正式提出。"
+    "图谱里的 raised 指叙述中出现了可能触发该抗辩的事实，不等于对方已经正式提出。",
+    "trigger_element：该要件被明确判为 contradicted（如守约方已采取适当措施）时，说明叙述中没有可能触发该抗辩的事实，程序将 raised 改为 false 并记录警告。"
   ],
   "out_of_corpus_authorities": [
     {"title": "《最高人民法院关于适用〈中华人民共和国民法典〉合同编通则若干问题的解释》第63条",

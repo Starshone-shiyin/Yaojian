@@ -190,7 +190,28 @@ agents should treat graph judgments as suggestions and verify citations.
    - k08 (mall slip-and-fall, gold applies=false) was selected as contract
      damages via a consumer-contract theory. Gold is defensible (no purchase
      stated; Art. 1198 tort), but Art. 186 concurrence makes it arguable —
-     flagged to the owner, gold unchanged. Draft history: (20 cases k01–k20: 11 positive / 8
+     flagged to the owner, gold unchanged.
+   Follow-up on dev only (post graph-v5-frozen, NOT frozen):
+   - Spec `trigger_element` (mitigation → `mit_failure`): when the LLM itself
+     marks the trigger element `contradicted` (claimant already mitigated),
+     post-validation sets raised=false + warning. Deterministic, not in the
+     prompt (cache unaffected). Addresses the k01/k19/h03 pattern.
+   - Corroboration (k09 type reproduced on new dev w13; w12 passed by
+     chance; w14 is the no-evidence mirror): an assertion corroborated by
+     evidence the narrator saw stays `stated` even if the evidence is a
+     separate fact; the mapper must cite both and judge `supported`.
+     Prompt examples are deliberately from other domains than dev cases.
+   - Certainty guard is now ADVISORY: a cached-output ablation over all dev
+     sets showed it fixed nothing and broke v05 (and heldout_v3 h06); it now
+     only warns "-> review" for supported/contradicted resting solely on
+     uncertain facts. Prompt: uncertain facts can neither establish nor
+     negate an element alone (w05).
+   - Contract formation inferred from performance regardless of whether the
+     narrator is provider or recipient (w14, third occurrence).
+   Final dev: dev_v3 (14 cases) 63/63, raised 38/38; dev_v2 45/45, 26/27
+   (v01 FM raised again: fm_event `unclear`, so trigger rule does not apply;
+   outcome 待核实; recurring third-party pattern, not tuned); dev v1 30/30,
+   18/18, 11/11; 0 errors. Next acceptance needs heldout_v5. Draft history: (20 cases k01–k20: 11 positive / 8
    negative / 1 null; scoring contract copied from heldout_v3) is a lead
    draft; owner audit #1 applied (note fixes k03/k11/k12; scoring text now
    says the `missing` rule applies only to selected claims and errored cases

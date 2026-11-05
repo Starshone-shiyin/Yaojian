@@ -192,6 +192,54 @@
       },
       "non_defenses": {"third_party_cause": [false]},
       "note": "已补救（heldout_v3 h03 类型，不同领域）。守约方及时另找他人重拍，重拍费用即损失；减损规则不应触发。存储卡损坏是违约方自身原因，不是不可抗力或第三人原因。"
+    },
+    {
+      "id": "w12_generator_rental_receipts",
+      "question": "我们是电力维修公司，和一家冷库约好上周一去检修他们的配电柜，结果我们排错了班，拖了三天才去。冷库说这三天为了保住货，他们另外租了一台发电机，花了3000元，要我们赔。租赁合同和付款记录他们都发给我们核对过了，没问题。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "主张与佐证分句（heldout_v4 k09 类型，不同领域）。“冷库说……花了3000元”是对方主张，但叙述者已核对合同和付款记录，损失已被佐证，loss 必须为 supported。租发电机是减损措施，不触发减损抗辩。"
+    },
+    {
+      "id": "w13_tutoring_refund_receipt",
+      "question": "我们是一家家教机构，答应给一个学生每周六上两小时数学课，上个月有三次老师没去。家长说为了不耽误进度，他们临时另请了一位老师上了这三次课，一共多花了900元，转账截图已经发给我们看过了。家长要我们赔这900元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "主张与佐证分句（变体）。另请老师的费用有转账截图且叙述者已看过，loss 为 supported。"
+    },
+    {
+      "id": "w14_catering_claim_unverified",
+      "question": "我们是一家餐饮配送公司，给一家公司的会议送午餐，送晚了一个小时。对方说因为午餐没按时到，他们只好临时在外面给参会的人订了一批外卖，多花了2000元，要我们赔，但到现在也没给我们看过任何订单或付款记录。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["unclear"],
+        "causation": ["unclear", "no_facts"]
+      },
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "镜像对照题：结构与 w12/w13 相同，但没有任何凭据，loss 仍为 unclear，防止修佐证问题时改过头。可预见性不计分。"
     }
   ]
 }

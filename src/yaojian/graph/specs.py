@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 
 class BasisRef(BaseModel):
@@ -57,6 +57,16 @@ class DefenseSpec(BaseModel):
     obligations: list[ObligationSpec] = []
     blocking_rule: BlockingRuleSpec | None = None
     effect: str | None = None
+    # Element whose explicit `contradicted` means no fact in the narrative can
+    # trigger the defense: post-validation then sets raised=false.
+    trigger_element: str | None = None
+
+    @model_validator(mode="after")
+    def _trigger_element_known(self) -> "DefenseSpec":
+        if self.trigger_element and self.trigger_element not in {e.id for e in self.elements}:
+            raise ValueError(f"{self.id}: trigger_element {self.trigger_element!r} "
+                             "is not one of its elements")
+        return self
 
 
 class CannotSupport(BaseModel):

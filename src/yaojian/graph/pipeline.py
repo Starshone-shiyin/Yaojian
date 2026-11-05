@@ -319,8 +319,27 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
                         f"{claim_id}/{dj.defense_id}/{ej.element_id}: non_defense "
                         f"{nj.non_defense_id} alone supports defense -> downgraded to unclear")
 
-    # --- certainty guard: `supported` resting only on uncertain facts (hearsay,
-    # the opposing party's bare assertion) is a potential issue, not a finding.
+    # --- trigger-element rule: a raised defense whose spec trigger element the
+    # LLM itself judged `contradicted` has no triggering fact -> raised=false.
+    for dj in mapping.defenses:
+        dspec = spec_defenses[dj.defense_id]
+        if not (dspec.trigger_element and dj.raised):
+            continue
+        te = next((e for e in dj.elements if e.element_id == dspec.trigger_element), None)
+        if te is None or te.missing_from_llm or te.status != "contradicted":
+            continue
+        dj.raised = False
+        warnings.append(f"{claim_id}/{dj.defense_id}: trigger element {te.element_id} "
+                        f"contradicted -> raised=false")
+        for j in dj.elements + dj.obligations + ([dj.blocking_rule] if dj.blocking_rule else []):
+            j.status, j.fact_ids = _NO_FACTS, []
+
+    # --- certainty check (advisory): a supported/contradicted judgment resting
+    # only on uncertain facts (hearsay, the opposing party's bare assertion) is
+    # flagged for human review. It does NOT change the status: extraction's
+    # certainty labels proved unstable, and overriding the mapper turned
+    # correct judgments into errors (heldout_v3 h06, dev v05); a cached-output
+    # ablation on all dev sets showed no case it fixed.
     if uncertain_fact_ids:
         judged = [(claim_id, j) for j in mapping.elements + mapping.quantum_constraints]
         for dj in mapping.defenses:
@@ -328,11 +347,10 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
             if dj.blocking_rule:
                 judged.append((f"{claim_id}/{dj.defense_id}", dj.blocking_rule))
         for prefix, j in judged:
-            if j.status == "supported" and set(j.fact_ids) <= uncertain_fact_ids:
-                j.status = "unclear"
+            if j.status in ("supported", "contradicted") and set(j.fact_ids) <= uncertain_fact_ids:
                 jid = getattr(j, "element_id", None) or getattr(j, "rule_id", "")
-                warnings.append(f"{prefix}/{jid}: supported only by uncertain facts "
-                                f"{j.fact_ids} -> downgraded to unclear")
+                warnings.append(f"{prefix}/{jid}: {j.status} only by uncertain facts "
+                                f"{j.fact_ids} -> review")
     return mapping
 
 

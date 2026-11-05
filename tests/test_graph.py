@@ -196,7 +196,7 @@ def test_postvalidation_rules(monkeypatch):
     assert defs["force_majeure"].summary == "待核实"
 
 
-def test_certainty_guard_downgrades_supported_on_uncertain_facts_only():
+def test_certainty_check_is_advisory_only():
     mapping = ElementMapping.model_validate({
         "elements": [
             {"element_id": "loss", "status": "supported", "fact_ids": ["F2"]},
@@ -212,14 +212,42 @@ def test_certainty_guard_downgrades_supported_on_uncertain_facts_only():
     warnings = []
     _validate_mapping(mapping, SPEC, {"F1", "F2"}, warnings, "contract_damages",
                       uncertain_fact_ids={"F2"})
+    # statuses are never changed
     el = {e.element_id: e.status for e in mapping.elements}
-    assert el["loss"] == "unclear"
-    assert el["causation"] == "supported"  # has a stated fact too
-    assert el["breach"] == "contradicted"  # guard only touches `supported`
+    assert el == {**el, "loss": "supported", "causation": "supported", "breach": "contradicted"}
     fm = mapping.defenses[0]
-    assert {e.element_id: e.status for e in fm.elements}["fm_event"] == "unclear"
-    assert fm.blocking_rule.status == "unclear"
-    assert sum("uncertain facts" in w for w in warnings) == 3
+    assert {e.element_id: e.status for e in fm.elements}["fm_event"] == "supported"
+    assert fm.blocking_rule.status == "supported"
+    # flagged: loss, breach (contradicted), fm_event, blocking_rule; not causation
+    flagged = [w for w in warnings if "uncertain facts" in w]
+    assert len(flagged) == 4 and all(w.endswith("-> review") for w in flagged)
+    assert not any("/causation:" in w for w in flagged)
+
+
+def test_trigger_element_contradicted_unraises_mitigation():
+    def run(status):
+        m = ElementMapping.model_validate({"defenses": [{
+            "defense_id": "mitigation", "raised": True,
+            "elements": [{"element_id": "mit_failure", "status": status, "fact_ids": ["F1"]},
+                         {"element_id": "mit_extra_loss", "status": "unclear", "fact_ids": ["F1"]}]}]})
+        w = []
+        _validate_mapping(m, SPEC, {"F1"}, w, "contract_damages")
+        return next(d for d in m.defenses if d.defense_id == "mitigation"), w
+
+    d, w = run("contradicted")
+    assert d.raised is False
+    assert all(e.status == "no_facts" and e.fact_ids == [] for e in d.elements)
+    assert any("trigger element mit_failure contradicted" in x for x in w)
+    for s in ("supported", "unclear"):
+        d, _ = run(s)
+        assert d.raised is True
+
+
+def test_trigger_element_must_be_defense_element(tmp_path):
+    import yaojian.graph.specs as sp
+    with pytest.raises(Exception):
+        sp.DefenseSpec.model_validate({"id": "d", "label": "x", "trigger_element": "nope",
+                                       "elements": [{"id": "e", "label": "l", "burden": "r"}]})
 
 
 def test_missing_from_llm_flags():
