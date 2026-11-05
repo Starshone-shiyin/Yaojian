@@ -172,7 +172,12 @@ agents should treat graph judgments as suggestions and verify citations.
    tuned). Next acceptance needs a new heldout_v4.
    `eval/graph/heldout_v4_draft.json` (20 cases k01–k20: 11 positive / 8
    negative / 1 null; scoring contract copied from heldout_v3) is a lead
-   draft awaiting owner legal review. Do not run it until
+   draft; owner audit #1 applied (note fixes k03/k11/k12; scoring text now
+   says the `missing` rule applies only to selected claims and errored cases
+   score non_defenses wrong in the fixed cohort only — text-only, matching
+   what graph_eval.py already did; the frozen heldout_v3 file carries the
+   older, ambiguous wording but was scored with this same behaviour). Do not
+   run it until
    `owner_review_completed` is true, it is renamed to `heldout_v4_cases.json`,
    and the current code is tagged frozen. History of the draft:
    it was a lead draft; owner audit #1 applied

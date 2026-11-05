@@ -4,15 +4,16 @@
   "owner_review_completed": false,
   "frozen": false,
   "review_log": [
-    "2026-11-05 lead draft v1 (20 cases: 11 positive / 8 negative / 1 null). Targets the heldout_v3 + dev follow-up failure types with new narratives: reported speech merged with observed acts, the opponent's speech act (refusal) vs its factual claims, claimant-narrator's own lost profit, contract inferred from performance, already-remedied mitigation, third-party shortage wrongly raising force majeure. Scoring contract copied unchanged from heldout_v3 (owner-approved)."
+    "2026-11-05 lead draft v1 (20 cases: 11 positive / 8 negative / 1 null). Targets the heldout_v3 + dev follow-up failure types with new narratives: reported speech merged with observed acts, the opponent's speech act (refusal) vs its factual claims, claimant-narrator's own lost profit, contract inferred from performance, already-remedied mitigation, third-party shortage wrongly raising force majeure. Scoring contract copied unchanged from heldout_v3 (owner-approved).",
+    "2026-11-05 owner audit #1 applied: k03/k11/k12/k19 applies and core labels kept; k03 note no longer cites Art. 588 (direct basis 577/584); k11 note limits extended loss to storage beyond a reasonable disposal period; k12 note adds 'wage payment only, no damages request'; scoring text states that the missing rule applies only to selected claims (unselected valid output -> raised=false) and that errored cases score non_defenses as wrong in the fixed cohort only. Text-only: graph_eval.py already behaved this way."
   ],
   "claim_id": "contract_damages",
   "scoring": [
     "Input exposure: the evaluated system receives ONLY `question`. `id`, `note`, `review_log` and all gold fields are never sent (graph_eval.py passes question alone to analyze()).",
     "Scope: this benchmark separates a claim for agreed liquidated damages (Civil Code 585) from the damages claim (577/584). A request for liquidated damages only does NOT apply; it applies when compensation of actual loss is also requested. Likewise, requests limited to specific performance, repair/replacement, price reduction, payment of the price, deposit penalty, rescission/refund or restitution after invalidity do not apply; a mixed request that includes loss compensation applies.",
-    "Output contract: the pipeline's Pydantic schema (graph/schemas.py). Unknown ids are dropped with a warning; invalid status values fail validation. Any judgment the LLM did not emit (whole element, its `status`, a defense or its `raised`, a blocking rule, a non-defense or its `triggered`) is flagged `missing_from_llm` and scored as `missing` = wrong, even if the gold accepts the no_facts/false it was filled with.",
+    "Output contract: the pipeline's Pydantic schema (graph/schemas.py). Unknown ids are dropped with a warning; invalid status values fail validation. Any judgment the LLM did not emit (whole element, its `status`, a defense or its `raised`, a blocking rule, a non-defense or its `triggered`) is flagged `missing_from_llm` and scored as `missing` = wrong, even if the gold accepts the no_facts/false it was filled with. This rule applies only when the claim WAS selected. Exception: a valid output that did not select the claim has no defenses to omit; its defense-raised labels are scored as raised=false per the `defense raised` rule below. An analysis error is handled by the error rule and never scores.",
     "Exception: when a defense has an explicit raised=false, its elements/obligations/blocking_rule are derived no_facts and score normally (a non-raised defense has no facts to evaluate by definition).",
-    "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors`: it earns no tp/fp/fn/tn credit, its defense-raised labels count in the denominator but never score, and its element labels count only in the fixed cohort (as wrong). Report selection accuracy on valid outputs AND the conservative variant with every errored case counted wrong.",
+    "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors`: it earns no tp/fp/fn/tn credit, its defense-raised labels count in the denominator but never score, and its element, defense-element and non_defense labels count only in the fixed cohort (all wrong) and are absent from the conditional metrics. Report selection accuracy on valid outputs AND the conservative variant with every errored case counted wrong.",
     "claim selection: scored when applies is true/false; applies=null is skipped. Always report tp/fp/fn/tn.",
     "unscored_defenses (per case): listed defenses are excluded from raised and element scoring.",
     "elements: each listed element id is one label; correct iff the predicted status is in the gold list. Elements not listed are unscored (deliberately non-discriminative).",
@@ -64,7 +65,7 @@
         "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "对方表态即违约。“不能接待我们”是拒绝履行的表态，叙述者亲历，breach 为 supported；“被别人高价包了”是违约方自己的选择，不是第三人原因。已立即替代订房，不触发减损。请求的是差价损失而非定金罚则，本请求权适用（第588条允许选择）。"
+      "note": "对方表态即违约。“不能接待我们”是拒绝履行的表态，叙述者亲历，breach 为 supported；“被别人高价包了”是违约方自己的选择，不是第三人原因。已立即替代订房，不触发减损。虽已支付定金，但本题只请求替代住宿差价，不请求双倍返还定金；该差价属于实际损失，依第577、584条适用本请求权。"
     },
     {
       "id": "k04",
@@ -177,7 +178,7 @@
         }
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "减损极性题。对方拒收（表态即违约）。纸箱无法转卖，但放任堆放一年、既不联系处理也不变卖，一年仓储费属于扩大损失（第591条第一款），mit_failure 不得为 contradicted。货款部分与赔偿混合请求，本请求权适用。"
+      "note": "减损极性题。对方拒收（表态即违约）。纸箱无法转卖。合理处置期间的仓储费可属于损失；长期不联系对方、不作任何处置所增加的仓储费属于扩大损失（第591条第一款）。至少存在明显扩大损失，故减损抗辩触发，mit_failure 不得为 contradicted。货款部分与赔偿混合请求，本请求权适用。"
     },
     {
       "id": "k12",
@@ -186,7 +187,7 @@
       "elements": {},
       "defenses": {},
       "non_defenses": {},
-      "note": "劳动争议（劳动合同法、劳动争议调解仲裁法），不属于民法典合同编违约损害赔偿。"
+      "note": "属于劳动争议（劳动合同法、劳动争议调解仲裁法），且仅请求支付工资，不包含违约损害赔偿请求。"
     },
     {
       "id": "k13",
