@@ -153,7 +153,23 @@ agents should treat graph judgments as suggestions and verify citations.
      elements were contradicted/unclear, so the defense summary is 待核实 (no
      wrong exoneration). h15 repeats the dev v01 pattern (third-party
      shortage → force majeure raised); h03 ignores the "already mitigated →
-     raised=false" rule. History of the draft:
+     raised=false" rule.
+   Follow-up on dev only (post graph-v4-frozen, NOT frozen): dev_v3 gained
+   w08–w11 (assertion+own-experience in one sentence; mirror case where the
+   breach itself is only asserted; already-remedied mitigation). The h06
+   failure did not reproduce on them, but a probe showed the root cause —
+   extraction merging "对方称X" with the narrator's observed acts into one
+   fact (certainty then arbitrary). Fixes in `extract_facts.md`: one source per
+   fact (reported speech split from observed acts; example deliberately from
+   a different domain than the probes); the opponent's speech act itself
+   (refusal, cancellation, demand) is `stated`, only its factual claims are
+   `uncertain` (gd03 regression). `map_elements.md`: the claimant-narrator's
+   own loss is a fact (v01 regression); contract formation can be inferred
+   from ongoing performance of goods/services (w09, w11). Final run: dev_v3
+   49/49, raised 29/29; dev_v2 45/45, 27/27, 15/15, nd 9/9; dev v1 30/30,
+   18/18, 11/11; 0 errors. Intermediate runs showed temperature-0 variance on
+   v05 foreseeability and v07 blocking rule (both previously correct; not
+   tuned). Next acceptance needs a new heldout_v4. History of the draft:
    it was a lead draft; owner audit #1 applied
    (now 20 cases: 11 positive / 8 negative / 1 null, opaque ids h01–h20, a
    formal `scoring` contract with a worked example, structured

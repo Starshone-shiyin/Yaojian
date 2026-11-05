@@ -128,6 +128,70 @@
       "elements": {},
       "defenses": {},
       "note": "违约方询问能否解除合同（情势变更/违约后果），没有守约方提出损害赔偿请求，不选违约损害赔偿请求权。"
+    },
+    {
+      "id": "w08_tea_shop_left_keys",
+      "question": "我们把一间门面租给一个开奶茶店的老板，租期两年。干了半年，他说生意不好做，把钥匙退给我们就走了，后面的租金一分没付。我们已经挂到中介找新租客，想让他赔找到新租客之前空着的租金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported", "unclear"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "说法与亲历同句（heldout_v3 h06 类型）。“生意不好做”是对方的说法；“退钥匙走人、租金一分没付”是叙述者亲历，breach 必须为 supported。已委托中介找新租客，不触发减损。空置期间租金损失尚未最终确定，loss 可为 supported/unclear。"
+    },
+    {
+      "id": "w09_supplier_blames_power_cut",
+      "question": "供货商说他们工厂停了几天电，这批包装盒比合同约定的日期晚了五天才送到我们仓库。我们因此被下游客户按合同扣了5000元违约金，想让供货商赔这5000元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["unclear", "no_facts"]
+      },
+      "defenses": {},
+      "unscored_defenses": ["force_majeure"],
+      "non_defenses": {},
+      "note": "说法与亲历同句（变体）。“工厂停电”是对方说法（uncertain）；“晚了五天才送到”是叙述者亲历，breach 必须为 supported。下游违约金是间接损失，订约时未告知，可预见性存疑。停电是否构成不可抗力、是否属第三人（供电方）原因都有两种理解，force_majeure 与 non_defenses 不计分。"
+    },
+    {
+      "id": "w10_tiler_customer_claims_crooked",
+      "question": "我们是装修队，客户说我们把他家客厅的地砖铺歪了，要我们赔2万元重铺费用。地砖确实是我们铺的，但铺完后他验收时签了字，当时没提任何问题。我们要赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["unclear"],
+        "loss": ["unclear"],
+        "causation": ["unclear", "no_facts"]
+      },
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "镜像对照题：这里“铺歪了”是违约本身，只是对方的主张，叙述者以验收签字反驳，breach 应为 unclear，不得 supported；重铺费用也只是主张。用来确认加固拆分规则后不会把对方主张的违约也当成亲历。可预见性对本题无区分力，不列入评分。"
+    },
+    {
+      "id": "w11_wedding_photos_reshoot",
+      "question": "我们是婚纱影楼，给一对新人拍的婚纱照因为我们的存储卡坏了全丢了。新人第二周就另找了一家影楼重拍，花了8000元，付款凭证都发给我们看过了。他们要我们赔这8000元，合理吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "已补救（heldout_v3 h03 类型，不同领域）。守约方及时另找他人重拍，重拍费用即损失；减损规则不应触发。存储卡损坏是违约方自身原因，不是不可抗力或第三人原因。"
     }
   ]
 }
