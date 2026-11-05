@@ -183,7 +183,8 @@ def _route_groups(lists: list[tuple[str, list[ElementJudgment]]],
 
 def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
                       valid_fact_ids: set[str], warnings: list[str],
-                      claim_id: str) -> ElementMapping:
+                      claim_id: str,
+                      uncertain_fact_ids: set[str] = frozenset()) -> ElementMapping:
     """Post-validation of LLM element mapping; every fix recorded in warnings."""
     routed = _route_groups(
         [("elements", mapping.elements), ("quantum_constraints", mapping.quantum_constraints)],
@@ -298,6 +299,21 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
                     warnings.append(
                         f"{claim_id}/{dj.defense_id}/{ej.element_id}: non_defense "
                         f"{nj.non_defense_id} alone supports defense -> downgraded to unclear")
+
+    # --- certainty guard: `supported` resting only on uncertain facts (hearsay,
+    # the opposing party's bare assertion) is a potential issue, not a finding.
+    if uncertain_fact_ids:
+        judged = [(claim_id, j) for j in mapping.elements + mapping.quantum_constraints]
+        for dj in mapping.defenses:
+            judged += [(f"{claim_id}/{dj.defense_id}", j) for j in dj.elements + dj.obligations]
+            if dj.blocking_rule:
+                judged.append((f"{claim_id}/{dj.defense_id}", dj.blocking_rule))
+        for prefix, j in judged:
+            if j.status == "supported" and set(j.fact_ids) <= uncertain_fact_ids:
+                j.status = "unclear"
+                jid = getattr(j, "element_id", None) or getattr(j, "rule_id", "")
+                warnings.append(f"{prefix}/{jid}: supported only by uncertain facts "
+                                f"{j.fact_ids} -> downgraded to unclear")
     return mapping
 
 
@@ -529,7 +545,9 @@ def analyze(question: str, use_cache: bool = True,
         mapping: ElementMapping = llm.complete_json(
             _fill(_prompt("map_elements.md"), claim_json=_spec_for_llm(spec), facts_json=facts_json),
             ElementMapping, use_cache=use_cache)
-        mapping = _validate_mapping(mapping, spec, valid_fact_ids, warnings, sc.claim_id)
+        mapping = _validate_mapping(
+            mapping, spec, valid_fact_ids, warnings, sc.claim_id,
+            uncertain_fact_ids={f.id for f in valid_facts if f.certainty == "uncertain"})
 
         # --- d. norms ---
         spec_ej = {j.element_id: j for j in mapping.elements}

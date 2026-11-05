@@ -122,7 +122,22 @@ agents should treat graph judgments as suggestions and verify citations.
      are candidate fixes.
    - v12/v15: mitigation raised although the claimant did mitigate (harmless
      when elements are contradicted, but noisy).
-   Next new held-out set must be authored before any further graph tuning. Burden assignments in the claim spec (blocking rule → claimant,
+   2026-11-05 follow-up on dev evidence only: `eval/graph/dev_v3_cases.json`
+   (7 new cases w01–w07) reproduced the opponent-assertion and
+   mitigation-raised failures on the frozen `graph-v3-frozen` code (elements
+   28/30, raised 16/18). Fixes: `extract_facts.md` marks the opposing party's
+   unconfirmed assertions `certainty=uncertain` (but splits out the narrator's
+   own embedded loss as `stated`); `map_elements.md` adds the
+   loss-perspective rule, explicit `mit_failure` polarity (incl. "claimant did
+   not know → not a failure"), mitigation raised only on facts of delay/neglect,
+   and "alternative cause is causation, not contributory fault"; pipeline
+   certainty guard downgrades any `supported` resting only on uncertain facts
+   to `unclear` (+ warning). After: dev_v3 30/30, 18/18, 4/4, nd 6/6; dev_v2
+   45/45, 26/27 (v01 FM raised), 15/15, nd 9/9; dev v1 30/30, 18/18, 10/11
+   (gd04 fm_causation — the known run-to-run variance). Not yet frozen.
+   `eval/graph/heldout_v3_draft.json` (11 cases: 9 positive / 2 negative) is
+   a lead draft awaiting owner legal review — do not run it until reviewed,
+   split out as `heldout_v3_cases.json`, and the code is tagged frozen. Burden assignments in the claim spec (blocking rule → claimant,
    fm_notice → respondent, foreseeability → claimant) still await the owner's
    explicit confirmation. Never silently "fix" gold from a held-out prediction.
 3. Add gap-driven supplementary retrieval once more claims are configured.

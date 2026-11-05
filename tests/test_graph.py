@@ -196,6 +196,32 @@ def test_postvalidation_rules(monkeypatch):
     assert defs["force_majeure"].summary == "待核实"
 
 
+def test_certainty_guard_downgrades_supported_on_uncertain_facts_only():
+    mapping = ElementMapping.model_validate({
+        "elements": [
+            {"element_id": "loss", "status": "supported", "fact_ids": ["F2"]},
+            {"element_id": "causation", "status": "supported", "fact_ids": ["F1", "F2"]},
+            {"element_id": "breach", "status": "contradicted", "fact_ids": ["F2"]},
+        ],
+        "defenses": [{"defense_id": "force_majeure", "raised": True,
+                      "elements": [{"element_id": "fm_event", "status": "supported",
+                                    "fact_ids": ["F2"]}],
+                      "blocking_rule": {"rule_id": "fm_after_delay", "status": "supported",
+                                        "fact_ids": ["F2"]}}],
+    })
+    warnings = []
+    _validate_mapping(mapping, SPEC, {"F1", "F2"}, warnings, "contract_damages",
+                      uncertain_fact_ids={"F2"})
+    el = {e.element_id: e.status for e in mapping.elements}
+    assert el["loss"] == "unclear"
+    assert el["causation"] == "supported"  # has a stated fact too
+    assert el["breach"] == "contradicted"  # guard only touches `supported`
+    fm = mapping.defenses[0]
+    assert {e.element_id: e.status for e in fm.elements}["fm_event"] == "unclear"
+    assert fm.blocking_rule.status == "unclear"
+    assert sum("uncertain facts" in w for w in warnings) == 3
+
+
 def test_misplaced_judgments_routed():
     mapping = ElementMapping.model_validate({
         # foreseeability wrongly placed in `elements`; fm_notice wrongly in defense `elements`

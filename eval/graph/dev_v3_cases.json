@@ -1,0 +1,133 @@
+{
+  "version": "graph_dev_v3",
+  "status": "tunable",
+  "claim_id": "contract_damages",
+  "reviewed": "2026-11-05 lead draft; targets heldout_v2 failure types (opponent's bare loss assertion, mitigation polarity, mitigation raised after claimant mitigated) with new narratives. Owner legal review pending.",
+  "rules": [
+    "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+    "applies: true / false / null (null = either answer acceptable; not scored).",
+    "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim.",
+    "Defenses not listed are expected raised=false; their elements are not scored.",
+    "non_defenses: listed ids are scored (gold = acceptable `triggered` values).",
+    "Report claim selection with the tp/fp/fn/tn confusion counts, not accuracy alone: positives outnumber negatives.",
+    "`note` explains the intended legal judgment; it is never shown to the system."
+  ],
+  "cases": [
+    {
+      "id": "w01_buyer_claims_profit_no_proof",
+      "question": "我们是一家机械配件厂，合同约定9月10日前给客户交500套轴承，我们拖到9月25日才交齐。客户现在说因为我们晚交，他们丢了一个大订单，损失了20万利润，要我们赔，但一直没拿出那个订单的任何材料。我们需要赔这20万吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["unclear"],
+        "causation": ["unclear", "no_facts"],
+        "foreseeability": ["unclear", "no_facts"]
+      },
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "叙述来自违约方。丢单损失只是对方单方主张，叙述明确说没有任何材料，损失是否发生是待证争点，不能判 supported；转售/下游订单利润订约时未告知，可预见性存疑。"
+    },
+    {
+      "id": "w02_buyer_shows_rental_invoice",
+      "question": "我们是设备供应商，答应6月1日前给一家印刷厂交付并安装一台印刷机，结果因为我们自己排产出了问题，拖到6月20日才装好。这期间印刷厂为了不耽误手上的订单，按市场价临时租了一台同型号的机器，租金发票2万元已经发给我们看过了。他们要我们承担这2万租金，合理吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {
+          "raised": [false],
+          "elements": {"mit_failure": ["contradicted", "no_facts"]}
+        }
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "对照题：叙述同样来自违约方，但损失有凭据且叙述者已看过发票，loss 应为 supported。按市价租替代设备本身就是减损措施，其合理费用由违约方负担（第591条第二款），不应触发减损抗辩。"
+    },
+    {
+      "id": "w03_landlord_relet_quickly",
+      "question": "租客和我签了一年的房屋租赁合同，月租5000元，住了5个月就搬走了，剩下的租金也不付。我第二周就挂到中介，一个月后租给了新租客，租金一样，付了中介费2500元。我想让原租客赔我空置这一个月的租金和中介费。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {
+          "raised": [false],
+          "elements": {"mit_failure": ["contradicted", "no_facts"]}
+        }
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "出租人及时委托中介、一个月内转租，已经采取了合理减损措施；空置一个月租金与中介费是请求的损失，中介费属于减损的合理费用。减损抗辩不应触发；即使触发，mit_failure 也只能是 contradicted。"
+    },
+    {
+      "id": "w04_restaurant_waited_two_months",
+      "question": "我们餐厅向一家蔬菜供应商订了每天的配送，合同约定每天早上7点前送到。从3月1日起供应商突然停止送货，也不接电话。我们一直等着他们恢复，期间有好几家同行推荐的供应商报价跟原来差不多，但我们没联系，两个月里只能每天派员工去菜市场零买，价格比合同价贵了不少，这两个月多花了3万多。想让原供应商赔这笔钱。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {
+          "raised": [true],
+          "elements": {
+            "mit_failure": ["supported", "unclear"],
+            "mit_extra_loss": ["supported", "unclear"]
+          }
+        }
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "要件极性题：有同价替代供应商却两个月不联系，属于未采取适当措施，mit_failure 应为 supported（至少 unclear），不得判 contradicted；超出合理期间的零买差价属于扩大损失（第591条第一款）。"
+    },
+    {
+      "id": "w05_mold_line_under_maintenance",
+      "question": "我们是模具厂，给一家注塑厂做一套模具，合同约定5月10日交付，我们5月20日才交。注塑厂说这十天他们的生产线因为等模具停了，损失了8万，要我们赔。可是据我们了解，那十天他们厂本来就在做年度停产检修，所有线都没开。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["unclear"],
+        "causation": ["unclear", "contradicted"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "叙述来自违约方。停线损失是对方主张，且叙述者提出（来源为“据我们了解”）对方当时本就停产检修，损失与因果关系都是争点。模具迟延导致停线是通常后果，可预见性可为 supported/unclear。"
+    },
+    {
+      "id": "w06_site_stopped_wages_paid",
+      "question": "我们是一家建筑公司，向钢材供应商订购的螺纹钢应在4月1日送到工地，供应商拖了10天。这10天工地只能停工，我们按合同照付了工人工资和塔吊租金，一共12万。能让供应商赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported"]
+      },
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "对照题：请求人自己陈述已经发生并实际支付的停工损失，loss 为 supported，不得因“没提供证据”降级。工地建材迟延导致停工是通常后果。叙述未提及能否另行采购，不触发减损。"
+    },
+    {
+      "id": "w07_seller_wants_termination",
+      "question": "合同约定我们下个月给对方交100台空调，现在原材料涨价太多，按原价交货我们要亏不少。我们想以原材料涨价为由解除合同，可以吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "note": "违约方询问能否解除合同（情势变更/违约后果），没有守约方提出损害赔偿请求，不选违约损害赔偿请求权。"
+    }
+  ]
+}
