@@ -135,7 +135,9 @@ agents should treat graph judgments as suggestions and verify citations.
    to `unclear` (+ warning). After: dev_v3 30/30, 18/18, 4/4, nd 6/6; dev_v2
    45/45, 26/27 (v01 FM raised), 15/15, nd 9/9; dev v1 30/30, 18/18, 10/11
    (gd04 fm_causation — the known run-to-run variance). Not yet frozen.
-   `eval/graph/heldout_v3_draft.json` is a lead draft; owner audit #1 applied
+   heldout_v3 is now FROZEN as `eval/graph/heldout_v3_cases.json` (owner
+   approved 2026-11-05; code tag `graph-v4-frozen`). History of the draft:
+   it was a lead draft; owner audit #1 applied
    (now 20 cases: 11 positive / 8 negative / 1 null, opaque ids h01–h20, a
    formal `scoring` contract with a worked example, structured
    `owner_review_completed` / `frozen` flags). Do not run it until

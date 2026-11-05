@@ -1,12 +1,13 @@
 {
   "version": "graph_heldout_v3",
-  "status": "draft",
-  "owner_review_completed": false,
-  "frozen": false,
+  "status": "frozen",
+  "owner_review_completed": true,
+  "frozen": true,
   "review_log": [
     "2026-11-05 lead draft v1 (11 cases).",
     "2026-11-05 owner audit #1 applied: opaque ids; scoring contract; 8 negatives + 1 applies=null; template positives replaced (typhoon-after-delay, cold-truck contributory fault, mixed rescission+damages); h01 profit wording; h13 timeline; h06 reservation of rights; non-discriminative labels removed instead of widened.",
-    "2026-11-05 owner audit #2 applied: h04/h16/h19 approved; h17 question states fault-then-switch-off order and mitigation moved to unscored_defenses; errored cases earn no selection credit; missing LLM output scored as `missing`; liquidated-damages scope rule; per-defense raised confusion + positive-defense recall."
+    "2026-11-05 owner audit #2 applied: h04/h16/h19 approved; h17 question states fault-then-switch-off order and mitigation moved to unscored_defenses; errored cases earn no selection credit; missing LLM output scored as `missing`; liquidated-damages scope rule; per-defense raised confusion + positive-defense recall.",
+    "2026-11-05 owner approved; frozen together with code tag graph-v4-frozen. Run once per frozen change; never tune on it."
   ],
   "claim_id": "contract_damages",
   "scoring": [
