@@ -1,0 +1,310 @@
+{
+  "version": "graph_heldout_v4",
+  "status": "draft",
+  "owner_review_completed": false,
+  "frozen": false,
+  "review_log": [
+    "2026-11-05 lead draft v1 (20 cases: 11 positive / 8 negative / 1 null). Targets the heldout_v3 + dev follow-up failure types with new narratives: reported speech merged with observed acts, the opponent's speech act (refusal) vs its factual claims, claimant-narrator's own lost profit, contract inferred from performance, already-remedied mitigation, third-party shortage wrongly raising force majeure. Scoring contract copied unchanged from heldout_v3 (owner-approved)."
+  ],
+  "claim_id": "contract_damages",
+  "scoring": [
+    "Input exposure: the evaluated system receives ONLY `question`. `id`, `note`, `review_log` and all gold fields are never sent (graph_eval.py passes question alone to analyze()).",
+    "Scope: this benchmark separates a claim for agreed liquidated damages (Civil Code 585) from the damages claim (577/584). A request for liquidated damages only does NOT apply; it applies when compensation of actual loss is also requested. Likewise, requests limited to specific performance, repair/replacement, price reduction, payment of the price, deposit penalty, rescission/refund or restitution after invalidity do not apply; a mixed request that includes loss compensation applies.",
+    "Output contract: the pipeline's Pydantic schema (graph/schemas.py). Unknown ids are dropped with a warning; invalid status values fail validation. Any judgment the LLM did not emit (whole element, its `status`, a defense or its `raised`, a blocking rule, a non-defense or its `triggered`) is flagged `missing_from_llm` and scored as `missing` = wrong, even if the gold accepts the no_facts/false it was filled with.",
+    "Exception: when a defense has an explicit raised=false, its elements/obligations/blocking_rule are derived no_facts and score normally (a non-raised defense has no facts to evaluate by definition).",
+    "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors`: it earns no tp/fp/fn/tn credit, its defense-raised labels count in the denominator but never score, and its element labels count only in the fixed cohort (as wrong). Report selection accuracy on valid outputs AND the conservative variant with every errored case counted wrong.",
+    "claim selection: scored when applies is true/false; applies=null is skipped. Always report tp/fp/fn/tn.",
+    "unscored_defenses (per case): listed defenses are excluded from raised and element scoring.",
+    "elements: each listed element id is one label; correct iff the predicted status is in the gold list. Elements not listed are unscored (deliberately non-discriminative).",
+    "defense raised: for every gold-positive case, every spec defense (force_majeure, mitigation, contributory_fault) not in unscored_defenses is one label; unlisted defenses have gold [false]; an unselected claim counts as raised=false. Because most raised labels are false (an all-false system scores high), ALWAYS also report the per-defense raised tp/fp/fn/tn and defense_raised_positive_recall (single-valued gold labels only).",
+    "defense elements: listed element/obligation ids and `blocking_rule` of listed defenses, one label each.",
+    "non_defenses: each listed id is one label; `{}` means intentionally unscored for that case.",
+    "Averaging: micro over labels. Element, defense-element and non-defense accuracy are reported conditional (selected positives only) AND fixed-cohort (`*_fixed`: all gold-positive cases; an unselected positive scores 0 on all its labels).",
+    "Worked example: gold elements {breach:[supported], loss:[unclear]}; system selects the claim and predicts breach=supported, loss=supported -> element 1/2 (conditional and fixed). If the system had not selected the claim: selection fn, conditional element 0/0, fixed element 0/2, every defense raised label scored as false."
+  ],
+  "cases": [
+    {
+      "id": "k01",
+      "question": "我们把一套音响设备租给一家酒吧，租期八个月。第三个月，酒吧老板说他要转行不开了，把设备拉了回来，之后的租金一直拖着不给。我们收设备时明确说了保留追究剩余租金损失的权利，现在也已经在网上发布了出租信息。我们想让他赔偿设备闲置期间的租金损失。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported", "unclear"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "说法与亲历同句。“要转行不开了”是对方说法；“把设备拉了回来、租金拖着不给”是叙述者亲历，breach 必须为 supported。已保留权利、已发布出租信息，不触发减损。闲置期间租金损失尚未确定，loss 可为 supported/unclear。"
+    },
+    {
+      "id": "k02",
+      "question": "我们给客户供了一批钢材，货早就送到了，客户也签收了，可30万元货款到现在都没付。我们想要回这30万元货款。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "只请求支付价款（第626条、第579条），未请求损害赔偿。"
+    },
+    {
+      "id": "k03",
+      "question": "我们订了一家民宿的整栋楼办公司年会，定金已经付了。入住前三天，民宿老板打电话说房子被别人高价包了，不能接待我们。我们只好临时订了附近的酒店，比原来多花了6000元。想让民宿赔这6000元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "对方表态即违约。“不能接待我们”是拒绝履行的表态，叙述者亲历，breach 为 supported；“被别人高价包了”是违约方自己的选择，不是第三人原因。已立即替代订房，不触发减损。请求的是差价损失而非定金罚则，本请求权适用（第588条允许选择）。"
+    },
+    {
+      "id": "k04",
+      "question": "我们是一家家政公司，和客户约好每周三上门做保洁，上个月我们连续两次没去。客户说因为家里没人打扫，她只好请假在家自己收拾，被扣了两天工资1200元，要我们赔，但一直没给我们看过工资条。我们要赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["unclear"],
+        "causation": ["unclear", "no_facts"]
+      },
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "合同从履行关系推断（约好每周上门）；叙述者自认两次没去，breach 为 supported。扣工资损失是对方单方主张且无凭据，loss 为 unclear。请假扣工资是否可预见两种理解都有，可预见性不计分。"
+    },
+    {
+      "id": "k05",
+      "question": "我们水果店跟一家果园订了500箱荔枝准备端午节卖，合同约定端午前五天到货，果园晚了一周才发货，到的时候端午已经过了，只能打折处理。算下来比正常卖少赚了1.5万元，想让果园赔。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "请求人自述的可得利益损失，按事实对待，loss 为 supported，不得以未提供材料判 unclear。水果店进货用于零售、约定节前到货，可预见性 supported/unclear。"
+    },
+    {
+      "id": "k06",
+      "question": "我们买的一批办公椅有一半扶手松动，椅子还能用，我们不想退也不想换，只想让卖家把价钱降一些，可以吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "只请求减价（第582条），未请求赔偿损失。"
+    },
+    {
+      "id": "k07",
+      "question": "我们请一家广告公司给新店开业做一批宣传海报，说好开业前三天交，结果开业当天才送来，开业活动用不上。我们只好临时找打印店加急印了一批，花了2000元。要求广告公司赔这2000元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "合同从“说好……交”推断成立。及时另行加急印制，属于替代措施，费用即损失，不触发减损。"
+    },
+    {
+      "id": "k08",
+      "question": "我在商场里因为地面湿滑摔倒骨折了，当时商场没有放任何警示牌。我能要求商场赔医药费吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "安全保障义务侵权（第1198条），不是违约损害赔偿。"
+    },
+    {
+      "id": "k09",
+      "question": "我们是装修公司，给业主装修时约定的进口地板到期没铺上，我们跟业主解释是代理商那边一直没到货。业主说他另外找人买了同款地板，多花了5000元，要我们赔，购买发票他已经拿给我们看过了。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [true]},
+      "note": "叙述来自违约方。代理商未到货属第三人原因，不免责（第593条），也没有任何独立客观事件，不可抗力不得触发（未列出即 gold raised=false）。损失有发票且叙述者已看过，loss 为 supported；业主已替代采购，不触发减损。"
+    },
+    {
+      "id": "k10",
+      "question": "我转账的时候输错了账号，把2万元转到了一个陌生人的账户上，对方不肯退。我该怎么办？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "不当得利（第985条），双方没有合同。"
+    },
+    {
+      "id": "k11",
+      "question": "我们给一家工厂定制包装纸箱，箱子上印着他们的商标。做好最后一批时，对方通知说不要了，也不付钱。这批纸箱印了商标没法卖给别人，我们就一直堆在租来的仓库里，放了一年，既没联系对方怎么处理，也没当废纸卖掉。现在要求对方赔这批纸箱的货款和一年的仓储费。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {
+          "raised": [true],
+          "elements": {
+            "mit_failure": ["supported", "unclear"],
+            "mit_extra_loss": ["supported", "unclear"]
+          }
+        }
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "减损极性题。对方拒收（表态即违约）。纸箱无法转卖，但放任堆放一年、既不联系处理也不变卖，一年仓储费属于扩大损失（第591条第一款），mit_failure 不得为 contradicted。货款部分与赔偿混合请求，本请求权适用。"
+    },
+    {
+      "id": "k12",
+      "question": "公司已经拖欠我三个月工资了，我想把工资要回来，应该怎么做？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "劳动争议（劳动合同法、劳动争议调解仲裁法），不属于民法典合同编违约损害赔偿。"
+    },
+    {
+      "id": "k13",
+      "question": "合同约定供应商5月20日前把一批口罩原料送到我们厂。5月15日当地发生地震，道路中断，供应商当天就打电话通知了我们，并发来了政府的通告。道路5月26日恢复通行，原料5月28日送到。我们因为停产八天损失了4万元，要求供应商赔。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [true],
+          "elements": {
+            "fm_event": ["supported"],
+            "fm_causation": ["supported", "unclear"],
+            "fm_notice": ["supported"]
+          },
+          "blocking_rule": ["contradicted", "no_facts"]
+        }
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "地震发生在履行期届满前，及时通知并提供证明；通车后两天送达，因果可为 supported/unclear；阻却规则不成立。原料迟延导致停产是通常后果，可预见性 supported/unclear。"
+    },
+    {
+      "id": "k14",
+      "question": "我们在网上买了一套沙发，到货后发现颜色和商品图片差别很大。我们想退货退款，可以吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "只请求退货退款（解除并返还），未请求赔偿损失。"
+    },
+    {
+      "id": "k15",
+      "question": "我们请装修公司装客厅吊灯，安装师傅没按规范打膨胀螺丝。后来我们自己又在吊灯上挂了很重的装饰品，超过了说明书写的承重上限。上个月吊灯掉下来砸坏了茶几，换茶几花了3000元，要求装修公司全部赔偿。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "contributory_fault": {"raised": [true], "elements": {"cf_fault": ["supported", "unclear"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "业主超出承重上限悬挂重物，参与造成损失的发生，属于与有过失（第592条第二款），不是减损问题。"
+    },
+    {
+      "id": "k16",
+      "question": "父亲去世时没有留遗嘱，留下一套房子，我们兄妹三个人应该怎么分？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "法定继承（第1127条以下），与合同无关。"
+    },
+    {
+      "id": "k17",
+      "question": "物流公司应该在3月10日前把我们的展示设备运到展会现场，可他们一直拖着没发车。3月12日当地突降暴雪封路，设备直到展会结束都没运到。我们为此在当地另外租了一套展示设备，花了2万元。物流公司说暴雪是不可抗力，不用赔。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [true],
+          "elements": {"fm_event": ["supported", "unclear"]},
+          "blocking_rule": ["supported"]
+        },
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "迟延后发生暴雪，阻却规则必须 supported（第590条第二款）；fm_causation 在迟延后事件中两种理解并存，不计分。另租设备是替代措施，不触发减损。"
+    },
+    {
+      "id": "k18",
+      "question": "我们和合作方闹翻了，对方说要追究我们的违约责任，我们该怎么应对？",
+      "applies": null,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "没有具体事实和请求内容，选或不选都可接受，不计分。"
+    },
+    {
+      "id": "k19",
+      "question": "我们向一家建材商订了一批瓷砖，到货后发现有三分之一开裂。建材商说是我们卸货时自己摔的，拒绝换货，也不肯赔。可我们卸货时全程录了像，一块都没摔过。我们只好另外买了这部分瓷砖，花了8000元，要求建材商赔偿。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported", "unclear"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "unscored_defenses": ["contributory_fault"],
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "对方的说法与叙述者亲历相反。“是我们自己摔的”是对方说法（uncertain），叙述者有全程录像反驳；“拒绝换货、不肯赔”是表态即行为（stated）。质量争议存在，breach 可为 supported/unclear。对方主张的守约方过错可能被视为触发再判不成立，也可能不触发，contributory_fault 不计分。已另行购买，不触发减损。"
+    },
+    {
+      "id": "k20",
+      "question": "我们公司签了一份供货合同，下个月要交货，现在发现产能不够，可能交不了。提前告诉对方会不会好一些？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "潜在违约方咨询如何应对，尚未违约，也没有守约方的赔偿请求。"
+    }
+  ]
+}

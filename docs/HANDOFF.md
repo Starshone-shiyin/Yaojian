@@ -169,7 +169,12 @@ agents should treat graph judgments as suggestions and verify citations.
    49/49, raised 29/29; dev_v2 45/45, 27/27, 15/15, nd 9/9; dev v1 30/30,
    18/18, 11/11; 0 errors. Intermediate runs showed temperature-0 variance on
    v05 foreseeability and v07 blocking rule (both previously correct; not
-   tuned). Next acceptance needs a new heldout_v4. History of the draft:
+   tuned). Next acceptance needs a new heldout_v4.
+   `eval/graph/heldout_v4_draft.json` (20 cases k01–k20: 11 positive / 8
+   negative / 1 null; scoring contract copied from heldout_v3) is a lead
+   draft awaiting owner legal review. Do not run it until
+   `owner_review_completed` is true, it is renamed to `heldout_v4_cases.json`,
+   and the current code is tagged frozen. History of the draft:
    it was a lead draft; owner audit #1 applied
    (now 20 cases: 11 positive / 8 negative / 1 null, opaque ids h01–h20, a
    formal `scoring` contract with a worked example, structured
