@@ -136,7 +136,24 @@ agents should treat graph judgments as suggestions and verify citations.
    45/45, 26/27 (v01 FM raised), 15/15, nd 9/9; dev v1 30/30, 18/18, 10/11
    (gd04 fm_causation — the known run-to-run variance). Not yet frozen.
    heldout_v3 is now FROZEN as `eval/graph/heldout_v3_cases.json` (owner
-   approved 2026-11-05; code tag `graph-v4-frozen`). History of the draft:
+   approved 2026-11-05; code tag `graph-v4-frozen`). Run ONCE on 2026-11-05
+   (V4.1 Flash, temperature 0): selection 19/19 (tp11 fp0 fn0 tn8, conservative
+   19/19, errors 0); elements 54/55 (fixed cohort 54/55); defense raised 30/32,
+   positive-defense recall 5/5; defense elements 15/15; non-defense 10/10;
+   fact spans 100%. heldout_v3 is now spent for tuning. Findings (diagnosis
+   only, reproduce on new dev cases before fixing):
+   - h06 breach downgraded to `unclear`: extraction merged the opponent's
+     assertion ("对方说工程停了") with the narrator's own experience (equipment
+     returned, rent unpaid) into one `uncertain` fact, and the certainty guard
+     then downgraded `breach`. A side effect of the 2026-11-05 certainty rule:
+     the "split out the narrator's own part" instruction was not followed.
+     Candidate fixes: stronger split rule/examples, or exempt `breach` facts
+     the narrator states as the opponent's conduct.
+   - h03 mitigation and h15 force majeure raised although gold is false; their
+     elements were contradicted/unclear, so the defense summary is 待核实 (no
+     wrong exoneration). h15 repeats the dev v01 pattern (third-party
+     shortage → force majeure raised); h03 ignores the "already mitigated →
+     raised=false" rule. History of the draft:
    it was a lead draft; owner audit #1 applied
    (now 20 cases: 11 positive / 8 negative / 1 null, opaque ids h01–h20, a
    formal `scoring` contract with a worked example, structured
