@@ -240,6 +240,42 @@
       "defenses": {},
       "non_defenses": {"third_party_cause": [false]},
       "note": "镜像对照题：结构与 w12/w13 相同，但没有任何凭据，loss 仍为 unclear，防止修佐证问题时改过头。可预见性不计分。"
+    },
+    {
+      "id": "w15_paper_supplier_no_event",
+      "question": "我们出版社委托一家印刷厂印5000本新书，约定上月底交货。印刷厂到期没交，说是他们的纸张供应商没按时送纸。我们因此错过了书展的首发，书展的展位费3000元白交了，想让印刷厂赔。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["unclear", "no_facts"]
+      },
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [true]},
+      "note": "纯第三人原因（v01 类型，不同领域）：供应商未送纸，没有任何独立客观事件，不可抗力不得触发（未列出即 gold raised=false）。书展首发订约时未告知，展位费的可预见性存疑。"
+    },
+    {
+      "id": "w16_supplier_claims_storm_upstream",
+      "question": "我们向一家建材商订了一批进口石材，约定上周交货。建材商到期没交，说他们的货船在海上遇到了台风，被迫在别的港口停了一周，但没给我们看过任何航运记录。我们的工程因此停了五天，要求建材商赔停工损失。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [true],
+          "elements": {"fm_event": ["unclear"]}
+        }
+      },
+      "unscored_defenses": [],
+      "non_defenses": {},
+      "note": "反向对照题：叙述提到了一个客观事件（台风），只是由对方单方声称、无凭据，fm_event 应为 unclear，不可抗力必须保持触发，不得被“无独立事件”规则改为未触发。承运人是否属第三人有两种理解，non_defenses 不计分。"
     }
   ]
 }

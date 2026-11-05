@@ -238,9 +238,25 @@ def test_trigger_element_contradicted_unraises_mitigation():
     assert d.raised is False
     assert all(e.status == "no_facts" and e.fact_ids == [] for e in d.elements)
     assert any("trigger element mit_failure contradicted" in x for x in w)
+    d, w = run("no_facts")
+    assert d.raised is False and any("mit_failure no_facts" in x for x in w)
     for s in ("supported", "unclear"):
         d, _ = run(s)
         assert d.raised is True
+
+
+def test_trigger_element_force_majeure_event():
+    def run(status, fids):
+        m = ElementMapping.model_validate({"defenses": [{
+            "defense_id": "force_majeure", "raised": True,
+            "elements": [{"element_id": "fm_event", "status": status, "fact_ids": fids},
+                         {"element_id": "fm_causation", "status": "unclear", "fact_ids": ["F1"]}]}]})
+        _validate_mapping(m, SPEC, {"F1"}, [], "contract_damages")
+        return next(d for d in m.defenses if d.defense_id == "force_majeure").raised
+
+    assert run("no_facts", []) is False       # only a third-party act, no event
+    assert run("unclear", ["F1"]) is True     # an event vaguely stated: keep
+    assert run("supported", ["F1"]) is True   # e.g. earthquake at the supplier
 
 
 def test_trigger_element_must_be_defense_element(tmp_path):

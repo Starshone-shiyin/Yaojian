@@ -320,17 +320,18 @@ def _validate_mapping(mapping: ElementMapping, spec: ClaimSpec,
                         f"{nj.non_defense_id} alone supports defense -> downgraded to unclear")
 
     # --- trigger-element rule: a raised defense whose spec trigger element the
-    # LLM itself judged `contradicted` has no triggering fact -> raised=false.
+    # LLM judged `contradicted` or `no_facts` has no triggering fact ->
+    # raised=false. `unclear` (a vaguely stated event) is left alone.
     for dj in mapping.defenses:
         dspec = spec_defenses[dj.defense_id]
         if not (dspec.trigger_element and dj.raised):
             continue
         te = next((e for e in dj.elements if e.element_id == dspec.trigger_element), None)
-        if te is None or te.missing_from_llm or te.status != "contradicted":
+        if te is None or te.missing_from_llm or te.status not in ("contradicted", _NO_FACTS):
             continue
         dj.raised = False
         warnings.append(f"{claim_id}/{dj.defense_id}: trigger element {te.element_id} "
-                        f"contradicted -> raised=false")
+                        f"{te.status} -> raised=false")
         for j in dj.elements + dj.obligations + ([dj.blocking_rule] if dj.blocking_rule else []):
             j.status, j.fact_ids = _NO_FACTS, []
 

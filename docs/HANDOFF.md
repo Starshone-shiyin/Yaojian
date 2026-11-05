@@ -211,7 +211,18 @@ agents should treat graph judgments as suggestions and verify citations.
    Final dev: dev_v3 (14 cases) 63/63, raised 38/38; dev_v2 45/45, 26/27
    (v01 FM raised again: fm_event `unclear`, so trigger rule does not apply;
    outcome 待核实; recurring third-party pattern, not tuned); dev v1 30/30,
-   18/18, 11/11; 0 errors. Next acceptance needs heldout_v5. Draft history: (20 cases k01–k20: 11 positive / 8
+   18/18, 11/11; 0 errors. Next acceptance needs heldout_v5.
+   Third-party → force majeure (v01/h15 pattern, 3 occurrences): spec
+   `trigger_element` for force_majeure = `fm_event`; the rule now fires on
+   `contradicted` OR `no_facts` (never on `unclear`, so a vaguely asserted
+   event — dev w16 — keeps FM raised, and a supported event at the supplier
+   is untouched). Prompt: a third party's act is not an "objective event"
+   fact, so with no independent event `fm_event` is `no_facts`, not
+   `unclear`. New dev w15 (pure third party) / w16 (asserted storm). After:
+   dev_v3 (16) 73/73, raised 44/44; dev_v2 45/45, 27/27 (v01 fixed),
+   defense elements 14/15 (v07 mit_failure supported despite the
+   "didn't know" rule — passed in earlier runs, variance, not tuned); dev v1
+   all correct; 0 errors. Draft history: (20 cases k01–k20: 11 positive / 8
    negative / 1 null; scoring contract copied from heldout_v3) is a lead
    draft; owner audit #1 applied (note fixes k03/k11/k12; scoring text now
    says the `missing` rule applies only to selected claims and errored cases
