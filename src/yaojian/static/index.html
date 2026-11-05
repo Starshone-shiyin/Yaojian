@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>要件 · Yaojian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, "Microsoft YaHei", sans-serif; margin: 0; color: #222; background: #f6f7f9; }
+  header { background: #1f2937; color: #fff; padding: 12px 24px; }
+  header h1 { margin: 0; font-size: 18px; }
+  header small { color: #9ca3af; }
+  nav { display: flex; gap: 4px; padding: 0 24px; background: #e5e7eb; }
+  nav button { border: 0; background: none; padding: 10px 16px; cursor: pointer; font-size: 14px; }
+  nav button.active { background: #f6f7f9; font-weight: 600; }
+  main { padding: 16px 24px; max-width: 1200px; }
+  section { display: none; } section.active { display: block; }
+  textarea, input, select { font: inherit; padding: 6px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+  textarea { width: 100%; height: 120px; }
+  button.go { padding: 6px 16px; background: #2563eb; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+  button.go:disabled { background: #93c5fd; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 12px; margin: 12px 0; }
+  .muted { color: #6b7280; font-size: 13px; }
+  .err { color: #b91c1c; white-space: pre-wrap; }
+  .warn { color: #92400e; }
+  #graph { overflow: auto; background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { border-bottom: 1px solid #eee; padding: 6px; text-align: left; vertical-align: top; }
+  .st { padding: 1px 6px; border-radius: 3px; font-size: 12px; white-space: nowrap; }
+  .st-supported { background: #dcfce7; } .st-contradicted { background: #fee2e2; }
+  .st-unclear { background: #fef9c3; } .st-no_facts { background: #e5e7eb; }
+  pre { white-space: pre-wrap; background: #f3f4f6; padding: 8px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>要件 · Yaojian <small>法条检索 · 请求权要件图谱 · 引用核验</small></h1>
+</header>
+<nav>
+  <button data-tab="analyze" class="active">要件分析</button>
+  <button data-tab="search">法条检索</button>
+  <button data-tab="verify">引用核验</button>
+</nav>
+<main>
+  <section id="analyze" class="active">
+    <div class="row">
+      <label>示例（开发集）：<select id="examples"><option value="">— 选择 —</option></select></label>
+    </div>
+    <textarea id="narrative" placeholder="输入案情叙述……"></textarea>
+    <div class="row">
+      <button class="go" id="btn-analyze">分析</button>
+      <label class="muted"><input type="checkbox" id="use-cache" checked> 使用缓存</label>
+      <span class="muted" id="analyze-status"></span>
+    </div>
+    <p class="muted">初步要件分析，不构成法律意见，需人工复核。图例：绿=成立，红=不成立，黄=存疑（争点），灰=待证。</p>
+    <div id="analyze-out"></div>
+  </section>
+
+  <section id="search">
+    <div class="row">
+      <input id="query" style="flex:1" placeholder="检索问题">
+      <select id="mode">
+        <option value="">union_rerank（默认）</option>
+        <option>hybrid_rerank</option><option>hybrid</option><option>dense</option><option>sparse</option>
+      </select>
+      <input id="topk" type="number" value="10" min="1" max="30" style="width:64px">
+      <button class="go" id="btn-search">检索</button>
+    </div>
+    <div id="search-out"></div>
+  </section>
+
+  <section id="verify">
+    <div class="row">
+      <input id="law" placeholder="法律名称，如 民法典" value="民法典">
+      <input id="article" placeholder="条号，如 584 / 第五百八十四条" value="584">
+      <input id="para" type="number" min="1" placeholder="款（可选）" style="width:100px">
+      <button class="go" id="btn-verify">核验</button>
+    </div>
+    <p class="muted">只做精确查找，不做语义检索、不调用模型。“不存在”仅表示不在本项目语料库中。</p>
+    <div id="verify-out"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const STATUS = { supported: "成立", contradicted: "不成立", unclear: "存疑", no_facts: "待证" };
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function statusTag(s) { return el("span", STATUS[s] || s, "st st-" + s); }
+function normText(n) {
+  return "《" + n.law_name + "》" + n.article_label + (n.paragraph ? "第" + n.paragraph + "款" : "");
+}
+
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const text = await r.text();
+  if (!r.ok) throw new Error(r.status + " " + text);
+  return JSON.parse(text);
+}
+
+async function busy(btn, statusEl, fn) {
+  btn.disabled = true;
+  const t0 = Date.now();
+  const tick = statusEl ? setInterval(() => statusEl.textContent = "运行中… " + Math.round((Date.now() - t0) / 1000) + "s", 500) : null;
+  try { await fn(); if (statusEl) statusEl.textContent = "完成，用时 " + Math.round((Date.now() - t0) / 1000) + "s"; }
+  catch (e) { if (statusEl) statusEl.textContent = ""; throw e; }
+  finally { btn.disabled = false; if (tick) clearInterval(tick); }
+}
+
+function showError(out, e) { out.replaceChildren(el("div", String(e.message || e), "err")); }
+
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("nav button, section").forEach((x) => x.classList.remove("active"));
+  b.classList.add("active");
+  $(b.dataset.tab).classList.add("active");
+});
+
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
+
+fetch("/api/examples").then((r) => r.json()).then((cases) => {
+  for (const c of cases) {
+    const o = el("option", c.id);
+    o.value = c.question;
+    $("examples").appendChild(o);
+  }
+});
+$("examples").onchange = (e) => { if (e.target.value) $("narrative").value = e.target.value; };
+
+function elementRows(table, items, prefix) {
+  for (const it of items) {
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", (prefix || "") + it.label));
+    const st = document.createElement("td"); st.appendChild(statusTag(it.status)); tr.appendChild(st);
+    tr.appendChild(el("td", (it.fact_ids || []).join(", ")));
+    tr.appendChild(el("td", it.rationale || ""));
+    tr.appendChild(el("td", (it.norms || []).map(normText).join("；")));
+    table.appendChild(tr);
+  }
+}
+function elementTable(title, items, prefix) {
+  const wrap = document.createElement("div");
+  if (!items || !items.length) return wrap;
+  wrap.appendChild(el("h4", title));
+  const t = document.createElement("table");
+  const h = document.createElement("tr");
+  for (const c of ["要件", "状态", "事实", "理由", "规范"]) h.appendChild(el("th", c));
+  t.appendChild(h);
+  elementRows(t, items, prefix);
+  wrap.appendChild(t);
+  return wrap;
+}
+
+async function renderAnalysis(a) {
+  const out = $("analyze-out");
+  out.replaceChildren();
+
+  const g = el("div", null, "card");
+  g.appendChild(el("h3", "要件图"));
+  const gd = el("div"); gd.id = "graph"; g.appendChild(gd);
+  const src = el("details"); src.appendChild(el("summary", "Mermaid 源码")); src.appendChild(el("pre", a.mermaid)); g.appendChild(src);
+  out.appendChild(g);
+  if (a.mermaid && window.mermaid) {
+    try { const { svg } = await mermaid.render("g" + Date.now(), a.mermaid); gd.innerHTML = svg; }
+    catch (e) { gd.appendChild(el("div", "Mermaid 渲染失败：" + e, "err")); }
+  } else if (!window.mermaid) {
+    gd.appendChild(el("div", "Mermaid 脚本未加载（需要联网访问 jsDelivr），请查看下方源码。", "warn"));
+  }
+
+  if (a.warnings && a.warnings.length) {
+    const w = el("div", null, "card");
+    w.appendChild(el("h3", "程序校验警告"));
+    for (const x of a.warnings) w.appendChild(el("div", x, "warn"));
+    out.appendChild(w);
+  }
+
+  for (const c of a.selected_claims) {
+    const card = el("div", null, "card");
+    card.appendChild(el("h3", "请求权：" + c.label));
+    card.appendChild(el("p", c.summary));
+    card.appendChild(elementTable("责任成立要件", c.elements));
+    card.appendChild(elementTable("赔偿范围限制", c.quantum_constraints));
+    for (const d of c.defenses) {
+      if (!d.raised) continue;
+      card.appendChild(el("h4", "抗辩：" + d.label + " — " + (d.summary || "")));
+      card.appendChild(elementTable("抗辩要件", d.elements));
+      card.appendChild(elementTable("附随义务", d.obligations));
+      if (d.blocking_rule) card.appendChild(elementTable("阻却规则", [d.blocking_rule]));
+    }
+    for (const n of c.non_defenses || []) {
+      if (!n.triggered) continue;
+      card.appendChild(el("p", "不免责：" + n.label + " — " + (n.rationale || ""), "warn"));
+    }
+    for (const [title, list] of [["需要补充的证据", c.needs_evidence], ["待追问的问题", c.open_questions]]) {
+      if (!list || !list.length) continue;
+      card.appendChild(el("h4", title));
+      const ul = el("ul"); for (const x of list) ul.appendChild(el("li", x)); card.appendChild(ul);
+    }
+    out.appendChild(card);
+  }
+  if (!a.selected_claims.length) out.appendChild(el("div", "未匹配到已配置的请求权（目前仅支持违约损害赔偿）。", "card"));
+  if (a.uncovered_requests && a.uncovered_requests.length)
+    out.appendChild(el("div", "未覆盖的请求：" + a.uncovered_requests.join("；"), "card muted"));
+
+  const f = el("div", null, "card");
+  f.appendChild(el("h3", "抽取的事实"));
+  const t = document.createElement("table");
+  for (const x of a.facts) {
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", x.id)); tr.appendChild(el("td", x.statement));
+    tr.appendChild(el("td", "原文：" + x.source_span, "muted"));
+    t.appendChild(tr);
+  }
+  f.appendChild(t);
+  out.appendChild(f);
+}
+
+$("btn-analyze").onclick = () => {
+  const narrative = $("narrative").value.trim();
+  if (!narrative) return;
+  busy($("btn-analyze"), $("analyze-status"), async () => {
+    renderAnalysis(await post("/api/analyze", { narrative, use_cache: $("use-cache").checked }));
+  }).catch((e) => showError($("analyze-out"), e));
+};
+
+$("btn-search").onclick = () => {
+  const query = $("query").value.trim();
+  if (!query) return;
+  busy($("btn-search"), null, async () => {
+    const rs = await post("/api/search", { query, top_k: Number($("topk").value) || 10, mode: $("mode").value || null });
+    const out = $("search-out"); out.replaceChildren();
+    for (const r of rs) {
+      const c = el("div", null, "card");
+      c.appendChild(el("strong", r.rank + ". 《" + r.law_name + "》" + r.article_label));
+      c.appendChild(el("span", "  " + r.chapter_path + "  score=" + r.score.toFixed(4), "muted"));
+      c.appendChild(el("p", r.text));
+      out.appendChild(c);
+    }
+    if (!rs.length) out.appendChild(el("div", "无结果", "card"));
+  }).catch((e) => showError($("search-out"), e));
+};
+
+$("btn-verify").onclick = () => {
+  const p = $("para").value;
+  busy($("btn-verify"), null, async () => {
+    const r = await post("/api/verify", { law_name: $("law").value.trim(), article: $("article").value.trim(), paragraph: p ? Number(p) : null });
+    const out = $("verify-out"); out.replaceChildren();
+    const c = el("div", null, "card");
+    if (!r.exists) {
+      c.appendChild(el("div", "未找到：" + (r.error || "该条文不在本项目语料库中"), "err"));
+      if (r.candidates && r.candidates.length) c.appendChild(el("div", "候选法律：" + r.candidates.join("、"), "muted"));
+    } else {
+      c.appendChild(el("strong", "《" + r.law_name + "》" + r.article_label + (r.paragraph ? "第" + r.paragraph + "款" : "")));
+      c.appendChild(el("span", "  " + r.chapter_path + "，共 " + r.paragraph_count + " 款", "muted"));
+      if (r.error) c.appendChild(el("div", r.error, "err"));
+      else c.appendChild(el("p", r.text));
+    }
+    out.appendChild(c);
+  }).catch((e) => showError($("verify-out"), e));
+};
+</script>
+</body>
+</html>

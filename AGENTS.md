@@ -69,6 +69,17 @@ automatically before eval — a suspect index aborts the run.
 Tools: `search_statutes`, `verify_citation`, `analyze_claim`. Server chdirs to
 the repo root at startup, so any host cwd works.
 
+## Web viewer
+
+```powershell
+.\.venv\Scripts\python -X utf8 -m yaojian web   # http://127.0.0.1:8000
+```
+
+`src/yaojian/web.py` (FastAPI) calls the MCP tool functions directly — do not
+duplicate core logic there. Single static page `src/yaojian/static/index.html`;
+insert text only via `textContent`. `/api/examples` reads the dev set only and
+returns id + question (no gold); never point it at a heldout file.
+
 ## Provenance
 
 `scripts/setup_data_from_legal_risk_check.py` was the one-time bootstrap that

@@ -33,6 +33,7 @@ human review. Use Simplified Chinese with the project owner.
 | Graph | `config/claims/contract_damages.json` defines one claim, defenses, obligations, non-defenses and cited law; `graph/specs.py` and `graph/schemas.py` define interfaces; `graph/pipeline.py` validates LLM suggestions, fetches cited text, builds JSON + Mermaid. |
 | LLM | `graph/llm.py` uses configurable `LLM_MODEL` (currently `deepseek-ai/DeepSeek-V4.1-Flash`) and caches keyed by model, temperature and messages. Prompts live in `graph/prompts/`; changing them invalidates comparability with older reports. |
 | MCP | `mcp_server.py`, `citations.py`: stdio tools `search_statutes`, `verify_citation`, `analyze_claim`. `verify_citation` checks this indexed corpus only, not whether a law exists in the world. |
+| Web viewer | `web.py` + `static/index.html`: local FastAPI (127.0.0.1:8000) wrapping the same three MCP tool functions; Mermaid 11.4.1 from jsDelivr, `securityLevel: strict`. Deliberately minimal; expected to be replaced by a real frontend. |
 | Evaluation | `eval/cases/` for retrieval; `eval/graph/` for graph labels; `eval/graph_eval.py` scores status and fact-span metrics. |
 
 ## Evaluation boundaries
@@ -83,7 +84,12 @@ re-indexing; only `yaojian_*` collections may ever be recreated.
 .\.venv\Scripts\python -m yaojian analyze "案情"
 .\.venv\Scripts\python -m yaojian graph-eval eval/graph/dev_graph_cases.json
 .\.venv\Scripts\python -m yaojian mcp
+.\.venv\Scripts\python -X utf8 -m yaojian web   # stop with Ctrl+C
 ```
+
+When testing the web API from PowerShell, send UTF-8 bytes (or use a Python
+httpx client): PowerShell's default encoding mangles Chinese narratives, which
+then produce zero claims and fact-span warnings — not a pipeline bug.
 
 MCP is stdio: never print diagnostics or credentials to stdout. A host can
 launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
@@ -120,7 +126,7 @@ agents should treat graph judgments as suggestions and verify citations.
    fm_notice → respondent, foreseeability → claimant) still await the owner's
    explicit confirmation. Never silently "fix" gold from a held-out prediction.
 3. Add gap-driven supplementary retrieval once more claims are configured.
-   MCP exists; an API endpoint or lightweight Mermaid viewer can follow.
+   MCP and a minimal local web viewer (2026-11-05) exist.
 4. The graph spec is an initial contract-damages slice (Civil Code 577/583/584,
    force majeure 590/180, mitigation 591, contributory fault 592(2), third
    party 593), not a complete model of contractual remedies. Article 593

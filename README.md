@@ -36,6 +36,13 @@ bge-m3，于是整个索引的向量本身就没有语义（稠密 Recall 约 0.
 工具：`search_statutes`（法条检索）、`verify_citation`（引用核验，无 LLM）、
 `analyze_claim`（要件图谱初步分析）。
 
+## 本地查看器
+
+`python -m yaojian web`（默认 http://127.0.0.1:8000，仅绑定本机）：要件分析
+（Mermaid 图 + 要件表 + 事实原文）、法条检索、引用核验三个页面。后端直接调用
+上面三个 MCP 工具函数，网页与 MCP 宿主看到的结果一致。示例题只取自开发集。
+Mermaid 从 jsDelivr 加载（固定 11.4.1，`securityLevel: strict`），离线时只显示源码。
+
 ## 快速开始
 
 见 [AGENTS.md](AGENTS.md)。一句话：建 venv、`pip install -e .[dev]`、填

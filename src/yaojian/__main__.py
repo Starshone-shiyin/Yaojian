@@ -39,6 +39,9 @@ def main() -> int:
 
     sub.add_parser("mcp", help="run the MCP server (stdio)")
 
+    p_web = sub.add_parser("web", help="run the local web viewer")
+    p_web.add_argument("--port", type=int, default=8000)
+
     args = ap.parse_args()
 
     if args.cmd == "index":
@@ -106,6 +109,10 @@ def main() -> int:
     if args.cmd == "mcp":
         from .mcp_server import main as mcp_main
         mcp_main()
+        return 0
+    if args.cmd == "web":
+        from .web import main as web_main
+        web_main(port=args.port)
         return 0
     return 1
 
