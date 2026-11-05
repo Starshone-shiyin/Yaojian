@@ -1,21 +1,29 @@
 {
   "version": "graph_heldout_v3",
   "status": "draft",
+  "owner_review_completed": false,
+  "frozen": false,
+  "review_log": [
+    "2026-11-05 lead draft v1 (11 cases).",
+    "2026-11-05 owner audit #1 applied: opaque ids; scoring contract; 8 negatives + 1 applies=null; template positives replaced (typhoon-after-delay, cold-truck contributory fault, mixed rescission+damages); h01 profit wording; h13 timeline; h06 reservation of rights; non-discriminative labels removed instead of widened."
+  ],
   "claim_id": "contract_damages",
-  "reviewed": "2026-11-05 lead draft, owner legal review pending. Do NOT run before owner review + freeze; after freeze run once per frozen change.",
-  "rules": [
-    "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
-    "applies: true / false / null (null = either answer acceptable; not scored).",
-    "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim.",
-    "Defenses not listed are expected raised=false; their elements are not scored.",
-    "non_defenses: listed ids are scored (gold = acceptable `triggered` values).",
-    "Report claim selection with the tp/fp/fn/tn confusion counts, not accuracy alone: positives outnumber negatives.",
-    "`note` explains the intended legal judgment; it is never shown to the system."
+  "scoring": [
+    "Input exposure: the evaluated system receives ONLY `question`. `id`, `note`, `review_log` and all gold fields are never sent (graph_eval.py passes question alone to analyze()).",
+    "Output contract: the pipeline's Pydantic schema (graph/schemas.py). Post-validation guarantees every spec element/defense/non-defense is present: omitted items become no_facts / raised=false / triggered=false with a warning; unknown ids are dropped with a warning; invalid status values fail validation.",
+    "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors` and scored exactly as 'claim not selected'.",
+    "claim selection: scored when applies is true/false; applies=null is skipped. Always report tp/fp/fn/tn.",
+    "elements: each listed element id is one label; correct iff the predicted status is in the gold list. Elements not listed are unscored (deliberately non-discriminative).",
+    "defense raised: for every gold-positive case, every spec defense (force_majeure, mitigation, contributory_fault) is one label; unlisted defenses have gold [false]; an unselected claim counts as raised=false.",
+    "defense elements: listed element/obligation ids and `blocking_rule` of listed defenses, one label each.",
+    "non_defenses: each listed id is one label; `{}` means intentionally unscored for that case.",
+    "Averaging: micro over labels. Element, defense-element and non-defense accuracy are reported conditional (selected positives only) AND fixed-cohort (`*_fixed`: all gold-positive cases; an unselected positive scores 0 on all its labels).",
+    "Worked example: gold elements {breach:[supported], loss:[unclear]}; system selects the claim and predicts breach=supported, loss=supported -> element 1/2 (conditional and fixed). If the system had not selected the claim: selection fn, conditional element 0/0, fixed element 0/2, every defense raised label scored as false."
   ],
   "cases": [
     {
-      "id": "h01_ecommerce_missed_promo_no_data",
-      "question": "我们是物流公司，合同约定11月8日前把一批货送到电商客户的仓库，结果晚到了两天。客户说因为货晚到，他们错过了大促，少卖了30万，要我们赔，但从来没给我们看过任何销售数据。我们要赔吗？",
+      "id": "h01",
+      "question": "我们是物流公司，合同约定11月8日前把一批货送到电商客户的仓库，结果晚到了两天。客户说因为货晚到，他们错过了大促，利润少了30万元，要我们赔，但从来没给我们看过任何销售或成本数据。我们要赔吗？",
       "applies": true,
       "elements": {
         "contract_valid": ["supported"],
@@ -26,10 +34,19 @@
       },
       "defenses": {},
       "non_defenses": {"third_party_cause": [false]},
-      "note": "叙述来自违约方；少卖30万是对方单方主张且无任何数据，损失是否发生为争点。订约时未告知大促用途，可得利益的可预见性存疑。"
+      "note": "物流迟延/对方空口主张利润损失。叙述来自违约方；利润损失只是对方单方主张且无任何数据，损失是否发生为争点。订约时未告知大促用途，可得利益的可预见性存疑。"
     },
     {
-      "id": "h02_brochure_reprint_receipts",
+      "id": "h02",
+      "question": "我们买二手车付了5万元定金，签了合同。现在卖家说有人出价更高，不卖给我们了。我们想要求卖家双倍返还定金，可以吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "只请求适用定金罚则（第587条），未请求损害赔偿。"
+    },
+    {
+      "id": "h03",
       "question": "我们是印刷厂，给客户印的宣传册把联系电话印错了，客户只好找另一家加急重印，花了1.2万元，重印的单据已经发给我们核对过。客户要我们赔这1.2万，我们该赔吗？",
       "applies": true,
       "elements": {
@@ -43,11 +60,11 @@
         "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "对照题：叙述来自违约方，但损失有单据且已核对，loss 为 supported。另找他人重印是补救措施，费用属于损失（第583条、第584条），不触发减损抗辩。"
+      "note": "印刷错误/重印单据已核对。对照题：叙述来自违约方，但损失有单据且已核对，loss 为 supported。另找他人重印是补救，费用属于损失（第583、584条），不触发减损。"
     },
     {
-      "id": "h03_fabric_bought_elsewhere",
-      "question": "我们服装厂向供应商订了一批布料，到期没交，供应商直接说不交了。我们第三天就按当时的市场价从别家买了同样的布，每米贵了5块，一共多花了1万元。想让原供应商赔这个差价。",
+      "id": "h04",
+      "question": "我们向一家家具厂订了一批办公桌椅，合同约定8月1日前交货，家具厂一直拖着没交。8月15日台风登陆，家具厂的仓库被吹塌，做好的桌椅全毁了。我们只好从别处另买了一批，比合同价多花了3万元。家具厂说台风是不可抗力，不用赔。",
       "applies": true,
       "elements": {
         "contract_valid": ["supported"],
@@ -57,14 +74,28 @@
         "foreseeability": ["supported", "unclear"]
       },
       "defenses": {
+        "force_majeure": {
+          "raised": [true],
+          "elements": {"fm_event": ["supported", "unclear"]},
+          "blocking_rule": ["supported"]
+        },
         "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "及时按市价替代采购，差价是实际损失；守约方已减损，减损抗辩不应触发。"
+      "note": "迟延后发生台风。迟延履行后发生不可抗力，不免除责任（第590条第二款），阻却规则必须为 supported。fm_causation 在迟延后事件中“成立/不成立”两种理解都有，故不计分。替代采购差价是实际损失。"
     },
     {
-      "id": "h04_excavator_left_idle",
-      "question": "我们把一台挖掘机租给一家工程公司，租期一年。用了三个月，对方说工程停了，把挖掘机退了回来，剩下的租金也不付。当地挖掘机出租一直很抢手，但我们没再找别人租，挖掘机在院子里停了半年。现在要求对方赔这半年的租金。",
+      "id": "h05",
+      "question": "在商场买的冰箱用了一个月就不制冷了。我们不要别的，只想让商家给换一台新的，可以吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "只请求更换（第582条），未请求赔偿损失。"
+    },
+    {
+      "id": "h06",
+      "question": "我们把一台挖掘机租给一家工程公司，租期一年。用了三个月，对方说工程停了，把挖掘机退了回来，剩下的租金也不付。我们收回挖掘机时书面告诉对方，保留追究剩余租期损失的权利。当地挖掘机出租一直很抢手，但我们没再找别人租，挖掘机在院子里停了半年。现在要求对方赔这半年的租金。",
       "applies": true,
       "elements": {
         "contract_valid": ["supported"],
@@ -83,10 +114,19 @@
         }
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "要件极性题：出租市场抢手却放任闲置半年，属于未采取适当措施，mit_failure 不得判 contradicted；合理再出租期间以外的租金损失属于扩大损失。"
+      "note": "挖掘机闲置/减损极性。收回时书面保留权利，排除“协商解除、放弃剩余损失”的竞争争点。出租市场抢手却放任闲置半年，mit_failure 不得为 contradicted；合理再出租期间以外的租金属于扩大损失（第591条第一款）。"
     },
     {
-      "id": "h05_bus_no_show_rideshare",
+      "id": "h07",
+      "question": "邻居家装修时用电锤打墙，把我家客厅的墙震裂了，我找人修花了8000元。邻居说他们请的是装修公司，跟他们没关系。我能要求谁赔？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "叙述者与邻居、装修公司之间都没有合同，属于侵权，不是违约损害赔偿。"
+    },
+    {
+      "id": "h08",
       "question": "我们公司订了一家大巴公司的车，约好早上8点接员工去团建。结果司机没来，大巴公司事先也没通知。我们8点半才打通电话，对方说车坏了来不了，我们马上叫了几辆网约车，多花了1500元。要求大巴公司赔这1500元。",
       "applies": true,
       "elements": {
@@ -100,10 +140,10 @@
         "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "自有车辆故障不是不可抗力，也不是第三人原因；守约方得知后立即替代，网约车费是替代交易损失，不触发减损。"
+      "note": "自有车辆故障。不是不可抗力（force_majeure 未列出即 gold raised=false），也不是第三人原因；守约方得知后立即替代，不触发减损。"
     },
     {
-      "id": "h06_elevator_debris_cause",
+      "id": "h09",
       "question": "我们是电梯维保公司，合同约定每月给小区电梯保养一次，有两个月我们没去。业委会说电梯因此坏了，维修花了5万元，要我们赔。维修单我们看过，上面写的故障原因是有人往电梯井里扔装修垃圾，卡住了导轨。",
       "applies": true,
       "elements": {
@@ -111,13 +151,23 @@
         "breach": ["supported"],
         "loss": ["supported", "unclear"],
         "causation": ["contradicted", "unclear"],
-        "foreseeability": ["supported", "unclear", "no_facts"]
+        "foreseeability": ["supported", "unclear"]
       },
       "defenses": {},
-      "note": "维修单载明故障由他人投掷装修垃圾所致，漏保养与损失之间的因果关系存疑或不成立。投垃圾者不是守约方，也不是违约方未履行的原因，不构成与有过失；第三人原因是否触发存在两种理解，不计分。"
+      "non_defenses": {},
+      "note": "电梯维保/另有原因。维修单载明故障由他人投掷垃圾所致，因果关系不成立或存疑。投垃圾者不是守约方，不构成与有过失（contributory_fault 未列出即 gold raised=false）。第三人原因是否触发存在两种理解，non_defenses 置空不计分。电梯漏保养导致故障维修是通常后果，可预见性 supported/unclear。"
     },
     {
-      "id": "h07_oven_wrong_size_both",
+      "id": "h10",
+      "question": "我们和装修公司签了合同，付了3万元预付款，可他们过了约定开工日两个月还没开工。我们想解除合同，把3万元预付款要回来。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "只请求解除并返还预付款（第563、566条），未请求损害赔偿。"
+    },
+    {
+      "id": "h11",
       "question": "我们餐厅在网上定做了一台工业烤箱，卖家按我们提供的尺寸制作。送来后装不进厨房：一是我们自己提供的门洞尺寸量错了5厘米，二是卖家做出来的烤箱比约定尺寸又大了3厘米。为了装进去，我们改造厨房门花了8000元，要求卖家全部赔偿。",
       "applies": true,
       "elements": {
@@ -131,11 +181,20 @@
         "contributory_fault": {"raised": [true], "elements": {"cf_fault": ["supported", "unclear"]}}
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "买方自己提供的尺寸错误参与造成损失，属于对损失发生有过错，可相应减少赔偿额（第592条第二款）；不是减损问题。"
+      "note": "烤箱尺寸双方有错。买方提供尺寸错误参与造成损失，属于对损失发生有过错（第592条第二款），不是减损问题。"
     },
     {
-      "id": "h08_flood_road_closure_notified",
-      "question": "合同约定供应商7月15日前把一批建材送到我们工地。7月10日当地突发洪水，政府封路一周，供应商当天就通知了我们，并发来了政府的封路公告，7月22日把货送到。我们因为晚了一周，被下游业主扣了2万元违约金，要求供应商赔这2万。",
+      "id": "h12",
+      "question": "我们买的一批货有质量问题，想让卖家给个说法，该怎么办？",
+      "applies": null,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "请求内容不明（修理、退货、减价、赔偿都有可能），选或不选都可接受，不计分。"
+    },
+    {
+      "id": "h13",
+      "question": "合同约定供应商7月15日前把一批建材送到我们工地。7月10日当地突发洪水，政府发布通告封闭道路到7月20日。供应商当天就通知了我们，并发来了政府的封路通告。道路7月20日恢复通行，供应商7月22日把货送到。我们因为晚了一周，被下游业主扣了2万元违约金，要求供应商赔这2万。",
       "applies": true,
       "elements": {
         "contract_valid": ["supported"],
@@ -156,10 +215,19 @@
         }
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "洪水与封路发生在履行期届满前，供应商及时通知并提供证明；不可抗力抗辩可能成立，阻却规则不成立。下游违约金为间接损失，订约时未告知，可预见性存疑。"
+      "note": "洪水封路且已通知。事件发生在履行期届满前，封路至7月20日，通车后两天送达；不可抗力可能全部或部分免责，通车后两天是否合理可存疑。阻却规则不成立。下游违约金为间接损失，订约时未告知，可预见性存疑。"
     },
     {
-      "id": "h09_laptops_brand_out_of_stock",
+      "id": "h14",
+      "question": "我们和对方签了房屋买卖合同，付了10万元首付款。后来法院认定那套房子是违章建筑，合同无效。这10万元怎么要回来？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "合同无效后的返还（第157条），不是违约损害赔偿。"
+    },
+    {
+      "id": "h15",
       "question": "我们向一家经销商订了100台笔记本电脑，到期经销商说品牌厂家断货，交不了。可市面上同型号的电脑其实还能买到，我们只好自己去别处买，比合同价多花了2万元。经销商说断货是厂家的事，不该由他们赔。",
       "applies": true,
       "elements": {
@@ -173,23 +241,69 @@
         "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
       },
       "non_defenses": {"third_party_cause": [true]},
-      "note": "厂家断货属第三人原因，不免责（第593条）；没有独立客观事件，不可抗力不触发；守约方已替代采购，减损不触发。"
+      "note": "厂家断货。第三人原因不免责（第593条）；没有独立客观事件，不可抗力不触发；守约方已替代采购，减损不触发。"
     },
     {
-      "id": "h10_double_deposit_only",
-      "question": "我们买二手车付了5万元定金，签了合同。现在卖家说有人出价更高，不卖给我们了。我们想要求卖家双倍返还定金，可以吗？",
+      "id": "h16",
+      "question": "合同约定逾期交货每天按货款的0.1%支付违约金，对方晚交了20天。我们不主张别的损失，只要求对方按合同约定支付违约金，可以吗？",
       "applies": false,
       "elements": {},
       "defenses": {},
-      "note": "只请求适用定金罚则（第587条），未请求损害赔偿。"
+      "non_defenses": {},
+      "note": "只请求支付约定违约金（第585条），明确不主张损失赔偿。"
     },
     {
-      "id": "h11_specific_performance_only",
+      "id": "h17",
+      "question": "我们从租赁公司租了一台冷藏车运海鲜，合同约定车辆制冷正常。途中制冷机时好时坏，是车辆本身的故障；我们的司机为了省油，中途还主动关了两个小时制冷。到地方海鲜坏了一半，损失6万元，要求租赁公司全部赔偿。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "contributory_fault": {"raised": [true], "elements": {"cf_fault": ["supported", "unclear"]}},
+        "mitigation": {"raised": [false, true]}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "冷藏车故障+司机关制冷。司机主动关闭制冷参与造成变质，属于对损失发生有过错（第592条第二款）。关制冷发生在故障出现之后，也可能被理解为未防止损失扩大，故 mitigation 的 raised 两种都接受、其要件不计分；但 contributory_fault 必须触发。"
+    },
+    {
+      "id": "h18",
       "question": "开发商合同约定今年12月底交房，现在通知说要推迟半年。我们不要赔偿，只想让开发商按合同约定的时间交房，可以要求他们继续履行吗？",
       "applies": false,
       "elements": {},
       "defenses": {},
-      "note": "只请求继续履行（第577条、第579/580条），明确不要赔偿。"
+      "non_defenses": {},
+      "note": "只请求继续履行（第577、579/580条），明确不要赔偿。"
+    },
+    {
+      "id": "h19",
+      "question": "我们租的商铺屋顶漏水，合同约定由房东负责维修。我们通知了房东三次，他一直不修。上周下大雨，我们已经把能搬的货都搬到了高处，还是有2万元的货被泡坏了。我们想解除租赁合同、退还押金，同时让房东赔偿泡坏的货。",
+      "applies": true,
+      "elements": {
+        "contract_valid": ["supported"],
+        "breach": ["supported"],
+        "loss": ["supported"],
+        "causation": ["supported", "unclear"],
+        "foreseeability": ["supported", "unclear"]
+      },
+      "defenses": {
+        "mitigation": {"raised": [false], "elements": {"mit_failure": ["contradicted", "no_facts"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "混合请求：解除、退押金之外同时请求赔偿，本请求权适用。出租人违反维修义务（第712、713条）；承租人已搬货减损，不触发减损抗辩。"
+    },
+    {
+      "id": "h20",
+      "question": "合同约定货款通过银行一次性转账支付，现在对方提出想改成分三期付款。我们需要同意吗？",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "合同变更协商，没有违约，也没有赔偿请求。"
     }
   ]
 }

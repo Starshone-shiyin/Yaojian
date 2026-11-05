@@ -528,3 +528,50 @@ def test_graph_eval_scoring(tmp_path, monkeypatch):
     assert m["defense_element_accuracy"] == 1.0
     assert m["fact_span_valid_rate"] == 1.0
     assert m["warnings"] == 3
+    assert m["element_accuracy_fixed"] == 1.0 and m["counts"]["element_fixed"] == "2/2"
+    assert m["errors"] == 0
+
+
+def test_graph_eval_fixed_cohort_and_errors(tmp_path, monkeypatch):
+    pos = {"applies": True, "elements": {"breach": ["supported"], "loss": ["supported"]},
+           "non_defenses": {"third_party_cause": [False]},
+           "defenses": {"mitigation": {"raised": [True],
+                                       "elements": {"mit_failure": ["supported"]}}}}
+    gold = {"claim_id": "contract_damages", "cases": [
+        {"id": "p1", "question": "selected", **pos},
+        {"id": "p2", "question": "not_selected", **pos},
+        {"id": "p3", "question": "boom", **pos},
+    ]}
+    gpath = tmp_path / "gold.json"
+    gpath.write_text(json.dumps(gold, ensure_ascii=False), encoding="utf-8")
+
+    def fake_analyze(question, **kw):
+        if question == "boom":
+            raise ValueError("bad json")
+        claims = []
+        if question == "selected":
+            claims = [SimpleNamespace(
+                claim_id="contract_damages", selection_reason="r",
+                elements=[SimpleNamespace(element_id="breach", status="supported", rationale=""),
+                          SimpleNamespace(element_id="loss", status="supported", rationale="")],
+                quantum_constraints=[],
+                defenses=[SimpleNamespace(
+                    defense_id="mitigation", raised=True, obligations=[], blocking_rule=None,
+                    elements=[SimpleNamespace(element_id="mit_failure", status="supported",
+                                              rationale="")])],
+                non_defenses=[SimpleNamespace(non_defense_id="third_party_cause",
+                                              triggered=False, rationale="")])]
+        return SimpleNamespace(selected_claims=claims, facts=[], warnings=[])
+
+    monkeypatch.setattr(ge, "analyze", fake_analyze)
+    out = ge.run_graph_eval(gpath, reports_dir=tmp_path / "r",
+                            heldout_file=tmp_path / "missing.json")
+    rep = json.loads(out.read_text(encoding="utf-8"))
+    m = rep["metrics"]
+    assert m["claim_selection_confusion"] == {"tp": 1, "fp": 0, "fn": 2, "tn": 0}
+    assert m["counts"]["element"] == "2/2"           # conditional: only p1
+    assert m["counts"]["element_fixed"] == "2/6"     # all three positives
+    assert m["counts"]["defense_element_fixed"] == "1/3"
+    assert m["counts"]["non_defense_fixed"] == "1/3"
+    assert m["errors"] == 1
+    assert rep["cases"][2]["error"].startswith("ValueError")

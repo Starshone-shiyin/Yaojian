@@ -8,6 +8,13 @@ non_defense_accuracy (gold `non_defenses` listed, applies=true AND claim
 selected), claim-selection confusion counts (tp/fp/fn/tn) so a skewed
 positive/negative mix cannot hide behind accuracy,
 fact_span_valid_rate, warnings count.
+
+All counts are micro-averaged over labels. Element / defense-element /
+non-defense metrics are reported twice: conditional (denominator = labels of
+gold-positive cases the system selected) and `_fixed` (denominator = labels of
+ALL gold-positive cases; an unselected positive scores 0 on its labels). A
+case whose analysis raises (malformed LLM output after one repair, API
+failure) is recorded in `errors` and scored as "claim not selected".
 """
 
 from __future__ import annotations
@@ -15,6 +22,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 from ..config import Settings, get_settings
 from ..graph.pipeline import analyze
@@ -70,11 +78,26 @@ def run_graph_eval(
     span_valid_total = facts_total = 0
     warnings_total = 0
 
+    # fixed-cohort denominators: every gold-positive case counts, whether or not
+    # the system selected the claim (unselected -> all its labels wrong)
+    n_el_fx = n_de_fx = n_nd_fx = 0
+    errors = 0
+
     for gc in gold_cases:
         question = _resolve_question(gc, heldout_cases)
-        analysis = analyze(question, use_cache=use_cache, settings=settings, specs=specs)
+        try:
+            analysis = analyze(question, use_cache=use_cache, settings=settings, specs=specs)
+        except Exception as e:  # malformed LLM output after repair, API failure
+            errors += 1
+            analysis = SimpleNamespace(selected_claims=[], facts=[], warnings=[],
+                                       error=f"{type(e).__name__}: {e}")
         pred = next((c for c in analysis.selected_claims if c.claim_id == claim_id), None)
         selected = pred is not None
+        if gc.get("applies") is True:
+            n_el_fx += len(gc.get("elements") or {})
+            n_nd_fx += len(gc.get("non_defenses") or {})
+            for gd in (gc.get("defenses") or {}).values():
+                n_de_fx += len(gd.get("elements") or {}) + ("blocking_rule" in gd)
 
         detail: dict = {
             "id": gc["id"], "question": question,
@@ -85,6 +108,7 @@ def run_graph_eval(
                 for c in analysis.selected_claims
             ],
             "mismatches": [],
+            "error": getattr(analysis, "error", None),
             "warnings": analysis.warnings,
             "non_defenses": [
                 {"id": nd.non_defense_id, "triggered": nd.triggered}
@@ -192,9 +216,16 @@ def run_graph_eval(
         warnings_total += len(analysis.warnings)
         per_case.append(detail)
 
+    def _r(h, n):
+        return round(h / n, 4) if n else None
+
     metrics = {
         "claim_selection_accuracy": round(hit_sel / n_sel, 4) if n_sel else None,
         "element_accuracy": round(hit_el / n_el, 4) if n_el else None,
+        "element_accuracy_fixed": _r(hit_el, n_el_fx),
+        "defense_element_accuracy_fixed": _r(hit_de, n_de_fx),
+        "non_defense_accuracy_fixed": _r(hit_nd, n_nd_fx),
+        "errors": errors,
         "defense_raised_accuracy": round(hit_dr / n_dr, 4) if n_dr else None,
         "defense_element_accuracy": round(hit_de / n_de, 4) if n_de else None,
         "non_defense_accuracy": round(hit_nd / n_nd, 4) if n_nd else None,
@@ -203,7 +234,10 @@ def run_graph_eval(
         "claim_selection_confusion": conf,
         "counts": {"claim_selection": f"{hit_sel}/{n_sel}", "element": f"{hit_el}/{n_el}",
                    "defense_raised": f"{hit_dr}/{n_dr}", "defense_element": f"{hit_de}/{n_de}",
-                   "non_defense": f"{hit_nd}/{n_nd}"},
+                   "non_defense": f"{hit_nd}/{n_nd}",
+                   "element_fixed": f"{hit_el}/{n_el_fx}",
+                   "defense_element_fixed": f"{hit_de}/{n_de_fx}",
+                   "non_defense_fixed": f"{hit_nd}/{n_nd_fx}"},
     }
 
     report = {"gold_file": str(gold_file), "claim_id": claim_id, "started_at": stamp,
@@ -227,6 +261,10 @@ def run_graph_eval(
         f"| non_defense_accuracy | {metrics['non_defense_accuracy']} | {hit_nd}/{n_nd} |",
         f"| claim_selection tp/fp/fn/tn | {conf['tp']}/{conf['fp']}/{conf['fn']}/{conf['tn']} | - |",
         f"| fact_span_valid_rate | {metrics['fact_span_valid_rate']} | {span_valid_total}/{facts_total} |",
+        f"| element_accuracy (fixed cohort) | {metrics['element_accuracy_fixed']} | {hit_el}/{n_el_fx} |",
+        f"| defense_element_accuracy (fixed cohort) | {metrics['defense_element_accuracy_fixed']} | {hit_de}/{n_de_fx} |",
+        f"| non_defense_accuracy (fixed cohort) | {metrics['non_defense_accuracy_fixed']} | {hit_nd}/{n_nd_fx} |",
+        f"| errors (case scored as not selected) | {errors} | - |",
         f"| warnings | {warnings_total} | - |",
         "", "## Mismatches", "",
     ]
