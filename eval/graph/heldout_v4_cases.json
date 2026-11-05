@@ -1,11 +1,12 @@
 {
   "version": "graph_heldout_v4",
-  "status": "draft",
-  "owner_review_completed": false,
-  "frozen": false,
+  "status": "frozen",
+  "owner_review_completed": true,
+  "frozen": true,
   "review_log": [
     "2026-11-05 lead draft v1 (20 cases: 11 positive / 8 negative / 1 null). Targets the heldout_v3 + dev follow-up failure types with new narratives: reported speech merged with observed acts, the opponent's speech act (refusal) vs its factual claims, claimant-narrator's own lost profit, contract inferred from performance, already-remedied mitigation, third-party shortage wrongly raising force majeure. Scoring contract copied unchanged from heldout_v3 (owner-approved).",
-    "2026-11-05 owner audit #1 applied: k03/k11/k12/k19 applies and core labels kept; k03 note no longer cites Art. 588 (direct basis 577/584); k11 note limits extended loss to storage beyond a reasonable disposal period; k12 note adds 'wage payment only, no damages request'; scoring text states that the missing rule applies only to selected claims (unselected valid output -> raised=false) and that errored cases score non_defenses as wrong in the fixed cohort only. Text-only: graph_eval.py already behaved this way."
+    "2026-11-05 owner audit #1 applied: k03/k11/k12/k19 applies and core labels kept; k03 note no longer cites Art. 588 (direct basis 577/584); k11 note limits extended loss to storage beyond a reasonable disposal period; k12 note adds 'wage payment only, no damages request'; scoring text states that the missing rule applies only to selected claims (unselected valid output -> raised=false) and that errored cases score non_defenses as wrong in the fixed cohort only. Text-only: graph_eval.py already behaved this way.",
+    "2026-11-05 owner approved; frozen together with code tag graph-v5-frozen. Run once per frozen change; never tune on it."
   ],
   "claim_id": "contract_damages",
   "scoring": [

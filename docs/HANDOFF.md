@@ -170,7 +170,8 @@ agents should treat graph judgments as suggestions and verify citations.
    18/18, 11/11; 0 errors. Intermediate runs showed temperature-0 variance on
    v05 foreseeability and v07 blocking rule (both previously correct; not
    tuned). Next acceptance needs a new heldout_v4.
-   `eval/graph/heldout_v4_draft.json` (20 cases k01–k20: 11 positive / 8
+   heldout_v4 is FROZEN as `eval/graph/heldout_v4_cases.json` (owner approved
+   2026-11-05; code tag `graph-v5-frozen`). Draft history: (20 cases k01–k20: 11 positive / 8
    negative / 1 null; scoring contract copied from heldout_v3) is a lead
    draft; owner audit #1 applied (note fixes k03/k11/k12; scoring text now
    says the `missing` rule applies only to selected claims and errored cases
