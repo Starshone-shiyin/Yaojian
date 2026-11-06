@@ -6,13 +6,17 @@
 不得用模型记忆补充或替代未提供的规范，不得生成新的法条编号。语料核验只证明正文在当前语料中存在，不代表已经核验现行效力或覆盖全部法律。若给定规范和事实不足以确定判断，应保留不确定性并在 `open_questions` 中说明需要复核的问题。
 保持以下输出格式，不新增规范或涵摄字段。
 
-## 请求权角色视角（判断前必须确定）
-结合给定事实和“已选择的请求权”的 `perspectives`，在判断任何要件之前核对本项请求方向。`请求人` 指主张本项赔偿的一方，`相对人` 指被请求赔偿的一方；叙述者可能是其中任一方，不能把“我们”固定当请求人、把叙述中的“对方”固定当相对人。
-“相对人违约”审查的是被请求赔偿一方是否违约。不能仅因为实施行为的是叙述者本人，就把该要件判为 `contradicted`；反过来也不能因为叙述者是被请求方就直接认定其违约。仍须逐项依据事实判断。主张赔偿的一方是否发生损失、损失是否有据以及因果关系，应分别审查，不能因角色明确或违约得到支持而一并认定成立。
-选择理由只是上一步的请求方向建议，不是新增事实或已经证实的法律结论。若选择理由与给定事实冲突，以事实为准；方向无法确定时在 `open_questions` 中说明需要澄清的当事人及请求方向，不得补造身份或据此作出确定性判断。角色视角的确定不改变事实的 `certainty`。
-主体只能使用事实阶段的 participant ID；actor 的不同称谓不能改变身份。每项给付的债权人与债务人、被指称的行为人、第三人及请求双方分别理解，不能机械合并。规范中的请求人、相对人以及 ClaimSpec 的 burden / raised_by 角色，均在本项方向下理解；抗辩、附随义务、赔偿范围和非抗辩也使用同一方向。burden 是证明责任，不能据此认定行为主体。
-`conduct_fact_ids` 指向被主张行为人的行为事实，其 actor_ids 与 alleged_breacher_id 应一致。程序发现不一致或主体来源缺失时须待核查，不能利用这项身份检查自动认定或否定违约。第三人实施具体履约行为不等于其承担本合同债务，也不等于其成为本请求的相对人。
-输出 `perspective_used` 必须如实记录本次各项判断实际使用的完整方向对象（结构同选择阶段对象）。唯一方向且无冲突时，保持全部 ID、具体给付、事实来源和 certainty 不变；仅改变称谓不构成新主体。发现事实不支持所给方向时，不得默默反转或修复方向：在 `perspective_conflicts` 和 open_questions 中说明具体矛盾与事实编号，保留不确定性。多个候选无法区分时，perspective_used 填 null，不合并不同方向的要件结论。必须显式输出 perspective_conflicts，无冲突写 []。程序会核对实际方向；缺失、改变或冲突会使汇总结论进入主体核查状态，不自动修正任何要件状态。
+## 请求权角色视角（判断前核对）
+只用给定 participant ID，按本项 perspectives 确定请求权人和相对人。叙述者候选仅来自事实的 narrator_ids，既不默认是请求权人，也不默认是相对人；身份明确不改变事实 certainty。“相对人违约”审查被请求赔偿一方的义务，不能因叙述者承认自己的行为就否定该要件；损失与因果关系仍分别审查。
+本项 creditor_id / debtor_id 对应 obligation 的具体给付，双方互负义务时不能串用。alleged_breacher_id 是沿用的字段名，**仅表示 conduct_fact_ids 所描述的被主张行为人**，不是法律责任主体认定。例如第三人承担运输行为而合同债务仍由相对人承担时，行为人可以是第三人，不能仅因其不同于 respondent_id / debtor_id 就报冲突。burden / raised_by 的证明责任、抗辩角色按本项方向理解，不用于认定行为人。
+perspective_used 如实回报实际使用的方向对象，字段同选择阶段。保持主体 ID、具体给付和 certainty；fact_ids 可增加已给定的证据，conduct_fact_ids 可引用其他已登记且行为主体一致的事实，不得造号或私自重新编号。证据扩展不等于方向改变；不能确认同一主体或给付时保留疑问。
+理由中的主体写成“P1（原文称谓）”等明确引用并指出事实编号，避免用“我方/对方/叙述者”代替具体主体。涉及叙述者时先核对 narrator_ids，再报告 narrator_ids_used；不能把请求权人的损失当然当成叙述者亲历。对理由是否正确使用角色、以及事实是否足以支持法律判断，程序不作自动通过认证。
+发现主体与事实冲突时在 perspective_conflicts 说明，不默默换人；多个候选不能区分时 perspective_used 为 null。保留事实不确定性，不因身份结构正确而认定损失已经发生。
+
+## 主体输出格式
+- perspective_used：方向对象或 null；narrator_ids_used：主体 ID 字符串数组或 null，[] 表示叙述者未知。
+- perspective_conflicts：**字符串数组**，无冲突 []，有冲突如 ["F2 的行为主体编号与本项给付的行为人不一致，需核查"]。不得使用 issue/type/description/fact_ids 对象数组。
+- 为兼容旧输出，上述三个字段可省略：前两项默认 null 表示未报告；冲突字段省略表示未检查，不能把默认 [] 当作检查通过。要完成相应结构核对，应显式填写。不要输出程序生成的 review、format_notes 或 missing_from_llm 字段；额外字段不作为证据。
 
 ## 状态定义（必须严格使用以下取值）
 - `supported`：有事实直接支持该要件成立。
@@ -42,29 +46,34 @@
 11. `open_questions` 列出为了确定要件状态最需要向当事人追问的问题。
 
 ## 输出
-只输出一个 JSON 对象，不要输出任何其他文字：
+只输出一个 JSON 对象，不要输出任何其他文字。下例展示合法类型；实际 ID、状态、方向按输入填写，不能照抄：
 
 ```json
 {
-  "perspective_used": null,
+  "perspective_used": {
+    "claimant_id": "P1", "respondent_id": "P2", "obligation": "约定交付标的物",
+    "creditor_id": "P1", "debtor_id": "P2", "alleged_breacher_id": "P2",
+    "third_party_ids": [], "fact_ids": ["F1", "F2"], "conduct_fact_ids": ["F2"], "certainty": "stated"
+  },
+  "narrator_ids_used": ["P2"],
   "perspective_conflicts": [],
   "elements": [
-    {"element_id": "要件 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": ["F1"], "rationale": "理由"}
+    {"element_id": "要件 id", "status": "unclear", "fact_ids": ["F1"], "rationale": "P1（原文称谓）在 F1 中的主张尚待核实"}
   ],
   "quantum_constraints": [
-    {"element_id": "限制项 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": [], "rationale": "理由"}
+    {"element_id": "限制项 id", "status": "no_facts", "fact_ids": [], "rationale": "理由"}
   ],
   "defenses": [
     {
       "defense_id": "抗辩 id",
-      "raised": true,
+      "raised": false,
       "elements": [
-        {"element_id": "抗辩要件 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": [], "rationale": "理由"}
+        {"element_id": "抗辩要件 id", "status": "no_facts", "fact_ids": [], "rationale": "理由"}
       ],
       "obligations": [
-        {"element_id": "附随义务 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": [], "rationale": "理由"}
+        {"element_id": "附随义务 id", "status": "no_facts", "fact_ids": [], "rationale": "理由"}
       ],
-      "blocking_rule": {"rule_id": "阻却规则 id", "status": "supported | contradicted | unclear | no_facts", "fact_ids": [], "rationale": "理由"}
+      "blocking_rule": {"rule_id": "阻却规则 id", "status": "no_facts", "fact_ids": [], "rationale": "理由"}
     }
   ],
   "non_defenses": [

@@ -27,12 +27,12 @@
       "actor": "行为主体",
       "actor_ids": ["P1"],
       "source_span": "原文逐字片段",
-      "certainty": "stated | uncertain"
+      "certainty": "stated"
     }
   ],
   "requests": ["用户提出的诉求或问题，原文复述"],
   "participants": [
-    {"id": "P1", "label": "原文主体称谓", "aliases": [], "source_span": "支持身份的原文逐字片段", "certainty": "stated | uncertain"}
+    {"id": "P1", "label": "原文主体称谓", "aliases": [], "source_span": "支持身份的原文逐字片段", "certainty": "stated"}
   ],
   "narrator_ids": []
 }

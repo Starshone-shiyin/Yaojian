@@ -37,6 +37,7 @@ def scenario(narrator="甲", performance="交付设备", third_party=False):
                               "fact_ids": ["F3"], "perspectives": [perspective]}]}
     mapping = map_json()
     mapping["perspective_used"] = deepcopy(perspective)
+    mapping["narrator_ids_used"] = facts["narrator_ids"].copy()
     mapping["elements"][2].update(status="unclear", fact_ids=["F4"], rationale="损失为未经核实的主张")
     mapping["elements"][3].update(status="unclear", fact_ids=["F4"], rationale="因果关系待核实")
     return question, facts, selected, [mapping]

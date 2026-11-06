@@ -96,7 +96,113 @@ launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
 the server resolves the repository root for cwd-relative config. External
 agents should treat graph judgments as suggestions and verify citations.
 
-## Current follow-up (2026-11-06): structured claim perspective checks
+## Current follow-up (2026-11-07): perspective contract and review repair
+
+Started on clean `feat/legal-reasoning-v2` at
+`725af42c11d1b9d0f612bacd5d8d5111374107af`. No paid evaluation is authorized
+for this repair turn. The previous owner's authorization covered the preceding
+experiment only, which is complete. This section supersedes the structural
+checker behavior described below, without changing legal rules or old results.
+
+### Evidence and actual causes
+
+The completed frozen-input experiment compared `8e9b08f` with `725af42`:
+6 synthetic scenarios × 3 repetitions × 2 versions, 36 mapping tasks / 38 chat
+calls. Fixed ordinary-case elements both 42/48; raised A 36/36 vs B 33/36;
+non-defense 12/12 vs 11/12; execution errors 0/18 vs 2/18; average mapping
+latency 11.95s vs 17.35s; estimated cached chat cost CNY 0.279 vs 0.475.
+Expected labels were engineering annotations, NOT independently human-reviewed
+legal gold. Extraction/selection were frozen; neither their accuracy nor positive
+defense recall was tested. Full local evidence: `reports/role_perspective_20261106/`.
+
+- Format: raw responses `0032`, `0033`, `0050` emitted conflict objects containing
+  issue/description/type/fact_ids, while ElementMapping required list[str]. The
+  prompt showed only an empty array; llm.complete_json sent only the first line
+  of ValidationError (no path or expected type). An initial r06 response was
+  malformed JSON; one retry then produced the same object-vs-string mismatch.
+- False alarms: perspective._binding compared the entire object, including
+  fact_ids and conduct_fact_ids. Three normal responses merely added loss fact
+  F4 without changing a participant or performance, yet failed the equality check.
+- Reasoning: r03 repeat 2 returned the correct direction but wrote “叙述者乙”
+  while narrator_ids was P1 (甲). Neither _binding nor the status summary checked
+  prose. The existing certainty guard warned about supported loss/causation based
+  only on uncertain F4, but was intentionally advisory; it did not fix the answer.
+
+### Minimal repair and compatibility
+
+- Keep one canonical generated conflict format: strings, with both empty and
+  nonempty examples. All JSON examples now validate against their Pydantic models.
+  Optional perspective/narrator fields explicitly mean unreported when omitted;
+  omitted conflict checks remain unchecked, not implicitly passed. No model can
+  supply the program's review/normalization markers to certify its own output.
+- ElementMapping narrowly normalizes the observed flat conflict-object shapes
+  into lossless JSON strings, retaining every key/value and recording private
+  format notes for the final report. No extraction of a guessed “main message”,
+  semantic repair, status rewriting or general dict-to-string coercion. Unknown
+  shapes still fail. Retry stays bounded to ONE: field paths/types are now sent,
+  with at most four compact errors and 6,000 characters of malformed prior output.
+  Failure after repair still raises, never returns a successful review result.
+- mapping_issues compares identity/relation fields separately from evidence.
+  Changed parties, creditor/debtor, conduct actor, third parties or certainty
+  still require review. Changed obligation wording is marked for review because
+  the program cannot establish semantic equivalence. Valid evidence expansion or
+  another registered fact with the same conduct actor does not itself change roles;
+  invented IDs, ungrounded sources and mismatched conduct actors still fail checks.
+  No fuzzy merging or automatic renumbering of facts/entities.
+- Clarify the legacy alleged_breacher_id name: it refers to the alleged conduct
+  actor in conduct_fact_ids, not an adjudicated liability bearer. Third-party
+  performance does not automatically change the contract debtor or respondent.
+- Reasons should cite participant IDs and facts. One optional narrator_ids_used
+  echo allows deterministic comparison with extraction. A wrong reported ID is
+  detectable; correct IDs plus wrong prose may remain UNDETECTED. No keyword
+  classifier or independent model reviewer was introduced.
+- ClaimAnalysis adds narrator_ids_used, reasoning_review_status (always required),
+  reasoning_review_reasons and format_notes. perspective_status=consistent means
+  structural only; reasoning is never automatically certified. Existing uncertain
+  fact warnings are also surfaced in review reasons without changing statuses.
+  MCP arguments, element fields, legal guards, ClaimSpec and scorer are unchanged;
+  strict JSON consumers must tolerate these additive claim fields. Old reports
+  parse with unreviewed defaults. No schema change to legal elements or defenses.
+- Alternatives considered: a second model audit increases latency/cost; per-element
+  role derivation introduces substantially more output/schema and approaches a
+  subsumption layer. Chosen: reuse existing references, one narrator echo and an
+  honest human-review marker. This reduces protocol and structural risks, but is
+  not a general solution to natural-language role drift.
+
+### Verification and next evaluation (not yet authorized)
+
+- Offline suite: **156 passed**, 38 added cases. Tests distinguish structural
+  pass, real conflict, false alarm prevention, residual undetected prose error,
+  and execution failure. Network/subprocess/held-out file access blocked. Existing
+  mutual-duty, narrator, third-party, ambiguous-identity, MCP and defense tests pass.
+- Offline replay of all 18 prior B final responses: 18 parse, including two
+  previously failed conflict-object responses; those still require role review.
+  All three F4-only false alarms disappear; the original malformed first response
+  still fails. Prior valid liability labels remain unchanged. r03's false narrator
+  statement is NOT automatically discovered: it is explicitly unreviewed, with
+  the uncertain-only judgment warning. This is replay, not a new live accuracy result.
+  Evidence: `reports/role_perspective_repair_20261107/replay.json`.
+- All three prompt message cache keys change (extraction only fixes example enum
+  literals). No cache deletion or new model stage; actual Token savings are unknown.
+  Prompt character deltas: extraction -24, selection +102, mapping +245 (characters,
+  NOT tokens). Known object shapes need no repair call; malformed JSON still may.
+- Proposed paid follow-up: A = `725af42`, B = this repair commit, same Flash model,
+  parameters, corpus, frozen facts and selection. Reuse six frozen scenarios and
+  add one selection-direction reversal inconsistent with an explicit request fact;
+  7 scenarios × 2 repetitions × 2 arms = 28 mapping tasks plus bounded retries.
+  Engineering annotations need independent human legal review before treating this
+  as legal acceptance; do not revise historical labels to fit predictions.
+  Historical-cost estimate CNY 1–2, proposed cap CNY 2; obtain separate permission.
+- Score positive conflicts and negative cases separately: TP/FP/FN/TN among
+  completed outputs, plus conservative rates counting failed tasks as unsuccessful,
+  with exceptions/repairs listed independently (never successful interceptions).
+  Report uncertainty handling separately from known conflict detection. Keep the
+  fixed-denominator legal labels, but separately manually review prose/narrator
+  correctness: required is not “detected”. Record calls/tokens/provider-cache usage,
+  list-price and cache-adjusted estimates, median/mean latency. Upstream accuracy
+  remains out of scope; a later natural dev evaluation must test it independently.
+
+## Previous follow-up (2026-11-06): structured claim perspective checks
 
 Started on clean `feat/legal-reasoning-v2` at
 `8e9b08fdc7925d2274677f4834b81f7bcedb1d5c`; that commit was HEAD, not an

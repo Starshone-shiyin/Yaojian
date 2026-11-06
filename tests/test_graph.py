@@ -95,6 +95,7 @@ def map_json():
     return {
         "perspective_used": perspective_json(),
         "perspective_conflicts": [],
+        "narrator_ids_used": ["P1"],
         "elements": [
             {"element_id": "contract_valid", "status": "supported", "fact_ids": ["F1"], "rationale": "已签约"},
             {"element_id": "breach", "status": "supported", "fact_ids": ["F2"], "rationale": "未交货"},

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, PrivateAttr, model_validator
 
 Status = Literal["supported", "contradicted", "unclear", "no_facts"]
 Certainty = Literal["stated", "uncertain"]
@@ -43,7 +44,7 @@ class ClaimPerspective(BaseModel):
     obligation: str = ""
     creditor_id: str | None = None
     debtor_id: str | None = None
-    alleged_breacher_id: str | None = None
+    alleged_breacher_id: str | None = None  # alleged conduct actor, NOT a liability finding
     third_party_ids: list[str] = []
     fact_ids: list[str] = []
     conduct_fact_ids: list[str] = []  # facts identifying the alleged actor, not element subsumption
@@ -104,6 +105,40 @@ class ElementMapping(BaseModel):
     open_questions: list[str] = []
     perspective_used: ClaimPerspective | None = None
     perspective_conflicts: list[str] = []
+    narrator_ids_used: list[str] | None = None  # null/omitted = not reported; [] = unknown
+    _format_notes: list[str] = PrivateAttr(default_factory=list)
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _normalize_conflict_objects(cls, data, handler):
+        """Losslessly encode only the observed conflict-object shape as text.
+
+        No inference, key selection or semantic repair: all keys/values survive.
+        Other type/JSON errors still fail validation and use the bounded retry.
+        Private notes cannot be supplied by the model and are not output fields.
+        """
+        notes = []
+        if isinstance(data, dict) and isinstance(data.get("perspective_conflicts"), list):
+            conflicts = []
+            for index, item in enumerate(data["perspective_conflicts"]):
+                allowed = {"issue", "description", "type", "fact_ids"}
+                if (isinstance(item, dict) and set(item) <= allowed
+                        and any(isinstance(item.get(k), str) and item[k].strip()
+                                for k in ("issue", "description"))
+                        and all(isinstance(v, str) if k != "fact_ids" else
+                                isinstance(v, list) and all(isinstance(f, str) for f in v)
+                                for k, v in item.items())):
+                    item = json.dumps(item, ensure_ascii=False, sort_keys=True)
+                    notes.append(f"perspective_conflicts[{index}]: object preserved as JSON string")
+                conflicts.append(item)
+            data = {**data, "perspective_conflicts": conflicts}
+        result = handler(data)
+        result._format_notes = notes
+        return result
+
+    @property
+    def format_notes(self) -> list[str]:
+        return self._format_notes.copy()
 
 
 class NormRef(BaseModel):
@@ -162,6 +197,11 @@ class ClaimAnalysis(BaseModel):
     perspective_used: ClaimPerspective | None = None
     perspective_status: Literal["consistent", "needs_review"] = "needs_review"
     perspective_issues: list[str] = []
+    narrator_ids_used: list[str] | None = None
+    # Structural consistency never certifies natural-language legal reasoning.
+    reasoning_review_status: Literal["required"] = "required"
+    reasoning_review_reasons: list[str] = ["自然语言主体指代及事实到法律判断的推理尚未经人工复核"]
+    format_notes: list[str] = []
     elements: list[ElementResult] = []
     quantum_constraints: list[ElementResult] = []
     defenses: list[DefenseResult] = []

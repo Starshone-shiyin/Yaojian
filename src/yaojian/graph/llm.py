@@ -21,6 +21,16 @@ _TIMEOUT = 120.0
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$")
 
 
+def _repair_error(exc: ValueError) -> str:
+    """Bounded, actionable paths/types; never echo inputs or a full schema."""
+    if isinstance(exc, ValidationError):
+        details = [{"path": ".".join(map(str, e["loc"])) or "$",
+                    "type": e["type"], "message": e["msg"][:200]}
+                   for e in exc.errors(include_input=False, include_url=False)[:4]]
+        return json.dumps(details, ensure_ascii=False)
+    return str(exc)[:300]
+
+
 class LLMClient:
     def __init__(self, settings: Settings | None = None,
                  client: httpx.Client | None = None) -> None:
@@ -85,8 +95,11 @@ class LLMClient:
         try:
             return model_cls.model_validate_json(_FENCE.sub("", content.strip()))
         except (ValidationError, ValueError) as e:
-            err = str(e).splitlines()[0][:300]
-            messages.append({"role": "assistant", "content": content})
+            err = _repair_error(e)
+            # The original prompt still supplies the full task. A huge malformed
+            # response (e.g. whitespace to the token cap) need not be sent again.
+            repair_content = content if len(content) <= 6000 else content[:6000] + "\n[错误输出已截断]"
+            messages.append({"role": "assistant", "content": repair_content})
             messages.append({
                 "role": "user",
                 "content": f"上次输出无法通过校验：{err}。请只输出符合要求的 JSON。",

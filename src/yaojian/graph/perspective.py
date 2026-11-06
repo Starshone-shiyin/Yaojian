@@ -72,19 +72,54 @@ def selection_issues(sc: SelectedClaim, extracted: ExtractedFacts,
 
 
 def _binding(p: ClaimPerspective) -> dict:
-    value = p.model_dump()
-    for key in ("fact_ids", "conduct_fact_ids", "third_party_ids"):
-        value[key] = sorted(set(value[key]))
+    # Evidence can expand or use another registered fact without changing roles.
+    # Its existence and conduct-actor links are checked separately below.
+    value = p.model_dump(exclude={"fact_ids", "conduct_fact_ids"})
+    value["third_party_ids"] = sorted(set(value["third_party_ids"]))
     return value
 
 
-def mapping_issues(sc: SelectedClaim, mapping: ElementMapping) -> list[str]:
+def mapping_issues(sc: SelectedClaim, mapping: ElementMapping,
+                   extracted: ExtractedFacts, facts: list[Fact]) -> list[str]:
     issues: list[str] = []
     if mapping.perspective_used is None:
         issues.append("要件映射未报告实际使用的主体视角（含旧格式输出）")
-    elif len(sc.perspectives) != 1 or _binding(mapping.perspective_used) != _binding(sc.perspectives[0]):
-        issues.append("要件映射使用的主体、给付义务或事实来源与选择阶段不一致")
+    else:
+        if len(sc.perspectives) != 1:
+            issues.append("要件映射在多个或缺失的候选方向中自行选择了主体视角")
+        else:
+            selected, used = _binding(sc.perspectives[0]), _binding(mapping.perspective_used)
+            for key in selected:
+                if selected[key] != used[key]:
+                    if key == "obligation":
+                        issues.append("给付义务表述发生变化，程序不能判定是否同义，需核查")
+                    else:
+                        issues.append(f"主体关系字段 {key} 与选择阶段不一致")
+        used_selection = sc.model_copy(update={"perspectives": [mapping.perspective_used]})
+        issues.extend(f"映射依据核查：{message}" for message in selection_issues(used_selection, extracted, facts))
+    if mapping.narrator_ids_used is not None and set(mapping.narrator_ids_used) != set(extracted.narrator_ids):
+        issues.append("映射报告的叙述者编号与事实抽取不一致")
     if "perspective_conflicts" not in mapping.model_fields_set:
         issues.append("要件映射未完成主体与事实冲突检查")
     issues.extend(f"模型报告主体冲突：{message}" for message in mapping.perspective_conflicts if message.strip())
     return issues
+
+
+def reasoning_review_reasons(mapping: ElementMapping, facts: list[Fact]) -> list[str]:
+    """Triage existing outputs, never certify prose or rewrite legal statuses."""
+    reasons = ["自然语言主体指代及事实到法律判断的推理尚未经人工复核；结构一致不代表论证正确"]
+    if mapping.narrator_ids_used is None:
+        reasons.append("映射未报告叙述者编号，无法进行该项结构核对")
+    elif not mapping.narrator_ids_used:
+        reasons.append("叙述者身份尚不明确，不得默认其为请求权人")
+    uncertain = {f.id for f in facts if f.certainty == "uncertain"}
+    judgments = list(mapping.elements) + list(mapping.quantum_constraints)
+    for d in mapping.defenses:
+        judgments.extend(d.elements + d.obligations)
+        if d.blocking_rule:
+            judgments.append(d.blocking_rule)
+    for j in judgments:
+        if j.status in ("supported", "contradicted") and j.fact_ids and set(j.fact_ids) <= uncertain:
+            key = getattr(j, "element_id", None) or j.rule_id
+            reasons.append(f"{key} 的确定性判断仅引用 uncertain 事实，需复核主张来源及佐证；未改写状态")
+    return reasons

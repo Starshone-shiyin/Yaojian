@@ -20,7 +20,7 @@ from ..config import Settings, get_settings
 from ..corpus.parser import int_to_chinese_numeral
 from ..retrieve import search
 from .llm import get_llm_client
-from .perspective import mapping_issues, prepare_participants, selection_issues
+from .perspective import mapping_issues, prepare_participants, reasoning_review_reasons, selection_issues
 from .schemas import (
     Analysis,
     BlockingRuleJudgment,
@@ -649,8 +649,9 @@ def analyze(question: str, use_cache: bool = True,
                   selection_json=sc.model_dump_json(),
                   perspective_issues=json.dumps(role_issues, ensure_ascii=False)),
             ElementMapping, use_cache=use_cache)
-        role_issues = list(dict.fromkeys(role_issues + mapping_issues(sc, mapping)))
+        role_issues = list(dict.fromkeys(role_issues + mapping_issues(sc, mapping, extracted, valid_facts)))
         warnings.extend(f"perspective/{sc.instance_id}: {issue}" for issue in role_issues)
+        warnings.extend(f"format/{sc.instance_id}: {note}" for note in mapping.format_notes)
         mapping = _validate_mapping(
             mapping, spec, valid_fact_ids, warnings, sc.claim_id,
             uncertain_fact_ids={f.id for f in valid_facts if f.certainty == "uncertain"})
@@ -736,6 +737,9 @@ def analyze(question: str, use_cache: bool = True,
             perspective_used=mapping.perspective_used,
             perspective_status="needs_review" if role_issues else "consistent",
             perspective_issues=role_issues,
+            narrator_ids_used=mapping.narrator_ids_used,
+            reasoning_review_reasons=reasoning_review_reasons(mapping, valid_facts),
+            format_notes=mapping.format_notes,
             elements=elements, quantum_constraints=quantum, defenses=defenses,
             non_defenses=nd_results,
             basis_norms=[resolve_norm(b) for b in spec.basis],
