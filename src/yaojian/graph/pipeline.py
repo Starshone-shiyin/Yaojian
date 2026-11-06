@@ -1,4 +1,4 @@
-"""要件图谱 v1 pipeline: facts → claim selection → element mapping → norms →
+"""要件图谱 pipeline: facts → claim selection → verified norms → element mapping →
 deterministic summary → graph JSON + Mermaid. Plain Python, no agent framework.
 
 v2 spec: claim `elements` are liability elements (all required);
@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 from qdrant_client import QdrantClient
@@ -65,25 +66,35 @@ def _norm_point_id(law_name: str, article_no: int) -> str:
     return norm_point_id(law_name, article_no)
 
 
-def _fetch_norm(client: QdrantClient, collection: str, ref: BasisRef) -> NormRef:
+def _fetch_norm(client: QdrantClient, collection: str, ref: BasisRef,
+                payload_cache: dict[str, dict] | None = None) -> NormRef:
+    """Read an exact configured article/paragraph; cache articles within one request."""
     pid = _norm_point_id(ref.law_name, ref.article_no)
-    recs = client.retrieve(collection_name=collection, ids=[pid], with_payload=True)
-    if not recs:
-        raise RuntimeError(
-            f"claim spec basis article missing from index: 《{ref.law_name}》"
-            f"第{ref.article_no}条 (point {pid}) — fix the claim config"
-        )
-    p = recs[0].payload or {}
+    if payload_cache is None:
+        payload_cache = {}
+    if pid not in payload_cache:
+        recs = client.retrieve(collection_name=collection, ids=[pid], with_payload=True)
+        if not recs or str(recs[0].id) != pid:
+            raise RuntimeError(
+                f"claim spec basis article missing from index: 《{ref.law_name}》"
+                f"第{ref.article_no}条 (point {pid}) — fix the claim config"
+            )
+        payload_cache[pid] = recs[0].payload or {}
+    p = payload_cache[pid]
     text = p.get("text", "")
     if ref.paragraph is not None:
         paras = p.get("paragraphs")
-        if not paras or not (1 <= ref.paragraph <= len(paras)):
+        if not isinstance(paras, list) or not (1 <= ref.paragraph <= len(paras)):
             raise RuntimeError(
                 f"claim spec basis paragraph out of range: 《{ref.law_name}》"
-                f"第{ref.article_no}条第{ref.paragraph}款 (paragraphs={len(paras) if paras else None}) "
+                f"第{ref.article_no}条第{ref.paragraph}款 "
                 "— fix the claim config"
             )
         text = paras[ref.paragraph - 1]
+    if not isinstance(text, str) or not text.strip():
+        raise RuntimeError(
+            f"claim spec basis text missing or empty: 《{ref.law_name}》"
+            f"{_article_label(ref.article_no, ref.paragraph)} (point {pid})")
     return NormRef(
         law_name=ref.law_name,
         article_no=ref.article_no,
@@ -102,34 +113,60 @@ def _fill(template: str, **kwargs: str) -> str:
     return out
 
 
-def _spec_for_llm(spec: ClaimSpec) -> str:
+def _spec_for_llm(spec: ClaimSpec, resolve_norm: Callable[[BasisRef], NormRef]) -> str:
+    """Bind every configured basis to verified text before calling the mapper.
+
+    IDs distinguish whole articles from paragraphs; roles remain reference-local
+    in the public results. Out-of-corpus authorities are not verified bases.
+    """
+    norms: dict[str, dict] = {}
+
+    def norm_ids(refs: list[BasisRef]) -> list[str]:
+        ids = []
+        for ref in refs:
+            norm = resolve_norm(ref)
+            nid = f"{norm.point_id}:{ref.paragraph if ref.paragraph is not None else 'all'}"
+            norms[nid] = {"norm_id": nid, **norm.model_dump(exclude={"role"})}
+            if nid not in ids:
+                ids.append(nid)
+        return ids
+
     d = {
         "id": spec.id,
         "label": spec.label,
+        "norm_ids": norm_ids(spec.basis),
         "elements": [
-            {"id": e.id, "label": e.label, "meaning": e.meaning}
+            {"id": e.id, "label": e.label, "meaning": e.meaning,
+             "norm_ids": norm_ids(e.basis)}
             for e in spec.elements
         ],
         "quantum_constraints": [
-            {"id": e.id, "label": e.label, "meaning": e.meaning}
+            {"id": e.id, "label": e.label, "meaning": e.meaning,
+             "norm_ids": norm_ids(e.basis)}
             for e in spec.quantum_constraints
         ],
         "defenses": [
             {
                 "id": df.id, "label": df.label, "kind": df.kind,
-                "elements": [{"id": de.id, "label": de.label} for de in df.elements],
-                "obligations": [{"id": o.id, "label": o.label} for o in df.obligations],
-                **({"blocking_rule": {"id": df.blocking_rule.id, "label": df.blocking_rule.label}}
+                "norm_ids": norm_ids(df.basis),
+                "elements": [{"id": de.id, "label": de.label,
+                              "norm_ids": norm_ids(de.basis)} for de in df.elements],
+                "obligations": [{"id": o.id, "label": o.label,
+                                 "norm_ids": norm_ids(o.basis)} for o in df.obligations],
+                **({"blocking_rule": {"id": df.blocking_rule.id, "label": df.blocking_rule.label,
+                                      "norm_ids": norm_ids([df.blocking_rule.basis])}}
                    if df.blocking_rule else {}),
                 "effect": df.effect,
             }
             for df in spec.defenses
         ],
         "non_defenses": [
-            {"id": nd.id, "label": nd.label, "trigger_hint": nd.trigger_hint}
+            {"id": nd.id, "label": nd.label, "trigger_hint": nd.trigger_hint,
+             "norm_ids": norm_ids([nd.basis])}
             for nd in spec.non_defenses
         ],
     }
+    d["verified_norms"] = list(norms.values())
     return json.dumps(d, ensure_ascii=False, indent=1)
 
 
@@ -576,24 +613,36 @@ def analyze(question: str, use_cache: bool = True,
             warnings.append(f"selection/{sc.claim_id}: removed unknown fact ids {bad}")
         chosen.append(sc)
 
-    # --- c. map elements per claim ---
+    # --- c. verify ALL selected claims' configured norms before any mapping ---
+    # Request-local article cache is shared across claims, paragraphs and report
+    # assembly. No global cache: a later request must recheck the current corpus.
+    norm_payloads: dict[str, dict] = {}
+
+    def resolve_norm(ref: BasisRef) -> NormRef:
+        return _fetch_norm(client, settings.collection, ref, norm_payloads)
+
+    grounded_specs = {
+        sc.claim_id: _spec_for_llm(specs[sc.claim_id], resolve_norm) for sc in chosen
+    }
+
+    # --- d. map elements using verified norms, definitions and facts ---
     analyses: list[ClaimAnalysis] = []
     for sc in chosen:
         spec = specs[sc.claim_id]
         mapping: ElementMapping = llm.complete_json(
-            _fill(_prompt("map_elements.md"), claim_json=_spec_for_llm(spec), facts_json=facts_json),
+            _fill(_prompt("map_elements.md"), claim_json=grounded_specs[sc.claim_id], facts_json=facts_json),
             ElementMapping, use_cache=use_cache)
         mapping = _validate_mapping(
             mapping, spec, valid_fact_ids, warnings, sc.claim_id,
             uncertain_fact_ids={f.id for f in valid_facts if f.certainty == "uncertain"})
 
-        # --- d. norms ---
+        # Reuse the same verified corpus payloads in the unchanged output schema.
         spec_ej = {j.element_id: j for j in mapping.elements}
         elements = [
             ElementResult(
                 element_id=es.id, label=es.label, status=spec_ej[es.id].status,
                 fact_ids=spec_ej[es.id].fact_ids, rationale=spec_ej[es.id].rationale,
-                norms=[_fetch_norm(client, settings.collection, b) for b in es.basis],
+                norms=[resolve_norm(b) for b in es.basis],
                 burden=es.burden, missing_from_llm=spec_ej[es.id].missing_from_llm,
             )
             for es in spec.elements
@@ -603,7 +652,7 @@ def analyze(question: str, use_cache: bool = True,
             ElementResult(
                 element_id=es.id, label=es.label, status=spec_qj[es.id].status,
                 fact_ids=spec_qj[es.id].fact_ids, rationale=spec_qj[es.id].rationale,
-                norms=[_fetch_norm(client, settings.collection, b) for b in es.basis],
+                norms=[resolve_norm(b) for b in es.basis],
                 burden=es.burden, missing_from_llm=spec_qj[es.id].missing_from_llm,
             )
             for es in spec.quantum_constraints
@@ -617,7 +666,7 @@ def analyze(question: str, use_cache: bool = True,
                 ElementResult(
                     element_id=de.id, label=de.label, status=dej[de.id].status,
                     fact_ids=dej[de.id].fact_ids, rationale=dej[de.id].rationale,
-                    norms=[_fetch_norm(client, settings.collection, b) for b in de.basis],
+                    norms=[resolve_norm(b) for b in de.basis],
                     burden=de.burden, missing_from_llm=dej[de.id].missing_from_llm,
                 )
                 for de in ds.elements
@@ -627,7 +676,7 @@ def analyze(question: str, use_cache: bool = True,
                 ElementResult(
                     element_id=o.id, label=o.label, status=obj[o.id].status,
                     fact_ids=obj[o.id].fact_ids, rationale=obj[o.id].rationale,
-                    norms=[_fetch_norm(client, settings.collection, b) for b in o.basis],
+                    norms=[resolve_norm(b) for b in o.basis],
                     burden=o.burden, effect_if_unmet=o.effect_if_unmet,
                     missing_from_llm=obj[o.id].missing_from_llm,
                 )
@@ -640,7 +689,7 @@ def analyze(question: str, use_cache: bool = True,
                 br_result = ElementResult(
                     element_id=ds.blocking_rule.id, label=ds.blocking_rule.label,
                     status=brj.status, fact_ids=brj.fact_ids, rationale=brj.rationale,
-                    norms=[_fetch_norm(client, settings.collection, ds.blocking_rule.basis)],
+                    norms=[resolve_norm(ds.blocking_rule.basis)],
                     burden=ds.blocking_rule.burden, missing_from_llm=brj.missing_from_llm,
                 )
             dres = DefenseResult(
@@ -658,7 +707,7 @@ def analyze(question: str, use_cache: bool = True,
             nd_results.append(NonDefenseResult(
                 non_defense_id=nd.id, label=nd.label, triggered=nj.triggered,
                 fact_ids=nj.fact_ids, rationale=nj.rationale, note=nd.note,
-                norms=[_fetch_norm(client, settings.collection, nd.basis)] if nj.triggered else [],
+                norms=[resolve_norm(nd.basis)] if nj.triggered else [],
                 missing_from_llm=nj.missing_from_llm,
             ))
         ca = ClaimAnalysis(
@@ -666,7 +715,7 @@ def analyze(question: str, use_cache: bool = True,
             selection_reason=sc.reason, selection_fact_ids=sc.fact_ids,
             elements=elements, quantum_constraints=quantum, defenses=defenses,
             non_defenses=nd_results,
-            basis_norms=[_fetch_norm(client, settings.collection, b) for b in spec.basis],
+            basis_norms=[resolve_norm(b) for b in spec.basis],
             open_questions=mapping.open_questions,
         )
         ca.summary = _claim_summary(ca.elements)

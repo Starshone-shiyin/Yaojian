@@ -96,7 +96,48 @@ launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
 the server resolves the repository root for cwd-relative config. External
 agents should treat graph judgments as suggestions and verify citations.
 
-## Current experiment baseline (2026-11-06): legal-reasoning-v2
+## Current implementation (2026-11-06): norm-grounded element mapping
+
+Implemented on `feat/legal-reasoning-v2`, following baseline commit `0ebf658`.
+This section supersedes the baseline's not-yet-implemented execution notes;
+historical results and evaluation restrictions below remain in force.
+
+- Actual path: extract/validate facts → select claims → fetch and validate ALL
+  configured bases of selected claims → LLM element mapping → existing guards
+  and summaries → related retrieval → unchanged JSON/Mermaid output.
+- Mapping input now includes `verified_norms` (text, corpus point ID, article/
+  paragraph metadata and stable `norm_id`) and `norm_ids` on the claim, elements,
+  quantum constraints, defenses, obligations, blocking rules and non-defenses.
+  Definitions and validated facts remain in the same prompt. This changes model
+  input and execution order, not display order. Out-of-corpus authorities are
+  not treated as verified bases.
+- A request-local article payload cache shares reads across repeated references,
+  whole-article/paragraph references and report assembly. Every new analysis
+  rechecks the corpus, even when LLM caching is enabled. Missing article, wrong
+  returned point ID, missing/invalid paragraph or blank/non-string required text
+  raises before ANY selected claim's mapping; there is no memory-based fallback.
+  All configured bases are required, including defenses not yet judged raised.
+- `map_elements.md` instructs the model to read linked norms before judgment.
+  Its existing legal rules and output format remain. ClaimSpec, public Pydantic
+  schemas, fact structure, defense guards, MCP API and evaluation contract are
+  unchanged. No subsumption fields, UI changes or additional claim types.
+- LLM cache keys already include complete messages: new mapping prompts do not
+  hit old mapping entries; changes to verified text also change the key. Fact
+  extraction/selection caches are unaffected. No cache files are deleted.
+- Offline validation: **82 passed** (66 existing + 16 added parameterized test
+  cases), with external connections/subprocesses and heldout-file opens blocked.
+  MockTransport captures the actual chat request and asserts that every linked
+  norm's exact text, definitions and facts are present before judgment. Tests
+  also cover call ordering, deduplication, per-request revalidation, changed-text
+  cache invalidation, missing/unusable bases, no selected claim and MCP round-trip.
+- This proves context delivery, not that the model correctly applies the norms.
+  No live dev/held-out run, cost measurement or accuracy claim was made. Mapping
+  prompts are longer; token cost/latency and legal accuracy need later authorized
+  dev evaluation. Corpus presence does not establish current legal validity.
+  Explicit subsumption and integrated conclusion consistency remain future work;
+  the held-out loader caveat and owner-review/freeze requirements below still apply.
+
+## Experiment creation baseline (2026-11-06): legal-reasoning-v2
 
 This section supersedes the older NEXT TASK plan below and stale future-tense
 held-out/draft instructions in the historical notes. This task establishes a
@@ -114,7 +155,7 @@ branch baseline only; no pipeline, schema, prompt, ClaimSpec, model or data chan
 
 ### Actual execution and interfaces (verified from code)
 
-`src/yaojian/graph/pipeline.py:analyze` currently executes:
+At baseline commit `0ebf658`, `src/yaojian/graph/pipeline.py:analyze` executed:
 fact extraction → source-span validation → claim selection → per-claim LLM
 element mapping (including defenses/obligations/blocking rules/non-defenses)
 → post-validation/guards → fetch configured corpus norms → deterministic
@@ -180,9 +221,9 @@ Norm-driven reasoning is therefore not yet connected.
   recall, errors/warnings, and execution cost. Historical tags/data/reports
   remain intact; unresolved burden assignments still need owner confirmation.
 
-### Next development scope (not implemented)
+### Development scope recorded at baseline creation
 
-Recommended first independent implementation commit: resolve ClaimSpec-sourced
+First implementation commit (now completed as described above): resolve ClaimSpec-sourced
 norms against the corpus before element mapping and inject verified text with
 stable element/norm identifiers into the mapping input. Add mocked tests proving
 fetch-before-mapping order, exact text delivery, and missing-norm failure before

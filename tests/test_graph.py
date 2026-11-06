@@ -145,6 +145,174 @@ def run_analyze(monkeypatch, outputs=None):
     return analyze(QUESTION, llm=llm, client=FakeQdrant(), specs=SPECS), llm
 
 
+def test_grounded_mapping_http_input_order_reuse_and_cache(tmp_path, monkeypatch):
+    """Inspect the actual chat payload, not a report or a constructed helper value."""
+    monkeypatch.chdir(tmp_path)
+    events, prompts = [], []
+
+    class Corpus(FakeQdrant):
+        revision = "A"
+
+        def retrieve(self, **kwargs):
+            events.append(("norm", kwargs["ids"][0]))
+            records = super().retrieve(**kwargs)
+            for r in records:
+                r.payload["text"] = f"verified-{self.revision}-{r.id}"
+                r.payload["paragraphs"] = [f"paragraph-{self.revision}-{r.id}-{i}" for i in (1, 2)]
+            return records
+
+    corpus = Corpus()
+
+    def handler(request):
+        prompt = json.loads(request.content)["messages"][0]["content"]
+        if "请求权清单" in prompt:
+            events.append(("selection", None))
+            output = select_json()
+        elif "请求权配置" in prompt:
+            events.append(("mapping", None))
+            prompts.append(prompt)
+            config_text, facts_text = prompt.split("## 请求权配置\n", 1)[1].split("\n\n## 事实\n", 1)
+            config = json.loads(config_text)
+            norms = {n["norm_id"]: n for n in config["verified_norms"]}
+            assert len(norms) == len(config["verified_norms"])
+            assert json.loads(facts_text)["facts"][0]["id"] == "F1"
+            assert config["elements"][0]["meaning"] == SPEC.elements[0].meaning
+
+            def check(item, refs):
+                expected = [f"{pipe._norm_point_id(r.law_name, r.article_no)}:"
+                            f"{r.paragraph if r.paragraph is not None else 'all'}" for r in refs]
+                assert item["norm_ids"] == list(dict.fromkeys(expected))
+                for ref, nid in zip(refs, expected):
+                    n = norms[nid]
+                    assert n["paragraph"] == ref.paragraph
+                    assert n["text"] == (
+                        f"verified-{corpus.revision}-{n['point_id']}" if ref.paragraph is None
+                        else f"paragraph-{corpus.revision}-{n['point_id']}-{ref.paragraph}")
+
+            check(config, SPEC.basis)
+            for group in ("elements", "quantum_constraints"):
+                for item, spec_item in zip(config[group], getattr(SPEC, group)):
+                    check(item, spec_item.basis)
+            for item, defense in zip(config["defenses"], SPEC.defenses):
+                check(item, defense.basis)
+                for group in ("elements", "obligations"):
+                    for sub, spec_sub in zip(item[group], getattr(defense, group)):
+                        check(sub, spec_sub.basis)
+                if defense.blocking_rule:
+                    check(item["blocking_rule"], [defense.blocking_rule.basis])
+            for item, nd in zip(config["non_defenses"], SPEC.non_defenses):
+                check(item, [nd.basis])
+            output = map_json()
+        else:
+            events.append(("facts", None))
+            output = facts_json()
+        return httpx.Response(200, json={"choices": [{"message": {
+            "content": json.dumps(output, ensure_ascii=False)}}]})
+
+    settings = SimpleNamespace(llm_model="mock", llm_temperature=0.0, collection="test")
+    with httpx.Client(transport=httpx.MockTransport(handler), base_url="https://mock/v1") as http:
+        llm = LLMClient(settings=settings, client=http)
+        monkeypatch.setattr(pipe, "search", lambda *a, **kw: events.append(("search", None)) or [])
+        result = analyze(QUESTION, settings=settings, specs=SPECS, client=corpus, llm=llm)
+        names = [e[0] for e in events]
+        assert names[:2] == ["facts", "selection"]
+        assert set(names[2:-2]) == {"norm"}
+        assert names[-2:] == ["mapping", "search"]
+        fetched = [pid for kind, pid in events if kind == "norm"]
+        assert len(fetched) == len(set(fetched))  # whole/paragraph/report references share reads
+        assert result.selected_claims[0].basis_norms[0].role == SPEC.basis[0].role
+        assert result.selected_claims[0].basis_norms[0].text.startswith("verified-A-")
+
+        events.clear()
+        analyze(QUESTION, settings=settings, specs=SPECS, client=corpus, llm=llm)
+        assert len(prompts) == 1  # identical grounded input hits the LLM cache
+        assert len([e for e in events if e[0] == "norm"]) == len(fetched)  # reverify per request
+        corpus.revision = "B"
+        analyze(QUESTION, settings=settings, specs=SPECS, client=corpus, llm=llm)
+        assert len(prompts) == 2 and prompts[0] != prompts[1]  # changed text invalidates cache
+
+
+@pytest.mark.parametrize("location", [
+    "claim", "element", "quantum", "defense", "defense_element",
+    "obligation", "blocking", "non_defense",
+])
+def test_missing_required_norm_fails_before_mapping(monkeypatch, location):
+    spec = SPEC.model_copy(deep=True)
+    missing = BasisRef(law_name="测试规范", article_no=99999)
+    targets = {
+        "claim": spec, "element": spec.elements[0],
+        "quantum": spec.quantum_constraints[0], "defense": spec.defenses[0],
+        "defense_element": spec.defenses[0].elements[0],
+        "obligation": spec.defenses[0].obligations[0],
+        "blocking": spec.defenses[0].blocking_rule, "non_defense": spec.non_defenses[0],
+    }
+    targets[location].basis = missing if location in ("blocking", "non_defense") else [missing]
+
+    class Corpus(FakeQdrant):
+        def retrieve(self, **kwargs):
+            if kwargs["ids"] == [pipe._norm_point_id(missing.law_name, missing.article_no)]:
+                return []
+            return super().retrieve(**kwargs)
+
+    llm = FakeLLM({"facts": facts_json(), "select": select_json()})
+    monkeypatch.setattr(pipe, "search", lambda *a, **kw: pytest.fail("retrieval after missing norm"))
+    with pytest.raises(RuntimeError, match="article missing from index"):
+        analyze(QUESTION, llm=llm, client=Corpus(), specs={spec.id: spec})
+    assert len(llm.calls) == 2  # extraction + selection only, including unraised defense bases
+
+
+@pytest.mark.parametrize("payload,paragraph,error", [
+    ({"text": " "}, None, "text missing or empty"),
+    ({"text": None}, None, "text missing or empty"),
+    ({"text": "whole", "paragraphs": [" "]}, 1, "text missing or empty"),
+    ({"text": "whole", "paragraphs": ["one"]}, 2, "paragraph out of range"),
+    ({"text": "whole", "paragraphs": "malformed"}, 1, "paragraph out of range"),
+])
+def test_unusable_norm_text_fails_before_mapping(monkeypatch, payload, paragraph, error):
+    spec = SPEC.model_copy(deep=True)
+    spec.basis[0].paragraph = paragraph
+    class Corpus:
+        def retrieve(self, **kwargs):
+            return [SimpleNamespace(id=kwargs["ids"][0], payload=payload)]
+
+    llm = FakeLLM({"facts": facts_json(), "select": select_json()})
+    monkeypatch.setattr(pipe, "search", lambda *a, **kw: pytest.fail("unexpected retrieval"))
+    with pytest.raises(RuntimeError, match=error):
+        analyze(QUESTION, llm=llm, client=Corpus(), specs={spec.id: spec})
+    assert len(llm.calls) == 2
+
+
+def test_no_selected_claim_does_not_fetch_configured_norms(monkeypatch):
+    class Corpus:
+        def retrieve(self, **kwargs):
+            pytest.fail("no selected claim needs a configured norm")
+
+    llm = FakeLLM({"facts": facts_json(), "select": {"selected": []}})
+    monkeypatch.setattr(pipe, "search", lambda *a, **kw: [])
+    result = analyze(QUESTION, llm=llm, client=Corpus(), specs=SPECS)
+    assert result.selected_claims == [] and len(llm.calls) == 2
+
+
+def test_grounded_analysis_mcp_contract_unchanged(monkeypatch):
+    from yaojian.graph.schemas import Analysis
+    from yaojian.mcp_server import analyze_claim
+
+    result, _ = run_analyze(monkeypatch)
+    def wrapped(narrative, use_cache=True):
+        assert narrative == QUESTION and use_cache is False
+        return result
+    monkeypatch.setattr(pipe, "analyze", wrapped)
+    out = analyze_claim(QUESTION, use_cache=False)
+    assert set(out) == {"question", "facts", "requests", "selected_claims",
+                        "uncovered_requests", "related_norms", "warnings", "graph",
+                        "mermaid", "disclaimer"}
+    out.pop("disclaimer")
+    assert Analysis.model_validate(out).model_dump() == result.model_dump()
+    assert set(out["selected_claims"][0]["elements"][0]) == {
+        "element_id", "label", "status", "fact_ids", "rationale", "norms",
+        "burden", "effect_if_unmet", "missing_from_llm"}
+
+
 def test_span_validation_excludes_invalid(monkeypatch):
     a, _ = run_analyze(monkeypatch)
     f3 = [f for f in a.facts if f.id == "F3"][0]
