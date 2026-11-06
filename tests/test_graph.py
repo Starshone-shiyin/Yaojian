@@ -61,10 +61,15 @@ def test_fetch_norm_paragraph():
 
 def facts_json():
     return {
+        "participants": [
+            {"id": "P1", "label": "我们", "source_span": "我们", "certainty": "stated"},
+            {"id": "P2", "label": "对方", "source_span": "对方", "certainty": "stated"},
+        ],
+        "narrator_ids": ["P1"],
         "facts": [
-            {"id": "F1", "statement": "双方签了合同", "actor": "我们",
+            {"id": "F1", "statement": "双方签了合同", "actor": "我们", "actor_ids": ["P1"],
              "source_span": "签了合同", "certainty": "stated"},
-            {"id": "F2", "statement": "对方没交货", "actor": "对方",
+            {"id": "F2", "statement": "对方没交货", "actor": "对方", "actor_ids": ["P2"],
              "source_span": "对方 没交货", "certainty": "stated"},
             {"id": "F3", "statement": "损失五万元", "actor": "我们",
              "source_span": "不存在的片段", "certainty": "stated"},
@@ -73,14 +78,23 @@ def facts_json():
     }
 
 
+def perspective_json():
+    return {"claimant_id": "P1", "respondent_id": "P2", "obligation": "交货",
+            "creditor_id": "P1", "debtor_id": "P2", "alleged_breacher_id": "P2",
+            "third_party_ids": [], "fact_ids": ["F1", "F2"], "conduct_fact_ids": ["F2"],
+            "certainty": "stated"}
+
+
 def select_json():
     return {"selected": [{"claim_id": "contract_damages", "reason": "违约赔偿",
-                          "fact_ids": ["F1", "F99"]}],
+                          "fact_ids": ["F1", "F99"], "perspectives": [perspective_json()]}],
             "uncovered_requests": []}
 
 
 def map_json():
     return {
+        "perspective_used": perspective_json(),
+        "perspective_conflicts": [],
         "elements": [
             {"element_id": "contract_valid", "status": "supported", "fact_ids": ["F1"], "rationale": "已签约"},
             {"element_id": "breach", "status": "supported", "fact_ids": ["F2"], "rationale": "未交货"},
@@ -293,7 +307,7 @@ def test_no_selected_claim_does_not_fetch_configured_norms(monkeypatch):
     assert result.selected_claims == [] and len(llm.calls) == 2
 
 
-def test_grounded_analysis_mcp_contract_unchanged(monkeypatch):
+def test_grounded_analysis_mcp_contract_additive(monkeypatch):
     from yaojian.graph.schemas import Analysis
     from yaojian.mcp_server import analyze_claim
 
@@ -305,7 +319,7 @@ def test_grounded_analysis_mcp_contract_unchanged(monkeypatch):
     out = analyze_claim(QUESTION, use_cache=False)
     assert set(out) == {"question", "facts", "requests", "selected_claims",
                         "uncovered_requests", "related_norms", "warnings", "graph",
-                        "mermaid", "disclaimer"}
+                        "mermaid", "disclaimer", "participants", "narrator_ids"}
     out.pop("disclaimer")
     assert Analysis.model_validate(out).model_dump() == result.model_dump()
     assert set(out["selected_claims"][0]["elements"][0]) == {
@@ -345,8 +359,9 @@ def test_mapping_receives_selected_claim_direction(monkeypatch, narrator, reason
         else:
             assert len(seen) == 3  # no additional role-resolution model call
             context = json.loads(prompt.split(
-                "## 已选择的请求权（方向提示，不是事实证据）\n", 1)[1].split("\n\n## 请求权配置", 1)[0])
-            assert context == {"claim_id": SPEC.id, "reason": reason or "", "fact_ids": ["F1"]}
+                "## 已选择的请求权（方向提示，不是事实证据）\n", 1)[1].split("\n\n## 程序发现", 1)[0])
+            assert context == {"claim_id": SPEC.id, "reason": reason or "", "fact_ids": ["F1"],
+                               "perspectives": [], "instance_id": SPEC.id}
             assert "UNRELATED_DIRECTION" not in prompt
             assert "{selection_json}" not in prompt
             facts = json.loads(prompt.split("\n\n## 事实\n", 1)[1])

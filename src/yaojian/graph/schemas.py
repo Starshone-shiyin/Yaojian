@@ -10,10 +10,20 @@ Status = Literal["supported", "contradicted", "unclear", "no_facts"]
 Certainty = Literal["stated", "uncertain"]
 
 
+class Participant(BaseModel):
+    """Request-local identity proposed by extraction, not an adjudicated fact."""
+    id: str
+    label: str
+    aliases: list[str] = []
+    source_span: str
+    certainty: Certainty = "uncertain"
+
+
 class Fact(BaseModel):
     id: str
     statement: str
     actor: str | None = None
+    actor_ids: list[str] = []  # candidate identities; empty means unidentified
     source_span: str
     certainty: Certainty = "stated"
     span_valid: bool = True  # set by post-validation
@@ -22,12 +32,30 @@ class Fact(BaseModel):
 class ExtractedFacts(BaseModel):
     facts: list[Fact]
     requests: list[str] = []
+    participants: list[Participant] = []
+    narrator_ids: list[str] = []  # candidates, never implicitly the claimant
+
+
+class ClaimPerspective(BaseModel):
+    """One candidate direction and the specific performance it concerns."""
+    claimant_id: str | None = None
+    respondent_id: str | None = None
+    obligation: str = ""
+    creditor_id: str | None = None
+    debtor_id: str | None = None
+    alleged_breacher_id: str | None = None
+    third_party_ids: list[str] = []
+    fact_ids: list[str] = []
+    conduct_fact_ids: list[str] = []  # facts identifying the alleged actor, not element subsumption
+    certainty: Certainty = "uncertain"
 
 
 class SelectedClaim(BaseModel):
     claim_id: str
     reason: str = ""
     fact_ids: list[str] = []
+    perspectives: list[ClaimPerspective] = []
+    instance_id: str = ""  # assigned by pipeline, not trusted from the model
 
 
 class ClaimSelection(BaseModel):
@@ -74,6 +102,8 @@ class ElementMapping(BaseModel):
     defenses: list[DefenseJudgment] = []
     non_defenses: list[NonDefenseJudgment] = []
     open_questions: list[str] = []
+    perspective_used: ClaimPerspective | None = None
+    perspective_conflicts: list[str] = []
 
 
 class NormRef(BaseModel):
@@ -127,6 +157,11 @@ class ClaimAnalysis(BaseModel):
     label: str
     selection_reason: str = ""
     selection_fact_ids: list[str] = []
+    instance_id: str = ""
+    perspectives: list[ClaimPerspective] = []
+    perspective_used: ClaimPerspective | None = None
+    perspective_status: Literal["consistent", "needs_review"] = "needs_review"
+    perspective_issues: list[str] = []
     elements: list[ElementResult] = []
     quantum_constraints: list[ElementResult] = []
     defenses: list[DefenseResult] = []
@@ -155,6 +190,8 @@ class GraphEdge(BaseModel):
 class Analysis(BaseModel):
     question: str
     facts: list[Fact]
+    participants: list[Participant] = []
+    narrator_ids: list[str] = []
     requests: list[str] = []
     selected_claims: list[ClaimAnalysis] = []
     uncovered_requests: list[str] = []

@@ -96,7 +96,69 @@ launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
 the server resolves the repository root for cwd-relative config. External
 agents should treat graph judgments as suggestions and verify citations.
 
-## Current follow-up (2026-11-06): claim-relative role perspective
+## Current follow-up (2026-11-06): structured claim perspective checks
+
+Started on clean `feat/legal-reasoning-v2` at
+`8e9b08fdc7925d2274677f4834b81f7bcedb1d5c`; that commit was HEAD, not an
+unmerged fix elsewhere. Its changes were selection reason delivery to the
+mapper, role instructions in two prompts, four offline tests and this handoff;
+it added no structured identities or cross-stage role validation. Local
+`reports/w14_role_fix_20261106/manifest.json` attributes the subsequent three
+fresh w14 runs to that exact commit: each scored elements 4/4, with breach
+supported and loss/causation unclear. This small historical result does not
+establish general identity consistency or validate the new changes below.
+
+- Existing extraction now emits request-local participants (IDs, names/aliases,
+  verbatim source, identity certainty), fact actor ID candidates, and narrator
+  candidates separately. No automatic narrator-to-claimant assignment or alias
+  matching classifier. Invalid participant sources/duplicate IDs are excluded;
+  unresolved actor references require review. Duplicate fact IDs fail explicitly.
+- Existing selection now emits candidate `ClaimPerspective` objects per claim:
+  claimant/respondent, specific performance and its creditor/debtor, alleged
+  actor, third parties, source fact IDs and certainty. `conduct_fact_ids` links
+  the alleged actor to extracted behavior facts, not to element subsumption.
+  Unknown roles and multiple interpretations survive without forced resolution.
+- Before mapping, validate identities, role sources and conduct actor references;
+  pass the same facts/participants, candidates, validation issues and verified
+  norms. Mapping reports its actual `perspective_used` and explicit conflicts.
+  A mismatch in parties, performance, sources or certainty, a missing report,
+  uncertain direction, or a reported fact conflict marks `needs_review`.
+  Both claim and defense aggregate summaries become `待核查主体视角`; original
+  element/raised/triggered labels and existing legal guards remain intact.
+- This is a real structural check: downstream agreement cannot mask disagreement
+  with a conduct fact's actor ID. It does NOT verify semantic coreference,
+  prove that the cited fact entails the role, or detect a rationale that silently
+  changes roles while reporting the correct structured binding. `consistent`
+  means structurally consistent, not legally verified. Human review remains.
+- Additive public JSON fields: Analysis participants/narrator_ids, Fact actor_ids,
+  ClaimAnalysis instance/perspective/review fields. Legacy JSON parses with
+  empty/unresolved defaults; legacy model outputs cannot bypass the live summary
+  gate. Strict consumers rejecting unknown keys need updating. MCP arguments,
+  ClaimSpec, legal status values and scoring contract are unchanged. Distinct
+  directions of the same claim type get separate graph instance IDs. Existing
+  graph_eval scores only the first matching claim type, not multiple directions
+  or perspective consistency; report those separately, never infer reliability
+  from an unchanged element score.
+- All three prompts changed, so all three stages get new message-cache keys;
+  no cache deletion, norm-cache change or extra LLM stage. No paid calls,
+  held-out reads/runs, database/corpus/gold changes, dependency changes or UI
+  rewrite. No explicit subsumption, GraphRAG, Harness or new claim type.
+- Offline suite: **118 passed** (32 new synthetic/HTTP-mocked scenarios plus
+  existing 86). Network/subprocess and heldout-file reads blocked. Coverage:
+  either narrator, admitted conduct, three-domain mirrors, mutual obligations
+  and opposing requests, third-party actor distinct from debtor, unknown and
+  alternative identities, aliases, upstream/downstream conflicts, invalid
+  provenance, summary gating, legacy parsing and unchanged element/MCP fields.
+- Next: separately authorize frozen-input dev evaluation. Human-review and
+  freeze the new identity/direction annotations before comparing mapping outputs;
+  preserve fact certainty and existing gold. Track role conflicts, review-gate
+  coverage/false alarms and semantic role errors separately from graph_eval.
+  An initial 6-scenario × 3-repeat × 2-version test needs 36 mapping calls
+  plus preflight/retries; historical cost extrapolation roughly CNY 1–3, not a
+  current provider quote. No authorization for this new paid phase yet. Existing
+  held-out exhaustion/freeze/owner-review restrictions below remain unchanged.
+
+## Previous follow-up (2026-11-06): claim-relative role prompt/context
 
 Owner confirmed that request direction, not the narrator's identity, defines
 claimant/respondent. A respondent can narrate the case while the pipeline

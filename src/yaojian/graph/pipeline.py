@@ -20,6 +20,7 @@ from ..config import Settings, get_settings
 from ..corpus.parser import int_to_chinese_numeral
 from ..retrieve import search
 from .llm import get_llm_client
+from .perspective import mapping_issues, prepare_participants, selection_issues
 from .schemas import (
     Analysis,
     BlockingRuleJudgment,
@@ -446,47 +447,47 @@ def _mermaid(analysis: Analysis) -> str:
         lines.append(f'    {f.id}["{esc(trunc(f.statement))}"]')
         cls[f.id] = "fact"
     for ca in analysis.selected_claims:
-        cid = f"C_{ca.claim_id}"
+        cid = f"C_{ca.instance_id or ca.claim_id}"
         lines.append(f'    {cid}["{esc(ca.label)}\\n{ca.summary}"]')
         for n in ca.basis_norms:
-            nid = f"N_{ca.claim_id}_{n.article_no}_{n.paragraph or 0}"
+            nid = f"N_{ca.instance_id or ca.claim_id}_{n.article_no}_{n.paragraph or 0}"
             lines.append(f'    {nid}["《{esc(n.law_name)}》{esc(n.article_label)}"]')
             cls[nid] = "norm"
             lines.append(f"    {cid} -->|依据| {nid}")
         for e in ca.elements:
-            eid = f"E_{ca.claim_id}_{e.element_id}"
+            eid = f"E_{ca.instance_id or ca.claim_id}_{e.element_id}"
             emit_status_node(eid, e.label, e.status)
             lines.append(f"    {cid} -->|要件| {eid}")
             emit_fact_edges(e, eid)
         for e in ca.quantum_constraints:
-            qid = f"Q_{ca.claim_id}_{e.element_id}"
+            qid = f"Q_{ca.instance_id or ca.claim_id}_{e.element_id}"
             emit_status_node(qid, e.label, e.status)
             lines.append(f"    {cid} -->|赔偿范围限制| {qid}")
             emit_fact_edges(e, qid)
         for d in ca.defenses:
-            did = f"D_{ca.claim_id}_{d.defense_id}"
+            did = f"D_{ca.instance_id or ca.claim_id}_{d.defense_id}"
             lines.append(f'    {did}["抗辩：{esc(d.label)}\\n{d.summary}"]')
             lines.append(f"    {did} -->|抗辩| {cid}")
             for e in d.elements:
-                deid = f"DE_{ca.claim_id}_{d.defense_id}_{e.element_id}"
+                deid = f"DE_{ca.instance_id or ca.claim_id}_{d.defense_id}_{e.element_id}"
                 emit_status_node(deid, e.label, e.status)
                 lines.append(f"    {did} -->|要件| {deid}")
                 emit_fact_edges(e, deid)
             for e in d.obligations:
-                oid = f"O_{ca.claim_id}_{d.defense_id}_{e.element_id}"
+                oid = f"O_{ca.instance_id or ca.claim_id}_{d.defense_id}_{e.element_id}"
                 emit_status_node(oid, e.label, e.status)
                 lines.append(f"    {did} -->|附随义务| {oid}")
                 emit_fact_edges(e, oid)
             if d.blocking_rule:
                 br = d.blocking_rule
-                brid = f"BR_{ca.claim_id}_{d.defense_id}"
+                brid = f"BR_{ca.instance_id or ca.claim_id}_{d.defense_id}"
                 emit_status_node(brid, f"阻却：{br.label}", br.status)
                 lines.append(f"    {brid} -->|阻却| {did}")
                 emit_fact_edges(br, brid)
         for nd in ca.non_defenses:
             if not nd.triggered:
                 continue
-            ndid = f"ND_{ca.claim_id}_{nd.non_defense_id}"
+            ndid = f"ND_{ca.instance_id or ca.claim_id}_{nd.non_defense_id}"
             lines.append(f'    {ndid}["不免责：{esc(nd.label)}"]')
             cls[ndid] = "non_defense"
             lines.append(f"    {ndid} -->|不免责| {cid}")
@@ -513,45 +514,45 @@ def _build_graph(analysis: Analysis) -> dict:
     for f in analysis.facts:
         nodes.append(GraphNode(id=f.id, type="fact", label=f.statement))
     for ca in analysis.selected_claims:
-        cid = f"C_{ca.claim_id}"
+        cid = f"C_{ca.instance_id or ca.claim_id}"
         nodes.append(GraphNode(id=cid, type="claim", label=ca.label, status=ca.summary,
                                norms=[n.point_id or "" for n in ca.basis_norms]))
         for n in ca.basis_norms:
-            nid = f"N_{ca.claim_id}_{n.article_no}_{n.paragraph or 0}"
+            nid = f"N_{ca.instance_id or ca.claim_id}_{n.article_no}_{n.paragraph or 0}"
             nodes.append(GraphNode(id=nid, type="norm",
                                    label=f"《{n.law_name}》{n.article_label}", status=None))
             edges.append(GraphEdge(source=cid, target=nid, label="依据"))
         for e in ca.elements:
-            eid = f"E_{ca.claim_id}_{e.element_id}"
+            eid = f"E_{ca.instance_id or ca.claim_id}_{e.element_id}"
             nodes.append(GraphNode(id=eid, type="element", label=e.label, status=e.status,
                                    norms=[n.point_id or "" for n in e.norms]))
             edges.append(GraphEdge(source=cid, target=eid, label="要件"))
             add_status_edges(e, eid)
         for e in ca.quantum_constraints:
-            qid = f"Q_{ca.claim_id}_{e.element_id}"
+            qid = f"Q_{ca.instance_id or ca.claim_id}_{e.element_id}"
             nodes.append(GraphNode(id=qid, type="quantum_constraint", label=e.label,
                                    status=e.status, norms=[n.point_id or "" for n in e.norms]))
             edges.append(GraphEdge(source=cid, target=qid, label="赔偿范围限制"))
             add_status_edges(e, qid)
         for d in ca.defenses:
-            did = f"D_{ca.claim_id}_{d.defense_id}"
+            did = f"D_{ca.instance_id or ca.claim_id}_{d.defense_id}"
             nodes.append(GraphNode(id=did, type="defense", label=d.label, status=d.summary))
             edges.append(GraphEdge(source=did, target=cid, label="抗辩"))
             for e in d.elements:
-                deid = f"DE_{ca.claim_id}_{d.defense_id}_{e.element_id}"
+                deid = f"DE_{ca.instance_id or ca.claim_id}_{d.defense_id}_{e.element_id}"
                 nodes.append(GraphNode(id=deid, type="defense_element", label=e.label,
                                        status=e.status, norms=[n.point_id or "" for n in e.norms]))
                 edges.append(GraphEdge(source=did, target=deid, label="要件"))
                 add_status_edges(e, deid)
             for e in d.obligations:
-                oid = f"O_{ca.claim_id}_{d.defense_id}_{e.element_id}"
+                oid = f"O_{ca.instance_id or ca.claim_id}_{d.defense_id}_{e.element_id}"
                 nodes.append(GraphNode(id=oid, type="obligation", label=e.label,
                                        status=e.status, norms=[n.point_id or "" for n in e.norms]))
                 edges.append(GraphEdge(source=did, target=oid, label="附随义务"))
                 add_status_edges(e, oid)
             if d.blocking_rule:
                 br = d.blocking_rule
-                brid = f"BR_{ca.claim_id}_{d.defense_id}"
+                brid = f"BR_{ca.instance_id or ca.claim_id}_{d.defense_id}"
                 nodes.append(GraphNode(id=brid, type="blocking_rule", label=br.label,
                                        status=br.status, norms=[n.point_id or "" for n in br.norms]))
                 edges.append(GraphEdge(source=brid, target=did, label="阻却"))
@@ -559,7 +560,7 @@ def _build_graph(analysis: Analysis) -> dict:
         for nd in ca.non_defenses:
             if not nd.triggered:
                 continue
-            ndid = f"ND_{ca.claim_id}_{nd.non_defense_id}"
+            ndid = f"ND_{ca.instance_id or ca.claim_id}_{nd.non_defense_id}"
             nodes.append(GraphNode(id=ndid, type="non_defense", label=f"不免责：{nd.label}",
                                    status="triggered", norms=[n.point_id or "" for n in nd.norms]))
             edges.append(GraphEdge(source=ndid, target=cid, label="不免责"))
@@ -581,6 +582,8 @@ def analyze(question: str, use_cache: bool = True,
     extracted: ExtractedFacts = llm.complete_json(
         _fill(_prompt("extract_facts.md"), question=question), ExtractedFacts,
         use_cache=use_cache)
+    if len({f.id for f in extracted.facts}) != len(extracted.facts):
+        raise ValueError("duplicate extracted fact IDs: cannot establish unambiguous role sources")
     q_norm = _ws_strip(question)
     valid_facts: list[Fact] = []
     for f in extracted.facts:
@@ -590,6 +593,8 @@ def analyze(question: str, use_cache: bool = True,
             f.span_valid = False
             warnings.append(f"fact {f.id}: source_span not found verbatim in question -> excluded")
     valid_fact_ids = {f.id for f in valid_facts}
+    identity_issues = prepare_participants(extracted, valid_facts, question)
+    warnings.extend(f"perspective: {issue}" for issue in identity_issues)
 
     # --- b. select claims ---
     claims_json = json.dumps(
@@ -597,7 +602,9 @@ def analyze(question: str, use_cache: bool = True,
         ensure_ascii=False, indent=1)
     facts_json = json.dumps(
         {"facts": [f.model_dump(exclude={"span_valid"}) for f in valid_facts],
-         "requests": extracted.requests},
+         "requests": extracted.requests,
+         "participants": [p.model_dump() for p in extracted.participants],
+         "narrator_ids": extracted.narrator_ids},
         ensure_ascii=False, indent=1)
     selection: ClaimSelection = llm.complete_json(
         _fill(_prompt("select_claims.md"), claims_json=claims_json, facts_json=facts_json),
@@ -612,6 +619,12 @@ def analyze(question: str, use_cache: bool = True,
             sc.fact_ids = [fid for fid in sc.fact_ids if fid in valid_fact_ids]
             warnings.append(f"selection/{sc.claim_id}: removed unknown fact ids {bad}")
         chosen.append(sc)
+
+    # Identity is scoped to this invocation, not the claim type or narrator.
+    # Keep legacy graph IDs for a single instance; separate repeated directions.
+    for index, sc in enumerate(chosen, 1):
+        sc.instance_id = (sc.claim_id if sum(c.claim_id == sc.claim_id for c in chosen) == 1
+                          else f"{sc.claim_id}_{index}")
 
     # --- c. verify ALL selected claims' configured norms before any mapping ---
     # Request-local article cache is shared across claims, paragraphs and report
@@ -629,11 +642,15 @@ def analyze(question: str, use_cache: bool = True,
     analyses: list[ClaimAnalysis] = []
     for sc in chosen:
         spec = specs[sc.claim_id]
+        role_issues = identity_issues + selection_issues(sc, extracted, valid_facts)
         mapping: ElementMapping = llm.complete_json(
             _fill(_prompt("map_elements.md"),
                   claim_json=grounded_specs[sc.claim_id], facts_json=facts_json,
-                  selection_json=sc.model_dump_json()),
+                  selection_json=sc.model_dump_json(),
+                  perspective_issues=json.dumps(role_issues, ensure_ascii=False)),
             ElementMapping, use_cache=use_cache)
+        role_issues = list(dict.fromkeys(role_issues + mapping_issues(sc, mapping)))
+        warnings.extend(f"perspective/{sc.instance_id}: {issue}" for issue in role_issues)
         mapping = _validate_mapping(
             mapping, spec, valid_fact_ids, warnings, sc.claim_id,
             uncertain_fact_ids={f.id for f in valid_facts if f.certainty == "uncertain"})
@@ -715,12 +732,23 @@ def analyze(question: str, use_cache: bool = True,
         ca = ClaimAnalysis(
             claim_id=spec.id, label=spec.label,
             selection_reason=sc.reason, selection_fact_ids=sc.fact_ids,
+            instance_id=sc.instance_id, perspectives=sc.perspectives,
+            perspective_used=mapping.perspective_used,
+            perspective_status="needs_review" if role_issues else "consistent",
+            perspective_issues=role_issues,
             elements=elements, quantum_constraints=quantum, defenses=defenses,
             non_defenses=nd_results,
             basis_norms=[resolve_norm(b) for b in spec.basis],
             open_questions=mapping.open_questions,
         )
         ca.summary = _claim_summary(ca.elements)
+        if role_issues:
+            # Gate both positive and negative aggregate conclusions. Raw legal
+            # labels remain available to the unchanged scorer and human review.
+            ca.summary = "待核查主体视角"
+            ca.open_questions = list(dict.fromkeys(ca.open_questions + role_issues))
+            for defense in ca.defenses:
+                defense.summary = "待核查主体视角"
         ca.potential_issues = (
             [e.label for e in ca.elements + ca.quantum_constraints if e.status == "unclear"]
             + [f"{d.label}：{e.label}" for d in ca.defenses
@@ -742,6 +770,7 @@ def analyze(question: str, use_cache: bool = True,
     analysis = Analysis(
         question=question,
         facts=valid_facts + [f for f in extracted.facts if not f.span_valid],
+        participants=extracted.participants, narrator_ids=extracted.narrator_ids,
         requests=extracted.requests,
         selected_claims=analyses,
         uncovered_requests=selection.uncovered_requests,
