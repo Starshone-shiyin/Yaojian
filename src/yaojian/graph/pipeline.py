@@ -630,7 +630,9 @@ def analyze(question: str, use_cache: bool = True,
     for sc in chosen:
         spec = specs[sc.claim_id]
         mapping: ElementMapping = llm.complete_json(
-            _fill(_prompt("map_elements.md"), claim_json=grounded_specs[sc.claim_id], facts_json=facts_json),
+            _fill(_prompt("map_elements.md"),
+                  claim_json=grounded_specs[sc.claim_id], facts_json=facts_json,
+                  selection_json=sc.model_dump_json()),
             ElementMapping, use_cache=use_cache)
         mapping = _validate_mapping(
             mapping, spec, valid_fact_ids, warnings, sc.claim_id,

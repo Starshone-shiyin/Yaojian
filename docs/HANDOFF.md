@@ -96,7 +96,46 @@ launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
 the server resolves the repository root for cwd-relative config. External
 agents should treat graph judgments as suggestions and verify citations.
 
-## Current implementation (2026-11-06): norm-grounded element mapping
+## Current follow-up (2026-11-06): claim-relative role perspective
+
+Owner confirmed that request direction, not the narrator's identity, defines
+claimant/respondent. A respondent can narrate the case while the pipeline
+analyzes the other party's damages claim. This follow-up is offline-only.
+
+- `select_claims.md` now asks the existing `reason` field to describe who seeks
+  what compensation from whom, without assuming the narrator is the claimant.
+- The mapper now receives the selected claim's existing id/reason/validated
+  fact_ids. Previously selection reasoning was only returned in the report.
+  `map_elements.md` defines claim-relative roles and says selection reasoning
+  is a direction hint, not evidence or a finding of liability; factual conflicts
+  must be resolved against the supplied facts and ambiguous direction raised
+  in open_questions. Role resolution does not upgrade fact certainty or prove
+  loss/causation. No deterministic rewriting of legal judgment statuses.
+- No new LLM stage, public schema, ClaimSpec change, gold edit or defense-rule
+  change. Selection and mapping prompt caches now have new keys; extraction
+  caching is unchanged. Offline suite: **86 passed** (4 added tests), with
+  network/subprocess and heldout-file access blocked. Mock tests verify context
+  delivery for either narrator, legacy missing reasons, fact-id filtering,
+  uncertainty preservation, and no forced status correction. They do NOT
+  establish that the live model's role error is cured. No paid calls here.
+
+Evidence motivating this fix (evaluation BEFORE this follow-up): A `0ebf658`
+versus B `a3e7bdb`, 35 dev cases, same V4.1 Flash/temperature 0, local cache off,
+max_tokens=8192. Selection both 35/35 (tp30 fp0 fn0 tn5); fixed elements
+A 148/148, B 147/148; defense raised both 89/89, positive recall 8/8, defense
+subjudgments 35/35, non-defense 22/22, runtime errors 0. The sole scored
+regression was dev w14: B treated the narrator's counterparty as the claim's
+respondent, marked admitted late performance contradicted, and changed the
+summary to 要件不满足. Frozen-fact diagnostic (3 samples per cell): both prompts
+with A facts 3/3 correct; with B facts, A prompt 3/3 and B prompt 1/3. This is
+small-sample context sensitivity, not proof of a stable causal effect of norms.
+B input tokens +50.36%; uncached list-price cost +17.54%; provider-cache-adjusted
+estimated cost +2.16%; mean latency essentially unchanged. No held-out read/run.
+Full evidence is local/ignored under `reports/norm_grounding_20261106/REPORT.md`.
+These results do not validate this new fix; next live acceptance needs a
+separately authorized frozen-input dev regression, including both narrator roles.
+
+## Norm-grounded element mapping implementation (2026-11-06)
 
 Implemented on `feat/legal-reasoning-v2`, following baseline commit `0ebf658`.
 This section supersedes the baseline's not-yet-implemented execution notes;
@@ -130,8 +169,8 @@ historical results and evaluation restrictions below remain in force.
   norm's exact text, definitions and facts are present before judgment. Tests
   also cover call ordering, deduplication, per-request revalidation, changed-text
   cache invalidation, missing/unusable bases, no selected claim and MCP round-trip.
-- This proves context delivery, not that the model correctly applies the norms.
-  No live dev/held-out run, cost measurement or accuracy claim was made. Mapping
+- This proved context delivery, not that the model correctly applies the norms.
+  At implementation time no live dev/held-out run, cost measurement or accuracy claim was made. Mapping
   prompts are longer; token cost/latency and legal accuracy need later authorized
   dev evaluation. Corpus presence does not establish current legal validity.
   Explicit subsumption and integrated conclusion consistency remain future work;

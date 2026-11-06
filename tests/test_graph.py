@@ -313,6 +313,72 @@ def test_grounded_analysis_mcp_contract_unchanged(monkeypatch):
         "burden", "effect_if_unmet", "missing_from_llm"}
 
 
+@pytest.mark.parametrize("narrator,reason", [
+    ("甲", "甲向乙请求赔偿；叙述者是甲，甲为请求人、乙为相对人。"),
+    ("乙", "甲向乙请求赔偿；叙述者是乙，甲为请求人、乙为相对人。"),
+    (None, None),  # legacy selection without a reason: do not invent a direction
+])
+def test_mapping_receives_selected_claim_direction(monkeypatch, narrator, reason):
+    question = (f"我是{narrator}。" if narrator else "") + "甲向乙请求赔偿。损失尚待核实。"
+    extracted = {
+        "facts": [
+            {"id": "F1", "statement": "甲向乙请求赔偿。", "source_span": "甲向乙请求赔偿。"},
+            {"id": "F2", "statement": "损失尚待核实。", "source_span": "损失尚待核实。",
+             "certainty": "uncertain"},
+        ],
+        "requests": ["甲向乙请求赔偿"],
+    }
+    selected = {"claim_id": SPEC.id, "fact_ids": ["F1", "F99"]}
+    if reason is not None:
+        selected["reason"] = reason
+    mapping = map_json()
+    mapping["elements"][2].update(status="unclear", fact_ids=["F2"], rationale="损失待核实")
+    seen = []
+
+    def handler(request):
+        prompt = json.loads(request.content)["messages"][0]["content"]
+        seen.append(prompt)
+        if len(seen) == 1:
+            output = extracted
+        elif len(seen) == 2:
+            output = {"selected": [selected, {"claim_id": "unknown_claim", "reason": "UNRELATED_DIRECTION"}]}
+        else:
+            assert len(seen) == 3  # no additional role-resolution model call
+            context = json.loads(prompt.split(
+                "## 已选择的请求权（方向提示，不是事实证据）\n", 1)[1].split("\n\n## 请求权配置", 1)[0])
+            assert context == {"claim_id": SPEC.id, "reason": reason or "", "fact_ids": ["F1"]}
+            assert "UNRELATED_DIRECTION" not in prompt
+            assert "{selection_json}" not in prompt
+            facts = json.loads(prompt.split("\n\n## 事实\n", 1)[1])
+            assert facts["facts"][1]["certainty"] == "uncertain"
+            assert facts["facts"][1]["statement"] == "损失尚待核实。"
+            config = json.loads(prompt.split("## 请求权配置\n", 1)[1].split("\n\n## 事实\n", 1)[0])
+            assert config["verified_norms"]  # retain norm-grounded context
+            output = mapping
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(output)}}]})
+
+    monkeypatch.setattr(pipe, "search", lambda *a, **kw: [])
+    settings = SimpleNamespace(llm_model="mock", llm_temperature=0, collection="test")
+    with httpx.Client(transport=httpx.MockTransport(handler), base_url="https://mock/v1") as http:
+        result = analyze(question, use_cache=False, settings=settings,
+                         llm=LLMClient(settings=settings, client=http), client=FakeQdrant(), specs=SPECS)
+    assert len(seen) == 3
+    claim = result.selected_claims[0]
+    assert claim.selection_reason == (reason or "")
+    assert claim.selection_fact_ids == ["F1"]
+    assert next(e for e in claim.elements if e.element_id == "loss").status == "unclear"
+
+
+def test_role_context_does_not_override_mapper_judgments(monkeypatch):
+    """Offline boundary test, not proof of the real model's role reasoning."""
+    outputs = {"facts": facts_json(), "select": select_json(), "map": map_json()}
+    outputs["select"]["selected"][0]["reason"] = "对方向叙述者请求赔偿，叙述者是被请求方。"
+    breach = next(e for e in outputs["map"]["elements"] if e["element_id"] == "breach")
+    breach.update(status="contradicted", fact_ids=["F2"], rationale="模拟模型否定判断")
+    result, _ = run_analyze(monkeypatch, outputs)
+    assert next(e for e in result.selected_claims[0].elements if e.element_id == "breach").status == "contradicted"
+
+
 def test_span_validation_excludes_invalid(monkeypatch):
     a, _ = run_analyze(monkeypatch)
     f3 = [f for f in a.facts if f.id == "F3"][0]
