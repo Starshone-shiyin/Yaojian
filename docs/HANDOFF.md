@@ -96,6 +96,58 @@ launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
 the server resolves the repository root for cwd-relative config. External
 agents should treat graph judgments as suggestions and verify citations.
 
+## NEXT TASK (owner-approved direction, 2026-11-06): claim-basis restructure + heldout_v5
+
+Goal: make the analysis chain explicit as 案件事实 → 请求权基础 → 规范依据 →
+构成要件 → 事实涵摄 → 审查状态 → (抗辩审查, same sub-chain) → 初步法律结论.
+Baseline to beat/match = commit `84fb917` dev numbers (see item 2 above, last
+paragraph). Current version is NOT yet held-out validated; this task folds
+that validation in (one heldout_v5 at the end, not two).
+
+Settled design (do not re-open without the owner):
+1. Naming: facts layer is "案件事实" (not "法律事实": legal relevance is only
+   established by subsumption). Internal field names may stay `facts`.
+2. 规范依据 stays config-sourced + corpus-verified (`basis_norms`, element
+   `norms`); the LLM never writes article numbers. Only presentation order
+   changes: norms are shown before elements in graph/Web/MCP text.
+3. New layer 事实涵摄: `ElementJudgment` gains
+   `subsumption: list[{fact_id, aspect, effect: "supports"|"contradicts", reasoning}]`
+   (`aspect` = which part of the element the fact speaks to). Keep `fact_ids`
+   and `status`; post-validation derives `fact_ids` from subsumption when the
+   LLM omits them, drops entries with unknown fact ids (warning). Same shape
+   for defense elements, obligations, blocking rules.
+4. Consistency checks (status vs. subsumption, e.g. `supported` with zero
+   `supports` entries) are ADVISORY warnings only — lesson of the certainty
+   guard: never rewrite status from derived signals. Existing
+   `trigger_element` and third-party guards stay as they are.
+5. Defenses stay a first-class stage (请求权是否消灭/能否行使), each with its
+   own norms → elements → subsumption → status. Non-defenses unchanged.
+6. Scoring/eval contract unchanged (status / raised / triggered). Subsumption
+   is not scored in this task; report its coverage (share of non-`no_facts`
+   judgments with ≥1 valid subsumption entry) as a diagnostic.
+
+Steps:
+- A. schemas.py + pipeline post-validation + `map_elements.md` output format
+  (one worked example in a domain NOT used by any dev/heldout case).
+- B. Mermaid/JSON graph: layers in the order above; subsumption as fact→element
+  edges labelled supports/contradicts. Web page follows; `textContent` only.
+- C. MCP `analyze_claim` output: bump a `schema_version` field; README/AGENTS
+  updated.
+- D. Offline tests: schema round-trip, unknown-fact subsumption dropped,
+  fact_ids derived, advisory warning emitted without status change, graph
+  layer order.
+- E. Dev regression: dev_v3, dev_v2, dev v1. Acceptance = no metric below the
+  `84fb917` baseline beyond one-item run-to-run variance (re-run once to
+  confirm any drop); subsumption coverage ≥ 90%.
+- F. Draft `eval/graph/heldout_v5_draft.json` (opaque ids, scoring clauses as
+  in v4, ~20 cases, ≥5 positive defense triggers, cover the four unvalidated
+  fixes: mitigation trigger, evidence-corroborated assertion, advisory
+  certainty guard, third-party≠force majeure incl. an asserted-only event).
+  STOP for owner legal review; freeze + tag `graph-v6-frozen` + run once only
+  after the owner approves.
+
+Out of scope: second claim type; changing gold labels of any spent set.
+
 ## Open work / decisions
 
 1. Non-defense guard (third-party cause, Civil Code 593) is implemented: a
