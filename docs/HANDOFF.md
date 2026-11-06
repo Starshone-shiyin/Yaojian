@@ -96,7 +96,105 @@ launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
 the server resolves the repository root for cwd-relative config. External
 agents should treat graph judgments as suggestions and verify citations.
 
-## NEXT TASK (owner-approved direction, 2026-11-06): claim-basis restructure + heldout_v5
+## Current experiment baseline (2026-11-06): legal-reasoning-v2
+
+This section supersedes the older NEXT TASK plan below and stale future-tense
+held-out/draft instructions in the historical notes. This task establishes a
+branch baseline only; no pipeline, schema, prompt, ClaimSpec, model or data changes.
+
+- Source branch: `master`, clean including untracked files; source HEAD:
+  `206f18bc804e4743c4bd3298070da0c539453a1c`.
+- Created and switched to `feat/legal-reasoning-v2` from that HEAD (not a frozen
+  tag); verified identical HEAD immediately after creation and unchanged
+  `master` ref. The baseline documentation is a separate branch-only commit.
+- Recent implementation baseline is `84fb917`, including `5c5330f`: mitigation
+  and force-majeure trigger rules, corroborated assertions, advisory certainty
+  check, and third-party/non-defense safeguards are already implemented.
+  These post-`graph-v5-frozen` changes have dev results, not fresh held-out validation.
+
+### Actual execution and interfaces (verified from code)
+
+`src/yaojian/graph/pipeline.py:analyze` currently executes:
+fact extraction → source-span validation → claim selection → per-claim LLM
+element mapping (including defenses/obligations/blocking rules/non-defenses)
+→ post-validation/guards → fetch configured corpus norms → deterministic
+claim/defense summaries → related-statute retrieval → JSON graph + Mermaid.
+`_spec_for_llm` passes labels/meanings and rule hints, but not verified norm
+text. `_fetch_norm` runs AFTER element mapping. Showing norms before elements
+in Web/MCP/graphs does NOT mean the model read those norms before judgment.
+Norm-driven reasoning is therefore not yet connected.
+
+- Configuration: `config/claims/contract_damages.json`, modeled by
+  `src/yaojian/graph/specs.py:ClaimSpec`; one contract-damages claim, four
+  liability elements, foreseeability as a quantum constraint, three defenses,
+  obligations/blocking rule, and third-party cause as a non-defense.
+- Schema: `src/yaojian/graph/schemas.py`; `Fact` carries source span/certainty;
+  `ElementJudgment` carries status, fact_ids, rationale, missing_from_llm.
+  `ElementMapping` groups judgments/open_questions; `Analysis` exposes facts,
+  selected_claims, related_norms, warnings, graph and Mermaid. There is no
+  structured per-fact subsumption field or schema_version yet.
+- `_claim_summary` uses liability elements only; defense summaries and quantum
+  constraints are separate. It is not an integrated final legal conclusion.
+  Existing fact links/rationale are not the planned explicit fact–element–norm
+  subsumption relation. Human review remains necessary.
+
+### Validation and evaluation boundary
+
+- Existing tests: `tests/test_graph.py`, `test_mcp.py`, `test_web.py`,
+  `test_doctor.py`, `test_siliconflow.py`, `test_retrieve.py`, `test_sparse.py`,
+  `test_parser.py`, `test_metrics.py`. Static inspection confirmed fake clients,
+  MockTransport/monkeypatch and temporary synthetic evaluation cases.
+- Offline baseline: **66 passed in 2.52s**, existing venv, no dependency changes.
+  Ran pytest with plugin autoload disabled and an in-process audit guard blocking
+  external connections, subprocesses and heldout-file opens. Initial overbroad
+  guard caused 5 failures (61 passed) by blocking Windows asyncio socketpair;
+  allowing only the standard-library loopback socketpair resolved all five.
+- CLI entry points: `python -m yaojian eval <casefile>` (retrieval) and
+  `python -m yaojian graph-eval <gold_file>` (graph); implementations are
+  `src/yaojian/eval/`, including `graph_eval.py` (not top-level `eval/graph_eval.py`).
+  Caution: `run_graph_eval` currently reads `eval/cases/heldout_v1.json` by
+  default even for self-contained dev files; future dev runs must explicitly
+  supply a nonexistent `heldout_file` via the Python entry point or first fix
+  that loading behavior independently. Graph CLI does not automatically run
+  doctor; a future live evaluation requires an explicit doctor precheck.
+- Latest frozen tag: `graph-v5-frozen` at
+  `77458e45eae26a51656ae5d50fc65110a06f4631`. Historical heldout_v4 run:
+  selection 18/19 (tp11 fp1 fn0 tn7), elements 52/54 (fixed 52/54), defense
+  raised 30/32, positive-defense recall 4/4, defense elements 15/15,
+  non-defense 11/11, warnings 0, errors 0. These are historical small-sample
+  observations, not current-branch acceptance results.
+- Current dev reference (`84fb917`): dev_v3 elements 73/73, raised 44/44;
+  dev_v2 elements 45/45, raised 27/27, defense elements 14/15; dev v1 all
+  correct; 0 errors. Temperature-0 run variance remains. Cost/latency have
+  not been remeasured in this baseline-only task.
+- Graph held-out v1, v2, v3 and v4 have been used and are spent for tuning.
+  Retrieval `eval/cases/heldout_v1.json` remains prohibited for tuning; its
+  execution history is not established by this baseline inspection. Never
+  open frozen held-out answers while developing. No held-out files or raw
+  held-out reports were opened, and no formal evaluation was run here.
+- Next acceptance requires a new heldout_v5, independent of spent cases,
+  explicit owner legal audit of questions/gold/scoring and review/frozen
+  flags, passing offline and dev regressions, and frozen code/prompts/spec/model
+  configuration at a recorded commit/tag. Run once only after owner approval;
+  report conditional/fixed metrics, selection confusion counts, positive-defense
+  recall, errors/warnings, and execution cost. Historical tags/data/reports
+  remain intact; unresolved burden assignments still need owner confirmation.
+
+### Next development scope (not implemented)
+
+Recommended first independent implementation commit: resolve ClaimSpec-sourced
+norms against the corpus before element mapping and inject verified text with
+stable element/norm identifiers into the mapping input. Add mocked tests proving
+fetch-before-mapping order, exact text delivery, and missing-norm failure before
+judgment; keep the existing output schema compatible. No LLM-generated article
+numbers. A display-order change alone cannot satisfy this commit.
+
+Subsequent commits can add explicit fact/element/norm/subsumption records,
+review-state/defense/open-fact/conclusion consistency, versioned interfaces and
+cost/regression diagnostics. GraphRAG, DeepSeek Harness migration and additional
+claim types are deferred. Do not start any of these during baseline setup.
+
+## Historical NEXT TASK proposal (superseded above): claim-basis restructure + heldout_v5
 
 Goal: make the analysis chain explicit as 案件事实 → 请求权基础 → 规范依据 →
 构成要件 → 事实涵摄 → 审查状态 → (抗辩审查, same sub-chain) → 初步法律结论.
