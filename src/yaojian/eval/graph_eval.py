@@ -92,6 +92,8 @@ def run_graph_eval(
     # diagnostics only (not scored): subsumption coverage, perspective gate rate
     n_judged = n_subsumed = 0
     n_claims = n_review = 0
+    # per-case gold `expect_perspective_review` (selected, non-errored cases only)
+    pr_conf = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
 
     # fixed-cohort denominators: every gold-positive case counts, whether or not
     # the system selected the claim (unselected / errored -> all its labels wrong)
@@ -257,6 +259,14 @@ def run_graph_eval(
                             "rationale": br.rationale if br else "(absent)",
                         })
 
+        if "expect_perspective_review" in gc and selected and not error:
+            got = getattr(pred, "perspective_status", None) == "needs_review"
+            want = bool(gc["expect_perspective_review"])
+            pr_conf[("t" if got == want else "f") + ("p" if got else "n")] += 1
+            if got != want:
+                detail["mismatches"].append({
+                    "kind": "perspective_review", "gold": want, "pred": got,
+                    "rationale": "; ".join(getattr(pred, "perspective_issues", []))})
         for ca in analysis.selected_claims:
             n_claims += 1
             n_review += getattr(ca, "perspective_status", None) == "needs_review"
@@ -295,6 +305,7 @@ def run_graph_eval(
         "claim_selection_confusion": conf,
         "subsumption_coverage": _r(n_subsumed, n_judged),
         "perspective_review_rate": _r(n_review, n_claims),
+        "perspective_review_confusion": pr_conf,
         "counts": {"claim_selection": f"{hit_sel}/{n_sel}", "element": f"{hit_el}/{n_el}",
                    "defense_raised": f"{hit_dr}/{n_dr}", "defense_element": f"{hit_de}/{n_de}",
                    "non_defense": f"{hit_nd}/{n_nd}",
@@ -339,6 +350,7 @@ def run_graph_eval(
         f"| warnings | {warnings_total} | - |",
         f"| subsumption_coverage (diagnostic) | {metrics['subsumption_coverage']} | {n_subsumed}/{n_judged} |",
         f"| perspective_review_rate (diagnostic) | {metrics['perspective_review_rate']} | {n_review}/{n_claims} |",
+        f"| perspective_review vs gold tp/fp/fn/tn (diagnostic) | {pr_conf['tp']}/{pr_conf['fp']}/{pr_conf['fn']}/{pr_conf['tn']} | - |",
         "", "## Mismatches", "",
     ]
     for c in per_case:

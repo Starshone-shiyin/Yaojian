@@ -205,3 +205,24 @@ def test_graph_eval_diagnostics_and_no_default_heldout_read(tmp_path, monkeypatc
                if j.status != "no_facts"]
     assert m["counts"]["subsumption_coverage"] == f"1/{len(judged)}"
     assert m["counts"]["perspective_review"] == f"{int(a.selected_claims[0].perspective_status == 'needs_review')}/1"
+
+
+def test_graph_eval_perspective_review_confusion(tmp_path, monkeypatch):
+    cases = [{"id": f"c{i}", "question": "q", "applies": True, "elements": {}, "defenses": {},
+              "expect_perspective_review": want} for i, want in enumerate([False, True, False])]
+    cases.append({"id": "c3", "question": "q", "applies": True, "elements": {}, "defenses": {}})  # not listed
+    gpath = tmp_path / "gold.json"
+    gpath.write_text(json.dumps({"claim_id": "contract_damages", "cases": cases}), encoding="utf-8")
+    statuses = iter(["consistent", "consistent", "needs_review", "needs_review"])
+
+    def fake(q, **kw):
+        ca = SimpleNamespace(claim_id="contract_damages", selection_reason="", elements=[],
+                             quantum_constraints=[], defenses=[], non_defenses=[],
+                             perspective_status=next(statuses), perspective_issues=["x"])
+        return SimpleNamespace(selected_claims=[ca], facts=[], warnings=[])
+
+    monkeypatch.setattr(ge, "analyze", fake)
+    out = ge.run_graph_eval(gpath, reports_dir=tmp_path / "r")
+    m = json.loads(out.read_text(encoding="utf-8"))["metrics"]
+    # c0 want F got F -> tn; c1 want T got F -> fn; c2 want F got T -> fp; c3 unscored
+    assert m["perspective_review_confusion"] == {"tp": 0, "fp": 1, "fn": 1, "tn": 1}

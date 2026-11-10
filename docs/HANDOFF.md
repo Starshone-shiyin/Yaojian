@@ -139,8 +139,13 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   44/44, def-el 9/9, nd 13/13; dev_v2 11/11, 45/45, 27/27, 14/15 (v07
   mit_failure, same residual as `84fb917`), 9/9; dev v1 8/8, 30/30, 18/18,
   11/11; errors 0; subsumption 174/174; perspective review 0/30. Identical
-  scores to the `84fb917` baseline. Next: draft heldout_v5 (owner review,
-  freeze, run once).
+  scores to the `84fb917` baseline.
+- `eval/graph/heldout_v5_draft.json` drafted (20 cases m01–m20: 12 positive /
+  7 negative / 1 null; 5 positive defense triggers; 3 respondent-narrator
+  cases). NOT reviewed, NOT frozen, NOT run. New diagnostic gold field
+  `expect_perspective_review` (scored by graph_eval as a separate tp/fp/fn/tn,
+  never in accuracy). After owner approval: rename to heldout_v5_cases.json,
+  set review/frozen flags, tag `graph-v6-frozen`, doctor, run once.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 
