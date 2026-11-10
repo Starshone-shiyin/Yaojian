@@ -41,29 +41,37 @@ def selection_issues(sc: SelectedClaim, extracted: ExtractedFacts,
     if len(sc.perspectives) != 1:
         issues.append("请求方向缺失或存在多个候选解释，不能确定本项分析视角")
     for p in sc.perspectives:
-        roles = [p.claimant_id, p.respondent_id, p.creditor_id, p.debtor_id,
-                 p.alleged_breacher_id]
+        roles = [p.claimant_id, p.respondent_id, p.creditor_id, p.debtor_id]
         if any(pid is None for pid in roles) or not p.obligation.strip():
-            issues.append("请求主体、具体给付义务或行为主体尚不明确")
+            issues.append("请求主体或具体给付义务尚不明确")
         referenced = [pid for pid in roles if pid is not None] + p.third_party_ids
         if any(pid not in people for pid in referenced):
             issues.append("请求方向引用了未登记的主体，禁止根据称谓自动换人")
-        if any(people[pid].certainty == "uncertain" for pid in referenced if pid in people):
+        if any(people[pid].certainty == "uncertain" for pid in roles if pid in people):
             issues.append("主体身份本身尚不确定")
+        if any(people[pid].certainty == "uncertain" for pid in p.third_party_ids if pid in people):
+            issues.append("第三人身份尚不确定")
         if p.claimant_id is not None and p.claimant_id == p.respondent_id:
             issues.append("请求权人与相对人使用同一主体编号，需核查")
-        # Do NOT equate claimant=creditor or respondent=debtor=breacher:
-        # assignment, third-party performance and mutual duties need legal review.
+        # Do NOT equate claimant=creditor or respondent=debtor: assignment and
+        # mutual duties need legal review. A third party may perform the act at
+        # issue (carrier, subcontractor) without changing the debtor; that is the
+        # third-party-cause non-defense, not a separate role.
         if not p.fact_ids or any(fid not in evidence for fid in p.fact_ids):
             issues.append("请求方向缺少有效事实来源或引用了不存在的事实")
         if not p.conduct_fact_ids:
             issues.append("被主张的履行行为缺少主体来源，需核查")
+        performers = {p.debtor_id, *p.third_party_ids} - {None}
         for fid in p.conduct_fact_ids:
             f = evidence.get(fid)
             if f is None or fid not in p.fact_ids:
                 issues.append(f"行为主体来源 {fid} 不在有效的方向事实中")
-            elif set(f.actor_ids) != {p.alleged_breacher_id}:
-                issues.append(f"行为事实 {fid} 的主体与被主张行为人不一致或存在歧义")
+            # An uncertain fact is a reported allegation ("the customer says we
+            # laid it crooked"): its actor_ids name the speaker, not the
+            # performer, so it cannot be actor-matched; the breach element
+            # judges whether the alleged conduct happened.
+            elif f.certainty != "uncertain" and (not f.actor_ids or not set(f.actor_ids) <= performers):
+                issues.append(f"行为事实 {fid} 的主体与债务人或已列明的第三人不一致或存在歧义")
         if p.certainty != "stated" or (p.fact_ids and all(
                 evidence[fid].certainty == "uncertain"
                 for fid in p.fact_ids if fid in evidence)):
@@ -71,10 +79,24 @@ def selection_issues(sc: SelectedClaim, extracted: ExtractedFacts,
     return list(dict.fromkeys(issues))
 
 
+# Advisory issues are reported as warnings but do not gate the conclusion. On
+# natural dev cases (2026-11-10) they fired only on correct directions: conduct
+# facts phrased from the observer ("到货后发现是三级果") or with a thing as subject
+# ("系统卡死"), an added or vaguely identified third party. The direction itself
+# (claimant/respondent/creditor/debtor/obligation) still gates.
+_ADVISORY = ("行为事实", "行为主体来源", "被主张的履行行为缺少", "第三人身份",
+             "主体关系字段 third_party_ids")
+
+
+def is_blocking(issue: str) -> bool:
+    return not issue.removeprefix("映射依据核查：").startswith(_ADVISORY)
+
+
 def _binding(p: ClaimPerspective) -> dict:
     # Evidence can expand or use another registered fact without changing roles.
     # Its existence and conduct-actor links are checked separately below.
-    value = p.model_dump(exclude={"fact_ids", "conduct_fact_ids"})
+    # alleged_breacher_id is deprecated and never compared (see selection_issues).
+    value = p.model_dump(exclude={"fact_ids", "conduct_fact_ids", "alleged_breacher_id"})
     value["third_party_ids"] = sorted(set(value["third_party_ids"]))
     return value
 
@@ -96,7 +118,10 @@ def mapping_issues(sc: SelectedClaim, mapping: ElementMapping,
                     else:
                         issues.append(f"主体关系字段 {key} 与选择阶段不一致")
         used_selection = sc.model_copy(update={"perspectives": [mapping.perspective_used]})
-        issues.extend(f"映射依据核查：{message}" for message in selection_issues(used_selection, extracted, facts))
+        already = set(selection_issues(sc, extracted, facts))
+        issues.extend(f"映射依据核查：{message}"
+                      for message in selection_issues(used_selection, extracted, facts)
+                      if message not in already)
     if mapping.narrator_ids_used is not None and set(mapping.narrator_ids_used) != set(extracted.narrator_ids):
         issues.append("映射报告的叙述者编号与事实抽取不一致")
     if "perspective_conflicts" not in mapping.model_fields_set:

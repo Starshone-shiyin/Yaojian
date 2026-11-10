@@ -35,7 +35,9 @@ def test_prompt_identity_and_conflict_contract_is_explicit():
     assert "narrator_ids_used" in prompt and "P1（原文称谓）" in prompt
     assert "不作自动通过认证" in prompt
     assert "证据扩展不等于方向改变" in prompt
-    assert "不是法律责任主体认定" in pipe._prompt("select_claims.md") or "不是认定违约责任主体" in pipe._prompt("select_claims.md")
+    select = pipe._prompt("select_claims.md")
+    assert "不改变本项的债务人和相对人" in select
+    assert "alleged_breacher_id" not in select and "alleged_breacher_id" not in prompt
 
 
 @pytest.mark.parametrize("mode", ["additional_loss_evidence", "other_registered_conduct_fact", "rephrased_fact"])
@@ -61,7 +63,18 @@ def test_valid_evidence_changes_are_not_role_conflicts(monkeypatch, mode):
     assert claim.reasoning_review_status == "required"
 
 
-@pytest.mark.parametrize("field", ["claimant_id", "respondent_id", "creditor_id", "debtor_id", "alleged_breacher_id"])
+def test_deprecated_alleged_breacher_change_is_not_a_conflict(monkeypatch):
+    # replay r04: selection named the carrier, the mapper the debtor -> was gated 3/3
+    data = scenario("乙")
+    used = data[3][0]["perspective_used"]
+    used["alleged_breacher_id"] = "P1" if used.get("alleged_breacher_id") == "P2" else "P2"
+    result, _ = run_case(monkeypatch, data)
+    claim = result.selected_claims[0]
+    assert claim.perspective_status == "consistent"
+    assert claim.summary != "待核查主体视角"
+
+
+@pytest.mark.parametrize("field", ["claimant_id", "respondent_id", "creditor_id", "debtor_id"])
 def test_real_role_change_still_blocks_summary(monkeypatch, field):
     data = scenario("乙")
     used = data[3][0]["perspective_used"]
@@ -73,7 +86,7 @@ def test_real_role_change_still_blocks_summary(monkeypatch, field):
     assert claim.summary == "待核查主体视角"
 
 
-@pytest.mark.parametrize("mode", ["unregistered_fact", "conduct_actor_changed", "lost_certainty", "changed_obligation"])
+@pytest.mark.parametrize("mode", ["unregistered_fact", "lost_certainty", "changed_obligation"])
 def test_evidence_relaxation_does_not_disable_other_checks(monkeypatch, mode):
     data = scenario()
     used = data[3][0]["perspective_used"]

@@ -60,6 +60,17 @@ Modes: `dense`, `sparse`, `hybrid` (RRF), `hybrid_rerank` (RRF top30 → bge-rer
 Writes `reports/<timestamp>_<casefile>.json` + `.md` summary. `doctor` runs
 automatically before eval — a suspect index aborts the run.
 
+## Graph eval
+
+```powershell
+.\.venv\Scripts\python -X utf8 -m yaojian graph-eval eval/graph/dev_v3_cases.json
+```
+
+Gold files are self-contained (inline questions); `run_graph_eval` reads a
+separate `heldout_file` only when passed explicitly. Run `doctor` first (graph
+eval does not). Reports include two unscored diagnostics:
+`subsumption_coverage` and `perspective_review_rate`.
+
 ## MCP
 
 ```powershell

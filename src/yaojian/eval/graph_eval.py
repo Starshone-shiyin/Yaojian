@@ -62,9 +62,11 @@ def run_graph_eval(
     settings: Settings | None = None,
     reports_dir: Path = Path("reports/graph"),
     use_cache: bool = True,
-    heldout_file: Path = Path("eval/cases/heldout_v1.json"),
+    heldout_file: Path | None = None,
     specs_dir: Path = Path("config/claims"),
 ) -> Path:
+    """`heldout_file` is read only when given explicitly (gold files without
+    inline questions); self-contained gold files never touch a held-out set."""
     settings = settings or get_settings()
     specs = load_claim_specs(specs_dir)
     claim_id, gold_cases = _load_gold(gold_file)
@@ -73,7 +75,7 @@ def run_graph_eval(
     spec = specs[claim_id]
 
     heldout_cases = None
-    if heldout_file.exists():
+    if heldout_file is not None and heldout_file.exists():
         data = json.loads(heldout_file.read_text(encoding="utf-8"))
         heldout_cases = {c["id"]: c for c in (data["cases"] if isinstance(data, dict) else data)}
 
@@ -87,6 +89,9 @@ def run_graph_eval(
     conf = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
     span_valid_total = facts_total = 0
     warnings_total = 0
+    # diagnostics only (not scored): subsumption coverage, perspective gate rate
+    n_judged = n_subsumed = 0
+    n_claims = n_review = 0
 
     # fixed-cohort denominators: every gold-positive case counts, whether or not
     # the system selected the claim (unselected / errored -> all its labels wrong)
@@ -252,6 +257,16 @@ def run_graph_eval(
                             "rationale": br.rationale if br else "(absent)",
                         })
 
+        for ca in analysis.selected_claims:
+            n_claims += 1
+            n_review += getattr(ca, "perspective_status", None) == "needs_review"
+            judged = list(getattr(ca, "elements", [])) + list(getattr(ca, "quantum_constraints", []))
+            for d in getattr(ca, "defenses", []):
+                br = getattr(d, "blocking_rule", None)
+                judged += list(getattr(d, "elements", [])) + list(getattr(d, "obligations", [])) + ([br] if br else [])
+            judged = [j for j in judged if getattr(j, "status", "no_facts") != "no_facts"]
+            n_judged += len(judged)
+            n_subsumed += sum(1 for j in judged if getattr(j, "subsumption", None))
         facts_total += len(analysis.facts)
         span_valid_total += sum(1 for f in analysis.facts if f.span_valid)
         warnings_total += len(analysis.warnings)
@@ -278,6 +293,8 @@ def run_graph_eval(
         "fact_span_valid_rate": round(span_valid_total / facts_total, 4) if facts_total else None,
         "warnings": warnings_total,
         "claim_selection_confusion": conf,
+        "subsumption_coverage": _r(n_subsumed, n_judged),
+        "perspective_review_rate": _r(n_review, n_claims),
         "counts": {"claim_selection": f"{hit_sel}/{n_sel}", "element": f"{hit_el}/{n_el}",
                    "defense_raised": f"{hit_dr}/{n_dr}", "defense_element": f"{hit_de}/{n_de}",
                    "non_defense": f"{hit_nd}/{n_nd}",
@@ -285,7 +302,9 @@ def run_graph_eval(
                    "defense_element_fixed": f"{hit_de}/{n_de_fx}",
                    "non_defense_fixed": f"{hit_nd}/{n_nd_fx}",
                    "claim_selection_conservative": f"{hit_sel}/{n_sel + n_sel_err}",
-                   "defense_raised_positive": f"{tp_pos}/{tp_pos + fn_pos}"},
+                   "defense_raised_positive": f"{tp_pos}/{tp_pos + fn_pos}",
+                   "subsumption_coverage": f"{n_subsumed}/{n_judged}",
+                   "perspective_review": f"{n_review}/{n_claims}"},
     }
 
     report = {"gold_file": str(gold_file), "claim_id": claim_id, "started_at": stamp,
@@ -318,6 +337,8 @@ def run_graph_eval(
           for d, c in def_conf.items()],
         f"| errors (no selection credit) | {errors} | - |",
         f"| warnings | {warnings_total} | - |",
+        f"| subsumption_coverage (diagnostic) | {metrics['subsumption_coverage']} | {n_subsumed}/{n_judged} |",
+        f"| perspective_review_rate (diagnostic) | {metrics['perspective_review_rate']} | {n_review}/{n_claims} |",
         "", "## Mismatches", "",
     ]
     for c in per_case:

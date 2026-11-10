@@ -132,16 +132,42 @@ fetch("/api/examples").then((r) => r.json()).then((cases) => {
 });
 $("examples").onchange = (e) => { if (e.target.value) $("narrative").value = e.target.value; };
 
+// chain order: 要件 → 规范 → 事实涵摄 → 审查状态 → 理由
+function subsumptionCell(it) {
+  const td = document.createElement("td");
+  const subs = it.subsumption || [];
+  if (!subs.length) { td.textContent = (it.fact_ids || []).join(", "); return td; }
+  for (const s of subs) {
+    const verb = s.effect === "supports" ? "支持" : "否定";
+    td.appendChild(el("div", s.fact_id + " → " + (s.aspect || "") + "：" + verb + (s.reasoning ? " — " + s.reasoning : "")));
+  }
+  return td;
+}
 function elementRows(table, items, prefix) {
   for (const it of items) {
     const tr = document.createElement("tr");
     tr.appendChild(el("td", (prefix || "") + it.label));
-    const st = document.createElement("td"); st.appendChild(statusTag(it.status)); tr.appendChild(st);
-    tr.appendChild(el("td", (it.fact_ids || []).join(", ")));
-    tr.appendChild(el("td", it.rationale || ""));
     tr.appendChild(el("td", (it.norms || []).map(normText).join("；")));
+    tr.appendChild(subsumptionCell(it));
+    const st = document.createElement("td"); st.appendChild(statusTag(it.status)); tr.appendChild(st);
+    tr.appendChild(el("td", it.rationale || ""));
     table.appendChild(tr);
   }
+}
+function claimBasis(c, people) {
+  const p = c.perspective_used || (c.perspectives || [])[0];
+  const name = (id) => id ? ((people[id] || id) + "（" + id + "）") : "未明";
+  const wrap = document.createElement("div");
+  wrap.appendChild(el("h4", "请求权基础"));
+  wrap.appendChild(el("p", p ? name(p.claimant_id) + " 请求 " + name(p.respondent_id) + " 赔偿；所涉给付：" + (p.obligation || "未明")
+                              : "请求方向未明"));
+  if (c.perspective_status === "needs_review")
+    for (const x of c.perspective_issues || []) wrap.appendChild(el("div", "主体视角待核查：" + x, "warn"));
+  if (c.basis_norms && c.basis_norms.length) {
+    wrap.appendChild(el("h4", "规范依据"));
+    const ul = el("ul"); for (const n of c.basis_norms) ul.appendChild(el("li", normText(n))); wrap.appendChild(ul);
+  }
+  return wrap;
 }
 function elementTable(title, items, prefix) {
   const wrap = document.createElement("div");
@@ -149,7 +175,7 @@ function elementTable(title, items, prefix) {
   wrap.appendChild(el("h4", title));
   const t = document.createElement("table");
   const h = document.createElement("tr");
-  for (const c of ["要件", "状态", "事实", "理由", "规范"]) h.appendChild(el("th", c));
+  for (const c of ["要件", "规范", "事实涵摄", "审查状态", "理由"]) h.appendChild(el("th", c));
   t.appendChild(h);
   elementRows(t, items, prefix);
   wrap.appendChild(t);
@@ -179,12 +205,13 @@ async function renderAnalysis(a) {
     out.appendChild(w);
   }
 
+  const people = {};
+  for (const p of a.participants || []) people[p.id] = p.label;
   for (const c of a.selected_claims) {
     const card = el("div", null, "card");
     card.appendChild(el("h3", "请求权：" + c.label));
-    card.appendChild(el("p", c.summary));
-    card.appendChild(elementTable("责任成立要件", c.elements));
-    card.appendChild(elementTable("赔偿范围限制", c.quantum_constraints));
+    card.appendChild(claimBasis(c, people));
+    card.appendChild(elementTable("构成要件（" + c.summary + "）", c.elements));
     for (const d of c.defenses) {
       if (!d.raised) continue;
       card.appendChild(el("h4", "抗辩：" + d.label + " — " + (d.summary || "")));
@@ -195,6 +222,11 @@ async function renderAnalysis(a) {
     for (const n of c.non_defenses || []) {
       if (!n.triggered) continue;
       card.appendChild(el("p", "不免责：" + n.label + " — " + (n.rationale || ""), "warn"));
+    }
+    card.appendChild(elementTable("赔偿范围限制", c.quantum_constraints));
+    if (c.conclusion) {
+      card.appendChild(el("h4", "初步法律结论"));
+      card.appendChild(el("p", c.conclusion));
     }
     for (const [title, list] of [["需要补充的证据", c.needs_evidence], ["待追问的问题", c.open_questions]]) {
       if (!list || !list.length) continue;

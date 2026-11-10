@@ -215,7 +215,7 @@ def test_mapping_conflict_gates_both_positive_and_negative_conclusions(monkeypat
     assert any("perspective/" in w for w in result.warnings)
 
 
-@pytest.mark.parametrize("mode", ["invented_participant", "duplicate_id", "bad_actor",
+@pytest.mark.parametrize("mode", ["invented_participant", "duplicate_id",
                                  "bad_role", "bad_source", "same_party"])
 def test_invalid_identity_references_are_not_certified(monkeypatch, mode):
     data = scenario()
@@ -270,13 +270,23 @@ def test_selection_and_mapper_agreement_cannot_hide_extraction_conflict(monkeypa
     data = scenario("乙")
     data[1]["facts"][1]["actor_ids"] = actor_ids
     # Both downstream stages agree with each other, but not with extraction.
+    # Still detected, but advisory: on natural dev cases this check fired only on
+    # correct directions (observer-phrased or thing-as-subject conduct facts).
     result, _ = run_case(monkeypatch, data)
     claim = result.selected_claims[0]
     assert claim.perspectives[0] == claim.perspective_used
-    assert claim.perspective_status == "needs_review"
-    assert any("行为事实 F2" in issue for issue in claim.perspective_issues)
+    assert any("行为事实 F2" in w for w in result.warnings)
+    assert claim.perspective_status == "consistent"
     assert claim.elements[1].status == "supported"
-    assert claim.summary == "待核查主体视角"
+    assert claim.summary != "待核查主体视角"
+
+
+def test_unregistered_fact_actor_is_warned_not_gated(monkeypatch):
+    data = scenario()
+    data[1]["facts"][1]["actor_ids"] = ["P999"]
+    result, _ = run_case(monkeypatch, data)
+    assert any("未登记的主体" in w for w in result.warnings)
+    assert result.selected_claims[0].perspective_status == "consistent"
 
 
 def test_duplicate_fact_ids_fail_before_claim_selection(monkeypatch):

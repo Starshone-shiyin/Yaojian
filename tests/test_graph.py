@@ -320,12 +320,14 @@ def test_grounded_analysis_mcp_contract_additive(monkeypatch):
     out = analyze_claim(QUESTION, use_cache=False)
     assert set(out) == {"question", "facts", "requests", "selected_claims",
                         "uncovered_requests", "related_norms", "warnings", "graph",
-                        "mermaid", "disclaimer", "participants", "narrator_ids"}
+                        "mermaid", "disclaimer", "participants", "narrator_ids",
+                        "schema_version"}
+    assert out["schema_version"] == "2"
     out.pop("disclaimer")
     assert Analysis.model_validate(out).model_dump() == result.model_dump()
     assert set(out["selected_claims"][0]["elements"][0]) == {
         "element_id", "label", "status", "fact_ids", "rationale", "norms",
-        "burden", "effect_if_unmet", "missing_from_llm"}
+        "burden", "effect_if_unmet", "missing_from_llm", "subsumption"}
 
 
 @pytest.mark.parametrize("narrator,reason", [

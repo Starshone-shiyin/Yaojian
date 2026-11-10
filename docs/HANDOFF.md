@@ -96,7 +96,53 @@ launch the installed venv's `python.exe` with `-X utf8 -m yaojian mcp`;
 the server resolves the repository root for cwd-relative config. External
 agents should treat graph judgments as suggestions and verify citations.
 
-## Current follow-up (2026-11-07): perspective contract and review repair
+## Current state (2026-11-10): full claim-analysis chain, schema_version "2"
+
+Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom) → 规范依据
+(verified before mapping, a3e7bdb) → 构成要件 → 事实涵摄 → 审查状态 → 抗辩审查
+(same sub-chain) → 初步法律结论. Built on `c891f9e`; NOT held-out validated.
+
+- 事实涵摄: `Subsumption{fact_id, norm_id, aspect, effect: supports|contradicts,
+  reasoning}` on every element / quantum constraint / defense element /
+  obligation / blocking rule (`ElementJudgment`, `BlockingRuleJudgment`,
+  `ElementResult`). Post-validation drops entries with unknown facts, nulls a
+  norm_id not linked to that item (`_allowed_norms`, ids via `_norm_id`), adds
+  subsumption facts to `fact_ids` before the no-fact-ids rule, clears entries
+  wherever a judgment becomes no_facts (raised=false, trigger rule). A status
+  that its own entries do not support is a WARNING only (no status rewrite).
+- 初步法律结论: `ClaimAnalysis.conclusion` from `_claim_conclusion`, purely
+  from validated statuses (claim summary, raised defenses' summary+effect,
+  quantum constraints, triggered non-defenses; gated claims get
+  "待核查主体视角，暂不形成结论"). `summary` unchanged.
+- Graph: fact→element edges labelled "支持/否定：aspect" from subsumption (fallback
+  to status edges), element labels carry article labels, conclusion node
+  `R_<instance>`. Web shows 请求权基础/规范依据, then tables 要件 | 规范 | 事实涵摄 |
+  审查状态 | 理由, defenses, quantum, 初步法律结论.
+- Perspective gate narrowed on dev evidence (all on correct directions):
+  `alleged_breacher_id` deprecated (not asked, not compared; replay r04 3/3
+  false gate); conduct actors must be the debtor or a listed third party;
+  uncertain (reported) facts are not actor-matched (dev w10); request-level
+  identity issues no longer gate every claim; mapping-stage duplicates
+  removed; direction `certainty` = whether the direction is clear, not whether
+  the claim is true (dev w05/w10/w12 were gated as "暂定解释"). Conduct-fact,
+  third-party-set and third-party-identity issues are ADVISORY
+  (`perspective._ADVISORY`): warnings only, not shown to the mapper (it echoed
+  them back as conflicts). Still gating: claimant/respondent/creditor/debtor/
+  obligation missing, changed, unregistered, same party or uncertain;
+  multiple/missing directions; narrator mismatch; unchecked or model-reported
+  conflicts. Natural dev gate rate after: 0/30 — so the gate's true-positive
+  value is only shown on synthetic tests; heldout_v5 should include
+  respondent-narrator and ambiguous-direction cases.
+- graph_eval: `heldout_file` default None (no implicit heldout_v1 read);
+  unscored diagnostics `subsumption_coverage`, `perspective_review_rate`.
+- Offline: **170 passed**. Dev (V4.1 Flash): dev_v3 16/16, 73/73, raised
+  44/44, def-el 9/9, nd 13/13; dev_v2 11/11, 45/45, 27/27, 14/15 (v07
+  mit_failure, same residual as `84fb917`), 9/9; dev v1 8/8, 30/30, 18/18,
+  11/11; errors 0; subsumption 174/174; perspective review 0/30. Identical
+  scores to the `84fb917` baseline. Next: draft heldout_v5 (owner review,
+  freeze, run once).
+
+## Previous follow-up (2026-11-07): perspective contract and review repair
 
 Started on clean `feat/legal-reasoning-v2` at
 `725af42c11d1b9d0f612bacd5d8d5111374107af`. No paid evaluation is authorized

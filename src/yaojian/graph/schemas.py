@@ -44,7 +44,7 @@ class ClaimPerspective(BaseModel):
     obligation: str = ""
     creditor_id: str | None = None
     debtor_id: str | None = None
-    alleged_breacher_id: str | None = None  # alleged conduct actor, NOT a liability finding
+    alleged_breacher_id: str | None = None  # deprecated: legacy outputs only, never compared
     third_party_ids: list[str] = []
     fact_ids: list[str] = []
     conduct_fact_ids: list[str] = []  # facts identifying the alleged actor, not element subsumption
@@ -64,10 +64,20 @@ class ClaimSelection(BaseModel):
     uncovered_requests: list[str] = []
 
 
+class Subsumption(BaseModel):
+    """One fact placed under one part of an element (事实涵摄)."""
+    fact_id: str
+    norm_id: str | None = None  # one of the judged item's norm_ids ("<point_id>:<paragraph|all>")
+    aspect: str = ""  # which part of the element / norm wording the fact speaks to
+    effect: Literal["supports", "contradicts"]
+    reasoning: str = ""
+
+
 class ElementJudgment(BaseModel):
     element_id: str
     status: Status = "no_facts"
     fact_ids: list[str] = []
+    subsumption: list[Subsumption] = []
     rationale: str = ""
     missing_from_llm: bool = False  # post-validation marker, not an LLM field
 
@@ -76,6 +86,7 @@ class BlockingRuleJudgment(BaseModel):
     rule_id: str
     status: Status = "no_facts"
     fact_ids: list[str] = []
+    subsumption: list[Subsumption] = []
     rationale: str = ""
     missing_from_llm: bool = False
 
@@ -156,6 +167,7 @@ class ElementResult(BaseModel):
     label: str
     status: Status
     fact_ids: list[str] = []
+    subsumption: list[Subsumption] = []
     rationale: str = ""
     norms: list[NormRef] = []
     burden: str | None = None
@@ -208,6 +220,7 @@ class ClaimAnalysis(BaseModel):
     non_defenses: list[NonDefenseResult] = []
     basis_norms: list[NormRef] = []
     summary: str = ""
+    conclusion: str = ""  # integrated 初步法律结论: elements + defenses + quantum + non-defenses
     potential_issues: list[str] = []
     needs_evidence: list[str] = []
     open_questions: list[str] = []
@@ -228,6 +241,7 @@ class GraphEdge(BaseModel):
 
 
 class Analysis(BaseModel):
+    schema_version: str = "2"
     question: str
     facts: list[Fact]
     participants: list[Participant] = []

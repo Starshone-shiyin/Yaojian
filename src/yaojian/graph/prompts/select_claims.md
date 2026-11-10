@@ -9,9 +9,10 @@
 
 ## 主体方向约束
 每项选择必须提供 `perspectives`：一个候选解释对应一个对象，只引用事实阶段登记的主体 ID，不新建主体、不按“我/对方”重新编号。明确的请求方向保留一个对象；同一请求方向不明时保留多个候选对象或 []，不能为了填表强选。身份未知的字段填 null，`certainty` 为 uncertain。方向明确只表示案情中的主张方向明确，不表示请求成立、事实已查实。
-每个对象区分请求权人 claimant_id、相对人 respondent_id、具体给付义务 obligation、该给付的债权人 creditor_id / 债务人 debtor_id、具体履行行为的被主张行为人 alleged_breacher_id（沿用字段名，不是认定违约责任主体），以及 third_party_ids。合同双方可能互负债务，必须描述本项赔偿所针对的具体给付；这些角色不得机械等同，尤其不得自动把第三人或叙述者当作相对人。fact_ids 指向支持本项关系解释的已给定事实，不能把选择理由当作事实。缺少依据保留空值和 uncertain。
+`certainty` 只评价“谁向谁、就哪项给付主张赔偿”这一方向本身，不评价主张能否成立：叙述写明某一方已经向另一方提出、或正在考虑提出赔偿要求的，无论叙述者是索赔方还是被索赔方，方向即为 `stated`，即使其主张的违约、损失或数额只是单方说法、尚待核实。只有叙述没说清是谁向谁主张、或者存在多种可能的请求方向时，才填 `uncertain`。
+每个对象区分请求权人 claimant_id、相对人 respondent_id、具体给付义务 obligation、该给付的债权人 creditor_id / 债务人 debtor_id，以及 third_party_ids。合同双方可能互负债务，必须描述本项赔偿所针对的具体给付；这些角色不得机械等同，尤其不得自动把第三人或叙述者当作相对人。fact_ids 指向支持本项关系解释的已给定事实，不能把选择理由当作事实。缺少依据保留空值和 uncertain。
 同一种请求权如果存在两项实际相反方向的主张，分别输出两个 selected 项；同一项主张的不同可能解释则留在该项的 perspectives 中。无需生成 instance_id，它由程序赋予。
-`conduct_fact_ids` 是 fact_ids 的子集，只列直接描述被主张行为人的履行行为或不履行行为的事实。其 actor_ids 必须能够对应 alleged_breacher_id，不得把其他人的请求、损失或合同概述当作行为人来源；行为主体不明则保留空数组或候选方向，不根据模型记忆补齐。程序会与事实抽取的 actor_ids 交叉核对，这不是认定行为已经构成违约。第三人实施具体履约行为而合同债务由相对人承担时，alleged_breacher_id 可以与 debtor_id、respondent_id 不同，不得机械合并。
+`conduct_fact_ids` 是 fact_ids 的子集，只列直接描述本项给付的履行或不履行行为的事实；这些事实的行为主体（actor_ids）应当是债务人，或已列入 third_party_ids 的第三人（如承运人、分包人、供货商）。第三人实际实施了履行行为，不改变本项的债务人和相对人，不要因此把第三人当作相对人。不得把其他人的请求、损失或合同概述当作行为来源；行为主体不明则保留空数组。程序会与事实抽取的 actor_ids 交叉核对，这不是认定行为已经构成违约。
 
 ## 输出
 只输出一个 JSON 对象，不要输出任何其他文字：
@@ -22,7 +23,7 @@
     {"claim_id": "请求权 id", "reason": "简短理由", "fact_ids": ["F1"],
      "perspectives": [{"claimant_id": "P1", "respondent_id": "P2",
        "obligation": "本项主张所针对的具体给付", "creditor_id": "P1", "debtor_id": "P2",
-       "alleged_breacher_id": "P2", "third_party_ids": [], "fact_ids": ["F1"], "conduct_fact_ids": [], "certainty": "stated"}]}
+       "third_party_ids": [], "fact_ids": ["F1"], "conduct_fact_ids": [], "certainty": "stated"}]}
   ],
   "uncovered_requests": ["清单无法覆盖的诉求"]
 }
