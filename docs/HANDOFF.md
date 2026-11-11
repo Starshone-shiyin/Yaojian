@@ -149,7 +149,12 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   single- vs multi-valued accuracy, per-gold-status element accuracy and
   gold-only trivial baselines (v5 baselines: all-supported elements 50/57,
   defense elements 10/14; all-false raised 48/54, non-defense 16/17) —
-  always read accuracies against them. NOT owner-reviewed, NOT frozen, NOT run. New diagnostic gold field
+  always read accuracies against them. Acceptance is pre-registered and
+  machine-checked: top-level `acceptance` (>=N / <=N rules) and
+  `acceptance_denominators` in the gold file; graph_eval validates keys, rule
+  syntax and gold-only denominators before any case runs and writes
+  ACCEPTED / NOT ACCEPTED. Pass/fail is that block, not overall accuracy.
+  Second external review: content passed. NOT owner-approved, NOT frozen, NOT run. New diagnostic gold field
   `expect_perspective_review` (scored by graph_eval as a separate tp/fp/fn/tn,
   never in accuracy). After owner approval: rename to heldout_v5_cases.json,
   set review/frozen flags, tag `graph-v6-frozen`, doctor, run once.

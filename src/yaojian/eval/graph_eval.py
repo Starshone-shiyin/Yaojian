@@ -42,11 +42,21 @@ METRICS = [
     "defense_element_accuracy", "fact_span_valid_rate", "warnings",
 ]
 MISSING = "missing"
+ACCEPTANCE_KEYS = {
+    "element_single_fixed_hit", "element_single_nonsupported_fixed_hit",
+    "defense_raised_positive_tp", "defense_raised_fp",
+    "claim_selection_conservative_hit", "errors", "perspective_review_fp",
+}
+ACCEPTANCE_DENOM_KEYS = {
+    "element_single_fixed", "element_single_nonsupported_fixed",
+    "defense_raised_positive", "claim_selection_conservative",
+}
 
 
-def _load_gold(path: Path) -> tuple[str, list[dict]]:
+def _load_gold(path: Path) -> tuple[str, list[dict], dict, dict]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    return data.get("claim_id", ""), data["cases"]
+    return (data.get("claim_id", ""), data["cases"],
+            data.get("acceptance") or {}, data.get("acceptance_denominators") or {})
 
 
 def _resolve_question(case: dict, heldout_cases: dict[str, dict] | None) -> str:
@@ -69,10 +79,47 @@ def run_graph_eval(
     inline questions); self-contained gold files never touch a held-out set."""
     settings = settings or get_settings()
     specs = load_claim_specs(specs_dir)
-    claim_id, gold_cases = _load_gold(gold_file)
+    claim_id, gold_cases, acceptance, acc_denoms = _load_gold(gold_file)
     if claim_id not in specs:
         raise RuntimeError(f"gold claim_id {claim_id!r} not in specs")
     spec = specs[claim_id]
+
+    # acceptance gate: validate keys and gold-only denominators BEFORE any case
+    # runs so a malformed gate aborts without burning model calls
+    unknown_acc = set(acceptance) - ACCEPTANCE_KEYS
+    if unknown_acc:
+        raise ValueError(f"unknown acceptance keys: {sorted(unknown_acc)}")
+    bad_rules = {k: r for k, r in acceptance.items()
+                 if not (isinstance(r, str) and r[:2] in (">=", "<=") and r[2:].isdigit())}
+    if bad_rules:
+        raise ValueError(f"acceptance rules must be '>=N' or '<=N': {bad_rules}")
+    unknown_den = set(acc_denoms) - ACCEPTANCE_DENOM_KEYS
+    if unknown_den:
+        raise ValueError(f"unknown acceptance_denominators keys: {sorted(unknown_den)}")
+    if acc_denoms:
+        gold_denoms = dict.fromkeys(ACCEPTANCE_DENOM_KEYS, 0)
+        for gc in gold_cases:
+            if gc.get("applies") is not None:
+                gold_denoms["claim_selection_conservative"] += 1
+            if gc.get("applies") is not True:
+                continue
+            unscored0 = set(gc.get("unscored_defenses") or [])
+            for gs in (gc.get("elements") or {}).values():
+                if len(gs) == 1:
+                    gold_denoms["element_single_fixed"] += 1
+                    if gs[0] != "supported":
+                        gold_denoms["element_single_nonsupported_fixed"] += 1
+            for ds in spec.defenses:
+                if ds.id in unscored0:
+                    continue
+                gd = (gc.get("defenses") or {}).get(ds.id)
+                if (gd["raised"] if gd else [False]) == [True]:
+                    gold_denoms["defense_raised_positive"] += 1
+        for k, expected in acc_denoms.items():
+            if gold_denoms[k] != expected:
+                raise ValueError(
+                    f"acceptance_denominators[{k}]: expected {expected}, "
+                    f"computed {gold_denoms[k]} from gold")
 
     heldout_cases = None
     if heldout_file is not None and heldout_file.exists():
@@ -90,6 +137,7 @@ def run_graph_eval(
     # defense_element_accuracy; single = gold list len 1, multi = len >= 2)
     n_el_s = hit_el_s = n_el_m = hit_el_m = 0
     n_de_s = hit_de_s = n_de_m = hit_de_m = 0
+    hit_el_ns = 0  # hits on single-valued labels whose gold != "supported"
     el_by_gold: dict[str, list[int]] = {}  # single-valued element gold -> [hit, n]
     # trivial baselines from gold only (fixed cohort); independent of predictions
     tb_el = tb_de = tb_dr = tb_nd = 0
@@ -105,6 +153,7 @@ def run_graph_eval(
     # fixed-cohort denominators: every gold-positive case counts, whether or not
     # the system selected the claim (unselected / errored -> all its labels wrong)
     n_el_fx = n_de_fx = n_nd_fx = 0
+    n_el_s_fx = n_el_ns_fx = 0  # single-valued, and single-valued non-"supported"
     errors = 0
     n_sel_err = 0  # errored cases with scorable applies: no confusion credit
     # per-defense raised confusion over single-valued gold labels only
@@ -132,6 +181,9 @@ def run_graph_eval(
             gold_els = gc.get("elements") or {}
             n_el_fx += len(gold_els)
             tb_el += sum(1 for gs in gold_els.values() if "supported" in gs)
+            n_el_s_fx += sum(1 for gs in gold_els.values() if len(gs) == 1)
+            n_el_ns_fx += sum(1 for gs in gold_els.values()
+                              if len(gs) == 1 and gs[0] != "supported")
             gold_nds = gc.get("non_defenses") or {}
             n_nd_fx += len(gold_nds)
             tb_nd += sum(1 for gt in gold_nds.values() if False in gt)
@@ -195,6 +247,7 @@ def run_graph_eval(
                 if len(gold_statuses) == 1:
                     n_el_s += 1
                     hit_el_s += ok
+                    hit_el_ns += ok and gold_statuses[0] != "supported"
                     slot = el_by_gold.setdefault(gold_statuses[0], [0, 0])
                     slot[1] += 1
                     slot[0] += ok
@@ -341,6 +394,8 @@ def run_graph_eval(
         "non_defense_accuracy": round(hit_nd / n_nd, 4) if n_nd else None,
         "element_accuracy_single": _r(hit_el_s, n_el_s),
         "element_accuracy_multi": _r(hit_el_m, n_el_m),
+        "element_accuracy_single_fixed": _r(hit_el_s, n_el_s_fx),
+        "element_accuracy_single_nonsupported_fixed": _r(hit_el_ns, n_el_ns_fx),
         "defense_element_accuracy_single": _r(hit_de_s, n_de_s),
         "defense_element_accuracy_multi": _r(hit_de_m, n_de_m),
         "element_accuracy_by_gold_status": {
@@ -370,6 +425,8 @@ def run_graph_eval(
                    "perspective_review": f"{n_review}/{n_claims}",
                    "element_single": f"{hit_el_s}/{n_el_s}",
                    "element_multi": f"{hit_el_m}/{n_el_m}",
+                   "element_single_fixed": f"{hit_el_s}/{n_el_s_fx}",
+                   "element_single_nonsupported_fixed": f"{hit_el_ns}/{n_el_ns_fx}",
                    "defense_element_single": f"{hit_de_s}/{n_de_s}",
                    "defense_element_multi": f"{hit_de_m}/{n_de_m}",
                    **{f"element_gold_{s}": f"{h}/{n}"
@@ -379,6 +436,27 @@ def run_graph_eval(
                    "trivial_all_false_raised": f"{tb_dr}/{n_dr}",
                    "trivial_all_false_non_defense": f"{tb_nd}/{n_nd_fx}"},
     }
+
+    if acceptance:
+        acc_values = {
+            "element_single_fixed_hit": hit_el_s,
+            "element_single_nonsupported_fixed_hit": hit_el_ns,
+            "defense_raised_positive_tp": tp_pos,
+            "defense_raised_fp": sum(c["fp"] for c in def_conf.values()),
+            "claim_selection_conservative_hit": hit_sel,
+            "errors": errors,
+            "perspective_review_fp": pr_conf["fp"],
+        }
+        criteria = {}
+        for key, rule in acceptance.items():
+            op, num = rule[0:2], int(rule[2:])
+            v = acc_values[key]
+            criteria[key] = {"value": v, "rule": rule,
+                             "pass": v >= num if op == ">=" else v <= num}
+        metrics["acceptance"] = {
+            "criteria": criteria,
+            "accepted": all(c["pass"] for c in criteria.values()),
+        }
 
     report = {"gold_file": str(gold_file), "claim_id": claim_id, "started_at": stamp,
               "llm_model": settings.llm_model, "llm_temperature": settings.llm_temperature,
@@ -409,6 +487,8 @@ def run_graph_eval(
         f"| element_accuracy multi-valued gold (ambiguity acceptance) | {metrics['element_accuracy_multi']} | {hit_el_m}/{n_el_m} |",
         f"| defense_element_accuracy (single-valued gold) | {metrics['defense_element_accuracy_single']} | {hit_de_s}/{n_de_s} |",
         f"| defense_element_accuracy multi-valued gold (ambiguity acceptance) | {metrics['defense_element_accuracy_multi']} | {hit_de_m}/{n_de_m} |",
+        f"| element_accuracy_single (fixed cohort) | {metrics['element_accuracy_single_fixed']} | {hit_el_s}/{n_el_s_fx} |",
+        f"| element_accuracy_single_nonsupported (fixed cohort) | {metrics['element_accuracy_single_nonsupported_fixed']} | {hit_el_ns}/{n_el_ns_fx} |",
         *[f"| element_accuracy gold={s} | {_r(h, n)} | {h}/{n} |"
           for s, (h, n) in sorted(el_by_gold.items())],
         f"| trivial baseline all-supported (element, fixed) | {_r(tb_el, n_el_fx)} | {tb_el}/{n_el_fx} |",
@@ -432,5 +512,12 @@ def run_graph_eval(
         for m in c["mismatches"]:
             md.append(f"- **{m['kind']}** {m.get('id') or m.get('defense','')}: gold={m['gold']} pred={m['pred']} — {m['rationale']}")
         md.append("")
+    if acceptance:
+        acc = metrics["acceptance"]
+        md += ["", "## Acceptance", "",
+               "| criterion | value | rule | pass |", "|---|---|---|---|"]
+        md += [f"| {k} | {c['value']} | {c['rule']} | {'✓' if c['pass'] else '✗'} |"
+               for k, c in acc["criteria"].items()]
+        md += ["", f"**{'ACCEPTED' if acc['accepted'] else 'NOT ACCEPTED'}**", ""]
     out.with_suffix(".md").write_text("\n".join(md), encoding="utf-8")
     return out

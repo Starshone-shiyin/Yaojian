@@ -1024,3 +1024,81 @@ def test_graph_eval_stratified_metrics(tmp_path, monkeypatch):
     m2 = json.loads(out2.read_text(encoding="utf-8"))["metrics"]
     assert m2["errors"] == 2
     assert m2["trivial_baselines"] == tb
+
+
+def test_graph_eval_fixed_strata_and_acceptance(tmp_path, monkeypatch):
+    elements = {"a": ["supported"], "b": ["contradicted"], "c": ["supported", "unclear"]}
+    gold = {"claim_id": "contract_damages",
+            "acceptance": {"element_single_fixed_hit": ">=1",
+                           "element_single_nonsupported_fixed_hit": "<=0",
+                           "errors": "<=0"},
+            "acceptance_denominators": {"element_single_fixed": 4,
+                                        "element_single_nonsupported_fixed": 2,
+                                        "claim_selection_conservative": 2},
+            "cases": [
+                {"id": "p1", "question": "sel", "applies": True,
+                 "elements": dict(elements), "defenses": {}},
+                {"id": "p2", "question": "unsel", "applies": True,
+                 "elements": dict(elements), "defenses": {}},
+            ]}
+    gpath = tmp_path / "gold.json"
+    gpath.write_text(json.dumps(gold, ensure_ascii=False), encoding="utf-8")
+
+    def fake_analyze(question, **kw):
+        if question == "unsel":
+            return SimpleNamespace(selected_claims=[], facts=[], warnings=[])
+        ca = SimpleNamespace(
+            claim_id="contract_damages", selection_reason="r",
+            elements=[SimpleNamespace(element_id="a", status="supported", rationale=""),
+                      SimpleNamespace(element_id="b", status="supported", rationale=""),
+                      SimpleNamespace(element_id="c", status="unclear", rationale="")],
+            quantum_constraints=[],
+            defenses=[SimpleNamespace(defense_id=d, raised=False, elements=[],
+                                      obligations=[], blocking_rule=None)
+                      for d in ("force_majeure", "mitigation", "contributory_fault")],
+            non_defenses=[])
+        return SimpleNamespace(selected_claims=[ca], facts=[], warnings=[])
+
+    monkeypatch.setattr(ge, "analyze", fake_analyze)
+    out = ge.run_graph_eval(gpath, reports_dir=tmp_path / "r")
+    m = json.loads(out.read_text(encoding="utf-8"))["metrics"]
+    # fixed denominators count both positives; unselected p2 scores 0
+    assert m["counts"]["element_single_fixed"] == "1/4"
+    assert m["element_accuracy_single_fixed"] == 0.25
+    assert m["counts"]["element_single_nonsupported_fixed"] == "0/2"
+    assert m["element_accuracy_single_nonsupported_fixed"] == 0.0
+    # acceptance: all three rules pass
+    acc = m["acceptance"]
+    assert acc["accepted"] is True
+    assert acc["criteria"]["element_single_fixed_hit"] == {"value": 1, "rule": ">=1", "pass": True}
+    assert acc["criteria"]["errors"] == {"value": 0, "rule": "<=0", "pass": True}
+    md = out.with_suffix(".md").read_text(encoding="utf-8")
+    assert "## Acceptance" in md and "ACCEPTED" in md
+
+    # failing rule -> NOT ACCEPTED
+    gold2 = dict(gold, acceptance={"element_single_fixed_hit": ">=5"})
+    gold2.pop("acceptance_denominators")
+    g2 = tmp_path / "gold2.json"
+    g2.write_text(json.dumps(gold2, ensure_ascii=False), encoding="utf-8")
+    m2 = json.loads(ge.run_graph_eval(g2, reports_dir=tmp_path / "r2")
+                    .read_text(encoding="utf-8"))["metrics"]
+    assert m2["acceptance"]["accepted"] is False
+    assert m2["acceptance"]["criteria"]["element_single_fixed_hit"]["pass"] is False
+
+    # unknown acceptance key -> ValueError
+    g3 = tmp_path / "gold3.json"
+    g3.write_text(json.dumps(dict(gold, acceptance={"bogus_key": ">=1"}),
+                             ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="unknown acceptance"):
+        ge.run_graph_eval(g3, reports_dir=tmp_path / "r3")
+
+    # denominator mismatch -> ValueError before analyze is called
+    calls = []
+    monkeypatch.setattr(ge, "analyze",
+                        lambda q, **kw: calls.append(q) or fake_analyze(q, **kw))
+    g4 = tmp_path / "gold4.json"
+    g4.write_text(json.dumps(dict(gold, acceptance_denominators={
+        "element_single_fixed": 99}), ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="element_single_fixed"):
+        ge.run_graph_eval(g4, reports_dir=tmp_path / "r4")
+    assert calls == []
