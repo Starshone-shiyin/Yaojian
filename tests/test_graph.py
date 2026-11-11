@@ -1102,3 +1102,116 @@ def test_graph_eval_fixed_strata_and_acceptance(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="element_single_fixed"):
         ge.run_graph_eval(g4, reports_dir=tmp_path / "r4")
     assert calls == []
+
+
+def _pos_case(cid, question):
+    return {"id": cid, "question": question, "applies": True,
+            "elements": {"a": ["supported"]},
+            "non_defenses": {"third_party_cause": [False]},
+            "defenses": {"force_majeure": {"raised": [True],
+                                           "elements": {"fm_event": ["supported"]},
+                                           "blocking_rule": ["no_facts"]}}}
+
+
+def _fake_analysis_selected():
+    return SimpleNamespace(
+        claim_id="contract_damages", selection_reason="r",
+        elements=[SimpleNamespace(element_id="a", status="supported", rationale="")],
+        quantum_constraints=[],
+        defenses=[
+            SimpleNamespace(defense_id="force_majeure", raised=True, obligations=[],
+                            elements=[SimpleNamespace(element_id="fm_event",
+                                                      status="supported", rationale="")],
+                            blocking_rule=SimpleNamespace(status="no_facts", rationale="")),
+            SimpleNamespace(defense_id="mitigation", raised=False, elements=[],
+                            obligations=[], blocking_rule=None),
+            SimpleNamespace(defense_id="contributory_fault", raised=False, elements=[],
+                            obligations=[], blocking_rule=None)],
+        non_defenses=[SimpleNamespace(non_defense_id="third_party_cause",
+                                      triggered=False, rationale="")])
+
+
+def test_graph_eval_acceptance_groups(tmp_path, monkeypatch):
+    groups = [
+        {"name": "g_sel", "max_wrong": 0, "labels": [
+            {"case": "p1", "kind": "element", "id": "a"},
+            {"case": "p1", "kind": "defense_raised", "defense": "force_majeure"},
+            {"case": "p1", "kind": "defense_element", "defense": "force_majeure", "id": "fm_event"},
+            {"case": "p1", "kind": "blocking_rule", "defense": "force_majeure"},
+            {"case": "p1", "kind": "non_defense", "id": "third_party_cause"}]},
+        {"name": "g_unsel", "max_wrong": 1, "labels": [
+            # unselected: raised=false matches unlisted gold [false] -> correct
+            {"case": "p2", "kind": "defense_raised", "defense": "mitigation"},
+            # unselected: element never scored -> wrong
+            {"case": "p2", "kind": "element", "id": "a"}]},
+        {"name": "g_err", "max_wrong": 0, "labels": [
+            {"case": "p3", "kind": "element", "id": "a"}]},
+    ]
+    gold = {"claim_id": "contract_damages",
+            "acceptance": {"errors": "<=1"},
+            "acceptance_groups": groups,
+            "cases": [_pos_case("p1", "sel"), _pos_case("p2", "unsel"),
+                      _pos_case("p3", "boom")]}
+    gpath = tmp_path / "gold.json"
+    gpath.write_text(json.dumps(gold, ensure_ascii=False), encoding="utf-8")
+
+    def fake_analyze(question, **kw):
+        if question == "boom":
+            raise RuntimeError("down")
+        if question == "unsel":
+            return SimpleNamespace(selected_claims=[], facts=[], warnings=[])
+        return SimpleNamespace(selected_claims=[_fake_analysis_selected()],
+                               facts=[], warnings=[])
+
+    monkeypatch.setattr(ge, "analyze", fake_analyze)
+    out = ge.run_graph_eval(gpath, reports_dir=tmp_path / "r")
+    rep = json.loads(out.read_text(encoding="utf-8"))
+    acc = rep["metrics"]["acceptance"]
+    assert acc["criteria"]["errors"] == {"value": 1, "rule": "<=1", "pass": True}
+    gr = {g["name"]: g for g in acc["groups"]}
+    assert gr["g_sel"]["wrong"] == 0 and gr["g_sel"]["pass"] is True
+    # p2 unselected: mitigation raised=false correct, element a wrong -> 1 wrong <= 1
+    assert gr["g_unsel"]["wrong"] == 1 and gr["g_unsel"]["pass"] is True
+    assert gr["g_unsel"]["wrong_labels"] == [
+        {"case": "p2", "kind": "element", "id": "a"}]
+    # p3 errored -> element wrong -> group fails -> accepted false despite criteria
+    assert gr["g_err"]["wrong"] == 1 and gr["g_err"]["pass"] is False
+    assert acc["accepted"] is False
+
+
+def test_graph_eval_acceptance_group_validation(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        ge, "analyze",
+        lambda q, **kw: calls.append(q)
+        or SimpleNamespace(selected_claims=[], facts=[], warnings=[]))
+
+    def run(groups):
+        gold = {"claim_id": "contract_damages", "acceptance_groups": groups,
+                "cases": [_pos_case("p1", "q"),
+                          {"id": "n1", "question": "q2", "applies": False,
+                           "elements": {"a": ["supported"]}, "defenses": {}}]}
+        gp = tmp_path / f"g{len(calls)}{len(groups)}.json"
+        gp.write_text(json.dumps(gold, ensure_ascii=False), encoding="utf-8")
+        ge.run_graph_eval(gp, reports_dir=tmp_path / "r")
+
+    base = [{"name": "g", "max_wrong": 0,
+             "labels": [{"case": "p1", "kind": "element", "id": "a"}]}]
+    for bad in (
+        [{"name": "g", "max_wrong": 0, "labels": [{"case": "nope", "kind": "element", "id": "a"}]}],
+        [{"name": "g", "max_wrong": 0, "labels": [{"case": "n1", "kind": "element", "id": "a"}]}],
+        [{"name": "g", "max_wrong": 0, "labels": [{"case": "p1", "kind": "element", "id": "zzz"}]}],
+        [{"name": "g", "max_wrong": 0, "labels": [{"case": "p1", "kind": "bogus", "id": "a"}]}],
+        [{"name": "g", "max_wrong": -1, "labels": [{"case": "p1", "kind": "element", "id": "a"}]}],
+        [{"name": "g", "max_wrong": 0, "labels": []}],
+        [{"name": "g", "max_wrong": 0, "labels": [{"case": "p1", "kind": "defense_raised",
+                                                 "defense": "no_such_defense"}]}],
+        [{"name": "g", "max_wrong": 0, "labels": [{"case": "p1", "kind": "defense_element",
+                                                 "defense": "force_majeure", "id": "zzz"}]}],
+        [{"name": "g", "max_wrong": 0, "labels": [{"case": "p1", "kind": "blocking_rule",
+                                                 "defense": "mitigation"}]}],
+    ):
+        with pytest.raises(ValueError):
+            run(bad)
+    assert calls == []  # all failures raised before any analyze call
+    run(base)  # sanity: a valid group does not raise

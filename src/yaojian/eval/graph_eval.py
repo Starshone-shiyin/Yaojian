@@ -53,10 +53,66 @@ ACCEPTANCE_DENOM_KEYS = {
 }
 
 
-def _load_gold(path: Path) -> tuple[str, list[dict], dict, dict]:
+def _load_gold(path: Path) -> tuple[str, list[dict], dict, dict, list]:
     data = json.loads(path.read_text(encoding="utf-8"))
     return (data.get("claim_id", ""), data["cases"],
-            data.get("acceptance") or {}, data.get("acceptance_denominators") or {})
+            data.get("acceptance") or {}, data.get("acceptance_denominators") or {},
+            data.get("acceptance_groups") or [])
+
+
+_GROUP_KINDS = ("element", "non_defense", "defense_raised", "defense_element",
+                "blocking_rule")
+
+
+def _validate_groups(groups: list, gold_cases: list[dict], spec: ClaimSpec) -> None:
+    """Validate acceptance_groups against gold/spec before any case runs."""
+    by_id = {c["id"]: c for c in gold_cases}
+    spec_defense_ids = {d.id for d in spec.defenses}
+    for g in groups:
+        name = g.get("name", "?")
+        if not (isinstance(g.get("max_wrong"), int)
+                and not isinstance(g["max_wrong"], bool) and g["max_wrong"] >= 0):
+            raise ValueError(f"acceptance group {name!r}: max_wrong must be a non-negative int")
+        labels = g.get("labels")
+        if not labels:
+            raise ValueError(f"acceptance group {name!r}: empty labels")
+        for ref in labels:
+            case = by_id.get(ref.get("case"))
+            if case is None:
+                raise ValueError(f"acceptance group {name!r}: unknown case {ref.get('case')!r}")
+            if case.get("applies") is not True:
+                raise ValueError(f"acceptance group {name!r}: case {case['id']!r} applies is not true")
+            kind = ref.get("kind")
+            if kind not in _GROUP_KINDS:
+                raise ValueError(f"acceptance group {name!r}: unknown kind {kind!r}")
+            unscored = set(case.get("unscored_defenses") or [])
+            gold_defs = case.get("defenses") or {}
+            if kind == "element":
+                if ref.get("id") not in (case.get("elements") or {}):
+                    raise ValueError(f"acceptance group {name!r}: element {ref.get('id')!r} "
+                                     f"not in gold of {case['id']!r}")
+            elif kind == "non_defense":
+                if ref.get("id") not in (case.get("non_defenses") or {}):
+                    raise ValueError(f"acceptance group {name!r}: non_defense {ref.get('id')!r} "
+                                     f"not in gold of {case['id']!r}")
+            elif kind == "defense_raised":
+                if ref.get("defense") not in spec_defense_ids or ref["defense"] in unscored:
+                    raise ValueError(f"acceptance group {name!r}: defense {ref.get('defense')!r} "
+                                     f"not scorable in {case['id']!r}")
+            elif kind == "defense_element":
+                gd = gold_defs.get(ref.get("defense")) or {}
+                if ref.get("id") not in (gd.get("elements") or {}):
+                    raise ValueError(f"acceptance group {name!r}: defense element "
+                                     f"{ref.get('defense')!r}/{ref.get('id')!r} not in gold of {case['id']!r}")
+            elif kind == "blocking_rule":
+                gd = gold_defs.get(ref.get("defense")) or {}
+                if "blocking_rule" not in gd:
+                    raise ValueError(f"acceptance group {name!r}: blocking_rule of "
+                                     f"{ref.get('defense')!r} not in gold of {case['id']!r}")
+
+
+def _label_key(ref: dict) -> tuple:
+    return (ref["case"], ref["kind"], ref.get("defense"), ref.get("id"))
 
 
 def _resolve_question(case: dict, heldout_cases: dict[str, dict] | None) -> str:
@@ -79,7 +135,7 @@ def run_graph_eval(
     inline questions); self-contained gold files never touch a held-out set."""
     settings = settings or get_settings()
     specs = load_claim_specs(specs_dir)
-    claim_id, gold_cases, acceptance, acc_denoms = _load_gold(gold_file)
+    claim_id, gold_cases, acceptance, acc_denoms, acc_groups = _load_gold(gold_file)
     if claim_id not in specs:
         raise RuntimeError(f"gold claim_id {claim_id!r} not in specs")
     spec = specs[claim_id]
@@ -120,6 +176,8 @@ def run_graph_eval(
                 raise ValueError(
                     f"acceptance_denominators[{k}]: expected {expected}, "
                     f"computed {gold_denoms[k]} from gold")
+    if acc_groups:
+        _validate_groups(acc_groups, gold_cases, spec)
 
     heldout_cases = None
     if heldout_file is not None and heldout_file.exists():
@@ -149,6 +207,10 @@ def run_graph_eval(
     n_claims = n_review = 0
     # per-case gold `expect_perspective_review` (selected, non-errored cases only)
     pr_conf = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
+    # per-label scoring outcome for acceptance_groups; absent key = wrong
+    # (unselected / errored cases never record element/non_defense/defense_element/
+    # blocking_rule labels, so they count as wrong)
+    label_out: dict[tuple, bool] = {}
 
     # fixed-cohort denominators: every gold-positive case counts, whether or not
     # the system selected the claim (unselected / errored -> all its labels wrong)
@@ -242,6 +304,7 @@ def run_graph_eval(
                 pe = pred_elements.get(eid)
                 pstatus = _status(pe)
                 ok = pstatus in gold_statuses
+                label_out[(gc["id"], "element", None, eid)] = ok
                 if ok:
                     hit_el += 1
                 if len(gold_statuses) == 1:
@@ -268,6 +331,7 @@ def run_graph_eval(
                 n_nd += 1
                 nd = pred_nd.get(nid)
                 ptrig = _status(nd, "triggered")
+                label_out[(gc["id"], "non_defense", None, nid)] = ptrig in gold_trig
                 if ptrig in gold_trig:
                     hit_nd += 1
                 else:
@@ -295,6 +359,7 @@ def run_graph_eval(
                 else:
                     praised = _status(dres, "raised")
                 tb_dr += False in gold_raised
+                label_out[(gc["id"], "defense_raised", ds.id, None)] = praised in gold_raised
                 if praised in gold_raised:
                     hit_dr += 1
                 else:
@@ -316,6 +381,7 @@ def run_graph_eval(
                     pe = pred_de.get(eid)
                     pstatus = _status(pe)
                     ok = pstatus in gold_statuses
+                    label_out[(gc["id"], "defense_element", ds.id, eid)] = ok
                     if len(gold_statuses) == 1:
                         n_de_s += 1
                         hit_de_s += ok
@@ -336,6 +402,7 @@ def run_graph_eval(
                     pstatus = _status(br)
                     gold_statuses = gold_def["blocking_rule"]
                     ok = pstatus in gold_statuses
+                    label_out[(gc["id"], "blocking_rule", ds.id, None)] = ok
                     if len(gold_statuses) == 1:
                         n_de_s += 1
                         hit_de_s += ok
@@ -437,7 +504,7 @@ def run_graph_eval(
                    "trivial_all_false_non_defense": f"{tb_nd}/{n_nd_fx}"},
     }
 
-    if acceptance:
+    if acceptance or acc_groups:
         acc_values = {
             "element_single_fixed_hit": hit_el_s,
             "element_single_nonsupported_fixed_hit": hit_el_ns,
@@ -453,9 +520,20 @@ def run_graph_eval(
             v = acc_values[key]
             criteria[key] = {"value": v, "rule": rule,
                              "pass": v >= num if op == ">=" else v <= num}
+        group_results = []
+        for g in acc_groups:
+            wrong_labels = [ref for ref in g["labels"]
+                            if not label_out.get(_label_key(ref), False)]
+            group_results.append({
+                "name": g["name"], "max_wrong": g["max_wrong"],
+                "wrong": len(wrong_labels), "wrong_labels": wrong_labels,
+                "pass": len(wrong_labels) <= g["max_wrong"],
+            })
         metrics["acceptance"] = {
             "criteria": criteria,
-            "accepted": all(c["pass"] for c in criteria.values()),
+            "groups": group_results,
+            "accepted": (all(c["pass"] for c in criteria.values())
+                         and all(gr["pass"] for gr in group_results)),
         }
 
     report = {"gold_file": str(gold_file), "claim_id": claim_id, "started_at": stamp,
@@ -512,12 +590,20 @@ def run_graph_eval(
         for m in c["mismatches"]:
             md.append(f"- **{m['kind']}** {m.get('id') or m.get('defense','')}: gold={m['gold']} pred={m['pred']} — {m['rationale']}")
         md.append("")
-    if acceptance:
+    if acceptance or acc_groups:
         acc = metrics["acceptance"]
         md += ["", "## Acceptance", "",
                "| criterion | value | rule | pass |", "|---|---|---|---|"]
         md += [f"| {k} | {c['value']} | {c['rule']} | {'✓' if c['pass'] else '✗'} |"
                for k, c in acc["criteria"].items()]
+        if acc["groups"]:
+            md += ["", "| group | wrong/total | max_wrong | pass |", "|---|---|---|---|"]
+            for g, gr in zip(acc_groups, acc["groups"]):
+                md.append(f"| {gr['name']} | {gr['wrong']}/{len(g['labels'])} | "
+                          f"{gr['max_wrong']} | {'✓' if gr['pass'] else '✗'} |")
+            for gr in acc["groups"]:
+                for ref in gr["wrong_labels"]:
+                    md.append(f"- {gr['name']} wrong: {ref}")
         md += ["", f"**{'ACCEPTED' if acc['accepted'] else 'NOT ACCEPTED'}**", ""]
     out.with_suffix(".md").write_text("\n".join(md), encoding="utf-8")
     return out
