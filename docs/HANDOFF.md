@@ -173,6 +173,25 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   the same mixing fact already used for mitigation (prompt forbids double
   use); m23 narrator-id mismatch between mapping and facts gated a clear
   direction (structural false alarm). heldout_v5 is now spent.
+- Post-v5 fixes (NOT held-out validated; next acceptance needs heldout_v6):
+  - m23: extraction listed both parties as narrator candidates, the mapper
+    narrowed to one. A non-empty strict subset is now advisory
+    (perspective._ADVISORY "叙述者候选在映射中缩小"); a different, added or
+    emptied narrator still gates. Offline test, no live call needed.
+  - Dev cases w17 (real event after delay), w18 (debtor's own staff), w19
+    (unseparated damaged goods) reproduced m06/m07/m08 before any change;
+    map_elements.md then got three generic rules (timing only in
+    blocking_rule; own staff are not third parties; post-breach mishandling
+    is mitigation only). w18/w19 fixed; w17 fm_event still unclear but the
+    reason moved from "after the deadline" to "is a forest fire force
+    majeure" — left as is, not tuned further.
+  - Dev regression: dev_v3 (19) selection 19/19, elements 81/82 (w10
+    contract_valid unclear: new run-to-run fluctuation, the same class as the
+    earlier w14 issue), raised 53/53, defense elements 12/13 (w17), non-def
+    16/16; dev_v2 11/11, 45/45, 27/27, 15/15 (v07 now correct), 9/9; dev v1
+    8/8, 30/30, 18/18, 11/11; errors 0; subsumption 195/195; perspective
+    review 1/33 (w18: the mapper itself reported the cleaner's relation to
+    the company as a conflict — model-reported conflicts gate by design).
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 

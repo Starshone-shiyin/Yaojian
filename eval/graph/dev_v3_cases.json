@@ -276,6 +276,9 @@
       "unscored_defenses": [],
       "non_defenses": {},
       "note": "反向对照题：叙述提到了一个客观事件（台风），只是由对方单方声称、无凭据，fm_event 应为 unclear，不可抗力必须保持触发，不得被“无独立事件”规则改为未触发。承运人是否属第三人有两种理解，non_defenses 不计分。"
-    }
-  ]
+    },
+  {"id": "w17_nursery_fire_after_delay", "question": "我们绿化公司向一家苗圃订了2000棵树苗，约定3月10日前送到工地。苗圃一直拖着没送，3月14日苗圃所在的山里发生森林火灾，林业局发了封山通告，3月25日才解封。树苗一直没到，我们只好从外省另买了一批，多花了8000元，想让苗圃赔。", "applies": true, "elements": {"contract_valid": ["supported"], "breach": ["supported"], "loss": ["supported"]}, "defenses": {"force_majeure": {"raised": [true], "elements": {"fm_event": ["supported"]}, "blocking_rule": ["supported"]}}, "unscored_defenses": [], "non_defenses": {"third_party_cause": [false]}, "note": "复现 heldout_v5 m06 机制：事件真实、有官方通告，fm_event 只评价事件本身，应为 supported；发生在迟延之后只由 blocking_rule 评价（第590条第二款）。另购树苗属已采取减损措施，减损不触发。"},
+  {"id": "w18_cleaning_staff_broke_vase", "question": "我们新房请保洁公司做开荒保洁，公司派来的保洁员擦窗时把窗台上的一个花瓶碰碎了，花瓶买的时候花了1800元。保洁公司说是那个保洁员自己不小心，让我们去找她本人赔。我们想让保洁公司赔。", "applies": true, "elements": {"contract_valid": ["supported"], "breach": ["supported"], "loss": ["supported"]}, "defenses": {}, "unscored_defenses": [], "non_defenses": {"third_party_cause": [false]}, "note": "复现 heldout_v5 m07 机制：债务人自己的员工是履行辅助人，其行为就是债务人的履行行为，不是第三人原因；即使债务人把责任推给员工，third_party_cause 仍为 false。对照 m03 类：独立分包人才是第三人。"},
+  {"id": "w19_frozen_meat_not_separated", "question": "我们冷饮店向一家食品厂订了一批冰淇淋，送到时发现有一部分已经化了又冻上，当天就拍照告诉了食品厂。食品厂说马上派车来换，可过了十来天都没来。这期间我们没把这些坏的单独拿出来，一直和别的冷饮放在同一个冰柜里，结果冰柜里又有一批雪糕串了味，卖不出去。想让食品厂把这些都赔了。", "applies": true, "elements": {"contract_valid": ["supported"], "breach": ["supported"], "loss": ["supported"]}, "defenses": {"mitigation": {"raised": [true], "elements": {"mit_failure": ["supported", "unclear"], "mit_extra_loss": ["supported", "unclear"]}}}, "unscored_defenses": [], "non_defenses": {"third_party_cause": [false]}, "note": "复现 heldout_v5 m08 机制：违约后守约方未隔离坏货致损失扩大，只属于减损规则（第591条）；同一事实不得再归入与有过失，contributory_fault 未触发（未列出即 gold [false]）。"}
+ ]
 }

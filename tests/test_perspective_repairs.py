@@ -112,6 +112,18 @@ def test_narrator_is_not_claimant_and_reported_change_is_detected(monkeypatch):
     assert c.perspective_used.claimant_id == "P1"
 
 
+@pytest.mark.parametrize("used,blocks", [(["P1"], False), (["P2"], False), ([], True), (["P1", "P3"], True)])
+def test_narrator_candidates_narrowed_by_mapper_only_warn(monkeypatch, used, blocks):
+    # heldout_v5 m23: extraction listed both parties, the mapper resolved one
+    data = scenario()
+    data[1]["narrator_ids"] = ["P1", "P2"]
+    data[3][0]["narrator_ids_used"] = used
+    result, _ = run_case(monkeypatch, data)
+    c = result.selected_claims[0]
+    assert (c.perspective_status == "needs_review") is blocks
+    assert any("叙述者" in w for w in result.warnings)
+
+
 @pytest.mark.parametrize("wrong_prose", [False, True])
 def test_structural_pass_never_certifies_prose(monkeypatch, wrong_prose):
     data = scenario("乙")

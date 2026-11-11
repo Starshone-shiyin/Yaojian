@@ -84,8 +84,10 @@ def selection_issues(sc: SelectedClaim, extracted: ExtractedFacts,
 # facts phrased from the observer ("到货后发现是三级果") or with a thing as subject
 # ("系统卡死"), an added or vaguely identified third party. The direction itself
 # (claimant/respondent/creditor/debtor/obligation) still gates.
+# Narrowing narrator candidates to a non-empty subset is advisory too; a
+# different, added or emptied narrator still gates.
 _ADVISORY = ("行为事实", "行为主体来源", "被主张的履行行为缺少", "第三人身份",
-             "主体关系字段 third_party_ids")
+             "主体关系字段 third_party_ids", "叙述者候选在映射中缩小")
 
 
 def is_blocking(issue: str) -> bool:
@@ -123,7 +125,13 @@ def mapping_issues(sc: SelectedClaim, mapping: ElementMapping,
                       for message in selection_issues(used_selection, extracted, facts)
                       if message not in already)
     if mapping.narrator_ids_used is not None and set(mapping.narrator_ids_used) != set(extracted.narrator_ids):
-        issues.append("映射报告的叙述者编号与事实抽取不一致")
+        used_n, extracted_n = set(mapping.narrator_ids_used), set(extracted.narrator_ids)
+        if used_n and used_n < extracted_n:
+            # heldout_v5 m23: extraction listed both parties as narrator
+            # candidates, the mapper resolved it to one of them
+            issues.append("叙述者候选在映射中缩小为 " + "、".join(sorted(used_n)) + "，需核查")
+        else:
+            issues.append("映射报告的叙述者编号与事实抽取不一致")
     if "perspective_conflicts" not in mapping.model_fields_set:
         issues.append("要件映射未完成主体与事实冲突检查")
     issues.extend(f"模型报告主体冲突：{message}" for message in mapping.perspective_conflicts if message.strip())
