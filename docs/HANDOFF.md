@@ -159,7 +159,20 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   raised; c2 <=1 mitigation error on m05/m09/m12/m26; g m03
   third_party_cause + m26 fm_notice. Diagnostic gold field
   `expect_perspective_review` (separate tp/fp/fn/tn, never in accuracy).
-  Run once only (result recorded below when done).
+  RUN ONCE 2026-11-11 at `graph-v6-frozen` (report
+  `reports/graph/20261111_194334_heldout_v5_cases.*`, V4.1 Flash, temp 0,
+  doctor OK): **ACCEPTED** — all criteria and groups pass. Selection 25/25
+  (18/0/0/7), elements 57/57 (single 52/52, non-supported 5/5), raised 53/54
+  (positive recall 6/6; one fp), defense elements 13/14, non-defense 16/17,
+  errors 0, subsumption 105/105, perspective review 2/18 (fp 1 = m23; the
+  other is unlisted m11). Cost not recorded by the report. Diagnosis only,
+  NOT fixed against this set (needs new dev cases first):
+  m06 fm_event unclear (model used "after the deadline", a blocking_rule
+  fact, to doubt the event itself); m07 own workers called third party
+  (non-defense true; liability unaffected); m08 contributory_fault raised on
+  the same mixing fact already used for mitigation (prompt forbids double
+  use); m23 narrator-id mismatch between mapping and facts gated a clear
+  direction (structural false alarm). heldout_v5 is now spent.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 
