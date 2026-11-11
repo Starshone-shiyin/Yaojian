@@ -225,6 +225,24 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   reproduced; treated as sampling noise per the rerun rule. Open: lenient
   first-object JSON parsing would remove that error class (not done here to
   keep the refactor isolated).
+- Second claim `liquidated_damages` (2026-11-11, package only, no pipeline
+  code change): elements contract_valid (component) / ld_clause / breach;
+  defenses force_majeure (component) + ld_reduction (585(2)); non_defense
+  third_party_cause (component). Loss is not an element. raised = fact
+  trigger; raised=true is not the procedural reduction request and the
+  conclusion never auto-reduces. select_claims rule 3 generalized (multiple
+  requests -> select each covered claim). graph_eval gained
+  `element_accuracy_fixed_by_id`.
+  dev_ld_v1 (15 cases, 12 pos / 3 neg; externally reviewed, l13–l15 added
+  after review): sel 15/15 (l02 selects both claims), elements 35/36
+  (baseline all-supported 30/36), single non-supported 2/3, raised 24/24
+  (positive recall 5/5), defense elements 9/9, non_defense 12/12, errors 0.
+  Miss: l13 breach unclear (signed delivery note vs opponent's bare claim of
+  late delivery; gold contradicted) — not tuned yet.
+  Contract_damages regression with both claims enabled: dev_v3 all correct
+  (82/82, 13/13), dev_v2 all correct, dev v1 one miss (gd05 mit_extra_loss,
+  recurring fluctuation); no damages case selected liquidated_damages.
+  Not yet held-out tested: needs heldout_v6 covering both claims.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 
