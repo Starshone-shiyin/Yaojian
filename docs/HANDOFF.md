@@ -192,6 +192,17 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
     8/8, 30/30, 18/18, 11/11; errors 0; subsumption 195/195; perspective
     review 1/33 (w18: the mapper itself reported the cleaner's relation to
     the company as a conflict — model-reported conflicts gate by design).
+  - contract_valid unclear/no_facts investigated (2026-11-11): over all dev
+    reports it occurred 5 times, on 5 different cases (gd04, w09, w11, w14,
+    w10), each once in 8–21 runs, always with the rationale "the narrative
+    does not state how the contract was formed". Re-running those 5 cases 3×
+    without cache at `f3c2caf` gave 0/15. Judged low-rate sampling noise that
+    appears when the mapping prompt changes, not a per-case defect; no
+    prompt/code change (a fix could not be shown to work and risks
+    regressions). If it recurs on new dev cases, the candidate prompt line is:
+    "do not mark contract_valid unclear/no_facts merely because the
+    narrative does not state the formation method; require a concrete fact
+    pointing to non-formation or invalidity".
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 
