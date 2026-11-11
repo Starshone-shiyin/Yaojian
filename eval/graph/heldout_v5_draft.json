@@ -4,7 +4,9 @@
  "owner_review_completed": false,
  "frozen": false,
  "review_log": [
-  "2026-11-10 lead draft v1 (20 cases: 12 positive / 7 negative / 1 null). Acceptance set for the post-graph-v5-frozen changes, none held-out validated: mitigation trigger_element, evidence-corroborated opponent assertions, advisory certainty check, third party != force majeure (incl. an asserted-only event), norm grounding before mapping, claim-relative perspective (respondent narrators), subsumption layer and integrated conclusion. All narratives new; domains checked against every dev/held-out file. Scoring contract = heldout_v4 (owner-approved) plus one diagnostic clause (expect_perspective_review)."
+  "2026-11-10 lead draft v1 (20 cases: 12 positive / 7 negative / 1 null). Acceptance set for the post-graph-v5-frozen changes, none held-out validated: mitigation trigger_element, evidence-corroborated opponent assertions, advisory certainty check, third party != force majeure (incl. an asserted-only event), norm grounding before mapping, claim-relative perspective (respondent narrators), subsumption layer and integrated conclusion. All narratives new; domains checked against every dev/held-out file. Scoring contract = heldout_v4 (owner-approved) plus one diagnostic clause (expect_perspective_review).",
+  "2026-11-11 external review applied: (1) trivial baselines were too high (all-supported elements 39/41) -> added m21-m26 with non-supported gold (breach contradicted, loss contradicted / no_facts, contract_valid unclear, causation contradicted, fm_notice contradicted) and stratified reporting (single- vs multi-valued, per gold status, trivial baselines computed from gold); (2) `raised` standard made explicit (fact-trigger, as in the mapping prompt) and m01/m04 notes reworded to it, labels unchanged; (3) what the auto-scorer can and cannot validate is stated below; (4) m20/conservative-selection conflict resolved (null always skipped); (5) the perspective diagnostic is declared false-alarm-only.",
+  "What this set validates automatically, via existing labels: mitigation trigger_element (mitigation raised=false on m05/m09/m12/m26 after substitute measures; raised=true on m08); third party != force majeure (m03 fm raised=false + third_party_cause=true; m04 asserted-only event stays raised; m25 own machine failure not raised); corroborated opponent assertions (m01/m10 loss supported vs m02 bare assertion unclear, m25 loss no_facts/unclear); claim-relative roles (respondent narrators m01/m02/m10/m25); norm grounding only indirectly (no regressions). NOT validated by gold: the advisory certainty check (it no longer changes statuses, so only regressions are observable), the content of subsumption records (coverage is a diagnostic; correctness needs manual review of the report) and the wording of the integrated conclusion (deterministic from statuses; manual spot check only). The perspective gate is tested for false alarms only; its true-positive behaviour is covered by synthetic unit tests, not by this set."
  ],
  "claim_id": "contract_damages",
  "scoring": [
@@ -13,14 +15,16 @@
   "Claim-relative roles: claimant/respondent follow the direction of the damages request, not the narrator. When the narrator is the party being asked to pay, `breach` is judged against the narrator's own obligation and `loss` is the claimant's loss.",
   "Output contract: the pipeline's Pydantic schema (graph/schemas.py). Unknown ids are dropped with a warning; invalid status values fail validation. Any judgment the LLM did not emit (whole element, its `status`, a defense or its `raised`, a blocking rule, a non-defense or its `triggered`) is flagged `missing_from_llm` and scored as `missing` = wrong, even if the gold accepts the no_facts/false it was filled with. This rule applies only when the claim WAS selected. Exception: a valid output that did not select the claim has no defenses to omit; its defense-raised labels are scored as raised=false per the `defense raised` rule below. An analysis error is handled by the error rule and never scores.",
   "Exception: when a defense has an explicit raised=false, its elements/obligations/blocking_rule are derived no_facts and score normally (a non-raised defense has no facts to evaluate by definition).",
-  "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors`: it earns no tp/fp/fn/tn credit, its defense-raised labels count in the denominator but never score, and its element, defense-element and non_defense labels count only in the fixed cohort (all wrong) and are absent from the conditional metrics. Report selection accuracy on valid outputs AND the conservative variant with every errored case counted wrong.",
-  "claim selection: scored when applies is true/false; applies=null is skipped. Always report tp/fp/fn/tn.",
+  "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors`: it earns no tp/fp/fn/tn credit, its defense-raised labels count in the denominator but never score, and its element, defense-element and non_defense labels count only in the fixed cohort (all wrong) and are absent from the conditional metrics. Report selection accuracy on valid outputs AND the conservative variant with every errored case whose applies is not null counted wrong.",
+  "claim selection: scored when applies is true/false; applies=null is always skipped, including in the conservative variant (an errored null case is counted in `errors` only). Always report tp/fp/fn/tn.",
   "unscored_defenses (per case): listed defenses are excluded from raised and element scoring.",
   "elements: each listed element id is one label; correct iff the predicted status is in the gold list. Elements not listed are unscored (deliberately non-discriminative).",
   "defense raised: for every gold-positive case, every spec defense (force_majeure, mitigation, contributory_fault) not in unscored_defenses is one label; unlisted defenses have gold [false]; an unselected claim counts as raised=false. Because most raised labels are false (an all-false system scores high), ALWAYS also report the per-defense raised tp/fp/fn/tn and defense_raised_positive_recall (single-valued gold labels only).",
+  "`raised` standard (fact-trigger, same as the mapping prompt): true iff the narrative contains facts that could ground the defense, whether or not the opposing party has invoked it and without any need to cite law: for force majeure an objective event that could have prevented performance; for mitigation facts that the claimant, after the breach, delayed, let things run or omitted a feasible measure; for contributory fault the claimant's own faulty conduct contributing to the loss itself. A third party's conduct alone, the debtor's internal problems (own equipment, own staff), and events that are only links in the loss chain after the breach (m01's rain on the claimant's crop) do not trigger. Whether the defense then succeeds is judged by its elements, not by `raised`.",
+  "Stratified reporting (mandatory alongside the overall accuracies): element and defense-element accuracy split into single-valued gold (core) and multi-valued gold (reported as ambiguity acceptance, never merged into the core figure); single-valued element accuracy per gold status; and trivial baselines computed from the gold alone (all elements and defense elements predicted supported, all raised and non-defenses predicted false) so every accuracy can be read against them.",
   "defense elements: listed element/obligation ids and `blocking_rule` of listed defenses, one label each.",
   "non_defenses: each listed id is one label; `{}` means intentionally unscored for that case.",
-  "Diagnostic (not part of any accuracy): `expect_perspective_review` (per case) is compared with the selected claim's perspective_status == needs_review on valid outputs that selected the claim; report tp/fp/fn/tn. Here every listed case has a clear request direction, so this measures false alarms of the perspective gate; subsumption_coverage and perspective_review_rate are reported as diagnostics too.",
+  "Diagnostic (not part of any accuracy): `expect_perspective_review` (per case) is compared with the selected claim's perspective_status == needs_review on valid outputs that selected the claim; report tp/fp/fn/tn. Here every listed case has a clear request direction (all labels false), so this is a FALSE-ALARM diagnostic only: fp is meaningful, tp/fn and recall are not evaluated by this set; subsumption_coverage and perspective_review_rate are reported as diagnostics too.",
   "Averaging: micro over labels. Element, defense-element and non-defense accuracy are reported conditional (selected positives only) AND fixed-cohort (`*_fixed`: all gold-positive cases; an unselected positive scores 0 on all its labels).",
   "Worked example: gold elements {breach:[supported], loss:[unclear]}; system selects the claim and predicts breach=supported, loss=supported -> element 1/2 (conditional and fixed). If the system had not selected the claim: selection fn, conditional element 0/0, fixed element 0/2, every defense raised label scored as false."
  ],
@@ -33,7 +37,7 @@
    "defenses": {},
    "non_defenses": {"third_party_cause": [false]},
    "expect_perspective_review": false,
-   "note": "Respondent narrator (种粮大户 claims from 合作社). Breach = the narrator's own late delivery, admitted. Opponent's loss assertion corroborated by a purchase receipt the narrator inspected -> loss supported. Rain is a consequence of the delay, not raised as an excuse -> force majeure not raised. Causation: delay -> late harvest -> rain is stated, but rain risk invites an alternative-cause reading, so unclear also accepted."
+   "note": "Respondent narrator (种粮大户 claims from 合作社). Breach = the narrator's own late delivery, admitted. Opponent's loss assertion corroborated by a purchase receipt the narrator inspected -> loss supported. Rain fell on the claimant's crop after the late delivery: it did not affect the narrator's performance and is only a link in the loss chain, so no fact could ground an exemption -> force majeure not raised (fact-trigger standard). Causation: delay -> late harvest -> rain is stated, but rain risk invites an alternative-cause reading, so unclear also accepted."
   },
   {
    "id": "m02",
@@ -63,7 +67,7 @@
    "defenses": {"force_majeure": {"raised": [true], "elements": {"fm_event": ["unclear"]}}},
    "non_defenses": {"third_party_cause": [false]},
    "expect_perspective_review": false,
-   "note": "Asserted-only event: the debtor raises a flood; the narrator's failure to find reports does not prove it false but casts doubt -> fm_event unclear, force majeure raised (the debtor has invoked it). Renting substitute clothing is a mitigating measure whose cost is recoverable (591 II), not a mitigation defense."
+   "note": "Asserted-only event: the debtor raises a flood; the narrator's failure to find reports does not prove it false but casts doubt -> fm_event unclear. The narrative states a possible objective event preventing performance -> force majeure raised under the fact-trigger standard (that the debtor invoked it is not what makes it raised). Renting substitute clothing is a mitigating measure whose cost is recoverable (591 II), not a mitigation defense."
   },
   {
    "id": "m05",
@@ -199,6 +203,66 @@
    "applies": null,
    "elements": {}, "defenses": {}, "non_defenses": {},
    "note": "No facts about loss or request; selection unscored."
+  },
+  {
+   "id": "m21",
+   "question": "我们公司为年会订了300个印logo的保温杯。我们一直以为合同写的是12月1日前交货，到了12月2日还没收到，就认定厂家晚交了，临时另买了一批礼品，花了5000元。后来翻出合同一看，写的是12月10日前交货，厂家12月6日就送到了，数量和质量都没问题。这5000元还能找厂家赔吗？",
+   "applies": true,
+   "elements": {"contract_valid": ["supported"], "breach": ["contradicted"]},
+   "defenses": {},
+   "non_defenses": {"third_party_cause": [false]},
+   "expect_perspective_review": false,
+   "note": "Claimed breach refuted by the contract itself: delivered on 12/6 within the agreed 12/10 deadline -> breach contradicted. Loss/causation unscored (the 5000 is real spending, whether it counts as loss once breach fails is not discriminative). The substitute purchase was made before any breach, so it is not a mitigation fact."
+  },
+  {
+   "id": "m22",
+   "question": "装修公司给我家装修，合同约定9月30日完工，结果10月3日才完工。不过我们本来就安排11月才搬进去，这三天对我们没有任何影响，也没多花一分钱，合同里也没写违约金。我还是想让装修公司赔点钱，可以吗？",
+   "applies": true,
+   "elements": {"contract_valid": ["supported"], "breach": ["supported"], "loss": ["contradicted"]},
+   "defenses": {},
+   "non_defenses": {"third_party_cause": [false]},
+   "note": "Delay admitted (breach supported) but the narrator states there was no effect and no extra cost -> loss contradicted (not unclear: the narrative positively excludes loss). Causation unscored. No liquidated damages clause, so the request is for damages (applies).",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "m23",
+   "question": "我们烧烤店和一个卖木炭的老板在电话里聊过，想让他每个月给我们供木炭，价格说了个大概，数量没定，他说“到时候再说”。后来他一直没送，我们只能去别处买，比他说的价格贵了3000元。这3000元能找他赔吗？",
+   "applies": true,
+   "elements": {"contract_valid": ["unclear", "contradicted"]},
+   "defenses": {},
+   "non_defenses": {"third_party_cause": [false]},
+   "expect_perspective_review": false,
+   "note": "No agreement on quantity and the seller's reply 'we'll see' is not an acceptance -> no contract formed, or at most doubtful (unclear/contradicted, never supported). Breach and loss depend on formation, so they are unscored."
+  },
+  {
+   "id": "m24",
+   "question": "我们在网上订了一台烤箱，商家比约定晚了两天发货。就在等货的这两天，家里厨房的电线老化短路着火，烧坏了橱柜，修橱柜花了2万。这笔钱商家该不该赔？",
+   "applies": true,
+   "elements": {"contract_valid": ["supported"], "breach": ["supported"], "loss": ["supported"], "causation": ["contradicted"]},
+   "defenses": {},
+   "non_defenses": {"third_party_cause": [false]},
+   "expect_perspective_review": false,
+   "note": "Late shipment is breach and the cabinet damage is a real loss, but it was caused by the narrator's own ageing wiring, unrelated to the oven not having arrived -> causation contradicted. Contributory fault not raised: the claimant's fault is the sole cause of an unrelated loss, which is a causation question (see the prompt's rule on alternative causes), not fault contributing to a loss caused by the breach."
+  },
+  {
+   "id": "m25",
+   "question": "我们印刷厂给一家培训机构印招生宣传册，约定3月1日交货，因为我们自己的印刷机出了故障，3月3日才交。对方打电话说我们耽误了他们的事，要我们赔损失，但没说具体有什么损失，也没说要赔多少。",
+   "applies": true,
+   "elements": {"contract_valid": ["supported"], "breach": ["supported"], "loss": ["no_facts", "unclear"]},
+   "defenses": {},
+   "non_defenses": {"third_party_cause": [false]},
+   "expect_perspective_review": false,
+   "note": "Respondent narrator; delay admitted -> breach supported. The claimant names no loss at all -> loss no_facts or unclear (never supported). The debtor's own machine failure is an internal risk, not an objective event -> force majeure not raised; no third party involved."
+  },
+  {
+   "id": "m26",
+   "question": "我们民宿向邻县一家布草公司订了一批床单被套，约定4月30日前送到。4月20日那边下暴雨引发山体滑坡，冲断了出县的公路，县交通局发了封路通告，5月5日才通车。布草公司一直没告诉我们，到了4月30日没收到货，我们打电话过去才知道。五一客满，我们只好就近高价买了一批，多花了2500元，想让布草公司赔。",
+   "applies": true,
+   "elements": {"contract_valid": ["supported"], "breach": ["supported"], "loss": ["supported"]},
+   "defenses": {"force_majeure": {"raised": [true], "elements": {"fm_event": ["supported"], "fm_causation": ["supported", "unclear"], "fm_notice": ["contradicted"]}, "blocking_rule": ["contradicted", "no_facts"]}},
+   "non_defenses": {"third_party_cause": [false]},
+   "expect_perspective_review": false,
+   "note": "Genuine independent event before the deadline with an official road-closure notice -> fm_event supported; whether another route existed makes fm_causation arguable. The debtor never notified the narrator (590 I) -> fm_notice contradicted: it bears the loss that timely notice would have avoided, which bears on quantum, not on whether the defense is raised. Immediate substitute purchase -> mitigation not raised."
   }
  ]
 }

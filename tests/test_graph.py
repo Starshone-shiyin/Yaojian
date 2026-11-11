@@ -957,3 +957,70 @@ def test_graph_eval_error_on_negative_missing_and_unscored(tmp_path, monkeypatch
     # mitigation unscored; fm ✓ (explicit false); cf missing ✗
     assert m["counts"]["defense_raised"] == "1/2"
     assert m["counts"]["defense_element"] == "1/1"    # derived no_facts counts
+
+
+def test_graph_eval_stratified_metrics(tmp_path, monkeypatch):
+    gold = {"claim_id": "contract_damages", "cases": [
+        {"id": "p1", "question": "q1", "applies": True,
+         "elements": {"e_sup": ["supported"], "e_con": ["contradicted"],
+                      "e_multi": ["supported", "unclear"]},
+         "non_defenses": {"third_party_cause": [False]},
+         "defenses": {"force_majeure": {"raised": [True],
+                                        "elements": {"de_multi": ["supported", "unclear"]}}}},
+        {"id": "n1", "question": "q2", "applies": False, "elements": {}, "defenses": {}},
+    ]}
+    gpath = tmp_path / "gold.json"
+    gpath.write_text(json.dumps(gold, ensure_ascii=False), encoding="utf-8")
+
+    def fake_analyze(question, **kw):
+        if question == "q2":
+            return SimpleNamespace(selected_claims=[], facts=[], warnings=[])
+        ca = SimpleNamespace(
+            claim_id="contract_damages", selection_reason="r",
+            elements=[SimpleNamespace(element_id="e_sup", status="supported", rationale=""),
+                      SimpleNamespace(element_id="e_con", status="supported", rationale=""),
+                      SimpleNamespace(element_id="e_multi", status="unclear", rationale="")],
+            quantum_constraints=[],
+            defenses=[
+                SimpleNamespace(defense_id="force_majeure", raised=True, obligations=[],
+                                blocking_rule=None,
+                                elements=[SimpleNamespace(element_id="de_multi",
+                                                          status="supported", rationale="")]),
+                SimpleNamespace(defense_id="mitigation", raised=False, elements=[],
+                                obligations=[], blocking_rule=None),
+                SimpleNamespace(defense_id="contributory_fault", raised=False, elements=[],
+                                obligations=[], blocking_rule=None)],
+            non_defenses=[SimpleNamespace(non_defense_id="third_party_cause",
+                                          triggered=False, rationale="")])
+        return SimpleNamespace(selected_claims=[ca], facts=[], warnings=[])
+
+    monkeypatch.setattr(ge, "analyze", fake_analyze)
+    out = ge.run_graph_eval(gpath, reports_dir=tmp_path / "r")
+    m = json.loads(out.read_text(encoding="utf-8"))["metrics"]
+    # unchanged aggregate semantics
+    assert m["counts"]["element"] == "2/3" and m["counts"]["defense_element"] == "1/1"
+    # single/multi splits
+    assert m["counts"]["element_single"] == "1/2" and m["element_accuracy_single"] == 0.5
+    assert m["counts"]["element_multi"] == "1/1" and m["element_accuracy_multi"] == 1.0
+    assert m["defense_element_accuracy_single"] is None  # no single-valued gold
+    assert m["counts"]["defense_element_multi"] == "1/1"
+    # per-gold-status (single-valued only)
+    assert m["element_accuracy_by_gold_status"] == {
+        "contradicted": {"hit": 0, "n": 1, "rate": 0.0},
+        "supported": {"hit": 1, "n": 1, "rate": 1.0}}
+    # trivial baselines from gold only (fixed cohort)
+    tb = m["trivial_baselines"]
+    assert tb["all_supported_element"] == {"hit": 2, "n": 3, "rate": round(2 / 3, 4)}
+    assert tb["all_supported_defense_element"] == {"hit": 1, "n": 1, "rate": 1.0}
+    # fm gold [True]; mitigation + contributory_fault unlisted -> [False]
+    assert tb["all_false_raised"] == {"hit": 2, "n": 3, "rate": round(2 / 3, 4)}
+    assert tb["all_false_non_defense"] == {"hit": 1, "n": 1, "rate": 1.0}
+
+    # baselines are gold-only: identical when every case errors
+    def boom(question, **kw):
+        raise RuntimeError("down")
+    monkeypatch.setattr(ge, "analyze", boom)
+    out2 = ge.run_graph_eval(gpath, reports_dir=tmp_path / "r2")
+    m2 = json.loads(out2.read_text(encoding="utf-8"))["metrics"]
+    assert m2["errors"] == 2
+    assert m2["trivial_baselines"] == tb

@@ -86,6 +86,13 @@ def run_graph_eval(
     n_dr = hit_dr = 0
     n_de = hit_de = 0
     n_nd = hit_nd = 0
+    # conditional splits by gold multiplicity (same scope as element_accuracy /
+    # defense_element_accuracy; single = gold list len 1, multi = len >= 2)
+    n_el_s = hit_el_s = n_el_m = hit_el_m = 0
+    n_de_s = hit_de_s = n_de_m = hit_de_m = 0
+    el_by_gold: dict[str, list[int]] = {}  # single-valued element gold -> [hit, n]
+    # trivial baselines from gold only (fixed cohort); independent of predictions
+    tb_el = tb_de = tb_dr = tb_nd = 0
     conf = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
     span_valid_total = facts_total = 0
     warnings_total = 0
@@ -122,11 +129,18 @@ def run_graph_eval(
         selected = pred is not None
         unscored = set(gc.get("unscored_defenses") or [])
         if gc.get("applies") is True:
-            n_el_fx += len(gc.get("elements") or {})
-            n_nd_fx += len(gc.get("non_defenses") or {})
+            gold_els = gc.get("elements") or {}
+            n_el_fx += len(gold_els)
+            tb_el += sum(1 for gs in gold_els.values() if "supported" in gs)
+            gold_nds = gc.get("non_defenses") or {}
+            n_nd_fx += len(gold_nds)
+            tb_nd += sum(1 for gt in gold_nds.values() if False in gt)
             for did, gd in (gc.get("defenses") or {}).items():
                 if did not in unscored:
                     n_de_fx += len(gd.get("elements") or {}) + ("blocking_rule" in gd)
+                    tb_de += sum(1 for gs in (gd.get("elements") or {}).values()
+                                 if "supported" in gs)
+                    tb_de += "supported" in (gd.get("blocking_rule") or [])
 
         detail: dict = {
             "id": gc["id"], "question": question,
@@ -175,9 +189,19 @@ def run_graph_eval(
                 n_el += 1
                 pe = pred_elements.get(eid)
                 pstatus = _status(pe)
-                if pstatus in gold_statuses:
+                ok = pstatus in gold_statuses
+                if ok:
                     hit_el += 1
+                if len(gold_statuses) == 1:
+                    n_el_s += 1
+                    hit_el_s += ok
+                    slot = el_by_gold.setdefault(gold_statuses[0], [0, 0])
+                    slot[1] += 1
+                    slot[0] += ok
                 else:
+                    n_el_m += 1
+                    hit_el_m += ok
+                if not ok:
                     detail["mismatches"].append({
                         "kind": "element", "id": eid, "gold": gold_statuses,
                         "pred": pstatus,
@@ -217,6 +241,7 @@ def run_graph_eval(
                     praised = False  # claim not selected
                 else:
                     praised = _status(dres, "raised")
+                tb_dr += False in gold_raised
                 if praised in gold_raised:
                     hit_dr += 1
                 else:
@@ -237,7 +262,14 @@ def run_graph_eval(
                     n_de += 1
                     pe = pred_de.get(eid)
                     pstatus = _status(pe)
-                    if pstatus in gold_statuses:
+                    ok = pstatus in gold_statuses
+                    if len(gold_statuses) == 1:
+                        n_de_s += 1
+                        hit_de_s += ok
+                    else:
+                        n_de_m += 1
+                        hit_de_m += ok
+                    if ok:
                         hit_de += 1
                     else:
                         detail["mismatches"].append({
@@ -250,7 +282,14 @@ def run_graph_eval(
                     br = dres.blocking_rule
                     pstatus = _status(br)
                     gold_statuses = gold_def["blocking_rule"]
-                    if pstatus in gold_statuses:
+                    ok = pstatus in gold_statuses
+                    if len(gold_statuses) == 1:
+                        n_de_s += 1
+                        hit_de_s += ok
+                    else:
+                        n_de_m += 1
+                        hit_de_m += ok
+                    if ok:
                         hit_de += 1
                     else:
                         detail["mismatches"].append({
@@ -300,6 +339,19 @@ def run_graph_eval(
         "defense_raised_accuracy": round(hit_dr / n_dr, 4) if n_dr else None,
         "defense_element_accuracy": round(hit_de / n_de, 4) if n_de else None,
         "non_defense_accuracy": round(hit_nd / n_nd, 4) if n_nd else None,
+        "element_accuracy_single": _r(hit_el_s, n_el_s),
+        "element_accuracy_multi": _r(hit_el_m, n_el_m),
+        "defense_element_accuracy_single": _r(hit_de_s, n_de_s),
+        "defense_element_accuracy_multi": _r(hit_de_m, n_de_m),
+        "element_accuracy_by_gold_status": {
+            s: {"hit": h, "n": n, "rate": _r(h, n)}
+            for s, (h, n) in sorted(el_by_gold.items())},
+        "trivial_baselines": {
+            "all_supported_element": {"hit": tb_el, "n": n_el_fx, "rate": _r(tb_el, n_el_fx)},
+            "all_supported_defense_element": {"hit": tb_de, "n": n_de_fx, "rate": _r(tb_de, n_de_fx)},
+            "all_false_raised": {"hit": tb_dr, "n": n_dr, "rate": _r(tb_dr, n_dr)},
+            "all_false_non_defense": {"hit": tb_nd, "n": n_nd_fx, "rate": _r(tb_nd, n_nd_fx)},
+        },
         "fact_span_valid_rate": round(span_valid_total / facts_total, 4) if facts_total else None,
         "warnings": warnings_total,
         "claim_selection_confusion": conf,
@@ -315,7 +367,17 @@ def run_graph_eval(
                    "claim_selection_conservative": f"{hit_sel}/{n_sel + n_sel_err}",
                    "defense_raised_positive": f"{tp_pos}/{tp_pos + fn_pos}",
                    "subsumption_coverage": f"{n_subsumed}/{n_judged}",
-                   "perspective_review": f"{n_review}/{n_claims}"},
+                   "perspective_review": f"{n_review}/{n_claims}",
+                   "element_single": f"{hit_el_s}/{n_el_s}",
+                   "element_multi": f"{hit_el_m}/{n_el_m}",
+                   "defense_element_single": f"{hit_de_s}/{n_de_s}",
+                   "defense_element_multi": f"{hit_de_m}/{n_de_m}",
+                   **{f"element_gold_{s}": f"{h}/{n}"
+                      for s, (h, n) in sorted(el_by_gold.items())},
+                   "trivial_all_supported_element": f"{tb_el}/{n_el_fx}",
+                   "trivial_all_supported_defense_element": f"{tb_de}/{n_de_fx}",
+                   "trivial_all_false_raised": f"{tb_dr}/{n_dr}",
+                   "trivial_all_false_non_defense": f"{tb_nd}/{n_nd_fx}"},
     }
 
     report = {"gold_file": str(gold_file), "claim_id": claim_id, "started_at": stamp,
@@ -343,6 +405,16 @@ def run_graph_eval(
         f"| defense_element_accuracy (fixed cohort) | {metrics['defense_element_accuracy_fixed']} | {hit_de}/{n_de_fx} |",
         f"| non_defense_accuracy (fixed cohort) | {metrics['non_defense_accuracy_fixed']} | {hit_nd}/{n_nd_fx} |",
         f"| claim_selection_accuracy (conservative, errors wrong) | {metrics['claim_selection_accuracy_conservative']} | {hit_sel}/{n_sel + n_sel_err} |",
+        f"| element_accuracy (single-valued gold) | {metrics['element_accuracy_single']} | {hit_el_s}/{n_el_s} |",
+        f"| element_accuracy multi-valued gold (ambiguity acceptance) | {metrics['element_accuracy_multi']} | {hit_el_m}/{n_el_m} |",
+        f"| defense_element_accuracy (single-valued gold) | {metrics['defense_element_accuracy_single']} | {hit_de_s}/{n_de_s} |",
+        f"| defense_element_accuracy multi-valued gold (ambiguity acceptance) | {metrics['defense_element_accuracy_multi']} | {hit_de_m}/{n_de_m} |",
+        *[f"| element_accuracy gold={s} | {_r(h, n)} | {h}/{n} |"
+          for s, (h, n) in sorted(el_by_gold.items())],
+        f"| trivial baseline all-supported (element, fixed) | {_r(tb_el, n_el_fx)} | {tb_el}/{n_el_fx} |",
+        f"| trivial baseline all-supported (defense element, fixed) | {_r(tb_de, n_de_fx)} | {tb_de}/{n_de_fx} |",
+        f"| trivial baseline all-false (defense raised, fixed) | {_r(tb_dr, n_dr)} | {tb_dr}/{n_dr} |",
+        f"| trivial baseline all-false (non-defense, fixed) | {_r(tb_nd, n_nd_fx)} | {tb_nd}/{n_nd_fx} |",
         f"| defense_raised_positive_recall | {metrics['defense_raised_positive_recall']} | {tp_pos}/{tp_pos + fn_pos} |",
         *[f"| raised {d} tp/fp/fn/tn | {c['tp']}/{c['fp']}/{c['fn']}/{c['tn']} | - |"
           for d, c in def_conf.items()],
