@@ -87,7 +87,7 @@ def test_doctor_fails_on_low_cosine(tmp_path, monkeypatch):
     settings = make_settings(tmp_path)
     with pytest.raises(RuntimeError, match="cosine|FAILED"):
         idx.doctor(settings=settings, provider=provider,
-                   client=FakeClient(records), sample_size=5, seed=1)
+                   client=FakeClient(records), sample_size=5, seed=1, specs={})
 
 
 def test_doctor_passes_on_matching_vectors(tmp_path, monkeypatch):
@@ -99,7 +99,7 @@ def test_doctor_passes_on_matching_vectors(tmp_path, monkeypatch):
     ]
     provider = FakeProvider({"t1": [1.0, 0, 0, 0]})
     idx.doctor(settings=make_settings(tmp_path), provider=provider,
-               client=FakeClient(records), sample_size=5, seed=1)
+               client=FakeClient(records), sample_size=5, seed=1, specs={})
 
 
 def test_doctor_fails_on_model_mismatch(tmp_path, monkeypatch):
@@ -111,3 +111,34 @@ def test_doctor_fails_on_model_mismatch(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="embed_model"):
         idx.doctor(settings=make_settings(tmp_path), provider=provider,
                    client=FakeClient(records))
+
+
+def test_check_spec_norms(tmp_path):
+    from yaojian.graph.specs import ClaimSpec
+    from yaojian.index import norm_point_id
+
+    pid = norm_point_id("测试法", 592)
+    spec = ClaimSpec.model_validate({
+        "id": "x", "label": "x", "applies_when": "x",
+        "elements": [{"id": "e1", "label": "l", "burden": "claimant",
+                      "basis": [{"law_name": "测试法", "article_no": 592,
+                                 "paragraph": 2}]}],
+        "non_defenses": [{"id": "nd", "label": "n",
+                          "basis": {"law_name": "测试法", "article_no": 592}}],
+    })
+    rec = fake_record(pid, {"text": "全文", "paragraphs": ["款一", "款二"]},
+                      [1.0, 0, 0, 0])
+    idx.check_spec_norms(FakeClient([rec]), "c", {"x": spec})
+
+    # paragraph out of range -> doctor-style failure
+    bad = ClaimSpec.model_validate({
+        "id": "x", "label": "x", "applies_when": "x",
+        "elements": [{"id": "e1", "label": "l", "burden": "claimant",
+                      "basis": [{"law_name": "测试法", "article_no": 592,
+                                 "paragraph": 3}]}]})
+    with pytest.raises(RuntimeError, match="doctor FAILED"):
+        idx.check_spec_norms(FakeClient([rec]), "c", {"x": bad})
+
+    # article missing entirely
+    with pytest.raises(RuntimeError, match="doctor FAILED"):
+        idx.check_spec_norms(FakeClient([]), "c", {"x": spec})

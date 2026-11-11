@@ -1,0 +1,19 @@
+# DeepSeek Harness MCP client config for the Yaojian server.
+# NOTE: untested against a running harness — dsh is a developer preview and
+# breaking changes are expected. Fill in the two placeholders and merge this
+# entry into your harness's plugin list.
+- id: mcp-yaojian
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: yaojian
+    transport: stdio
+    command: <absolute path to .venv python>   # e.g. D:/Projects/Yaojian/.venv/Scripts/python.exe
+    args: ['-X', 'utf8', '-m', 'yaojian', 'mcp']
+    cwd: <repo root>                            # e.g. D:/Projects/Yaojian
+# Optional HTTP variant (server binds 127.0.0.1; start with `python -m yaojian mcp --http`):
+# - id: mcp-yaojian-http
+#   name: '@deepseek-ai/dsh-mcp-client'
+#   config:
+#     serverName: yaojian
+#     transport: streamable-http
+#     url: http://127.0.0.1:8765/mcp

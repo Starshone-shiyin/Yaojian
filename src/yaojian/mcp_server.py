@@ -1,9 +1,12 @@
-"""Yaojian MCP server (stdio). Tools: search_statutes, verify_citation,
-analyze_claim. Started via `python -m yaojian mcp`."""
+"""Yaojian MCP server. Tools: search_statutes, verify_citation, analyze_claim,
+list_claims. Resources: yaojian://claims, yaojian://claims/{claim_id}.
+Started via `python -m yaojian mcp` (stdio) or `--http` (streamable HTTP,
+127.0.0.1 only)."""
 
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 from pathlib import Path
 
@@ -20,7 +23,55 @@ from .citations import (  # noqa: E402
 from .config import get_settings  # noqa: E402
 from .index import article_point_id  # noqa: E402
 
-server = MCPServer(name="yaojian", instructions="中国法条检索与要件图谱分析服务")
+_INSTRUCTIONS = (
+    "检索法条用 search_statutes（返回已索引语料中的条文）；"
+    "核验具体引用用 verify_citation（只查索引语料，exists=false 不等于法律上不存在）；"
+    "analyze_claim 对案情叙述做初步要件分析，规范只来自已索引语料，模型不生成法条；"
+    "结果需人工复核、不构成法律意见；list_claims 查看当前支持的请求权及要件结构。"
+)
+
+server = MCPServer(name="yaojian", instructions=_INSTRUCTIONS)
+
+
+def _load_specs() -> dict:
+    from .graph.specs import enabled_from_settings, load_claim_specs
+    return load_claim_specs(enabled=enabled_from_settings(get_settings()))
+
+
+def _claims_summary() -> list[dict]:
+    out = []
+    for s in _load_specs().values():
+        out.append({
+            "id": s.id, "label": s.label, "applies_when": s.applies_when,
+            "elements": [{"id": e.id, "label": e.label} for e in s.elements],
+            "quantum_constraints": [{"id": e.id, "label": e.label}
+                                    for e in s.quantum_constraints],
+            "defenses": [{"id": d.id, "label": d.label} for d in s.defenses],
+            "non_defenses": [{"id": n.id, "label": n.label} for n in s.non_defenses],
+            "components": s.components,
+            "has_guidance": bool(s.guidance),
+        })
+    return out
+
+
+@server.tool(structured_output=False)
+def list_claims() -> list[dict]:
+    """列出当前启用的请求权配置：id、名称、适用情形、要件/限制项/抗辩/不免责情形
+    的 id 与名称、引用的组件、是否带专用判断规则。只读，不调用 LLM 或检索库。"""
+    return _claims_summary()
+
+
+@server.resource("yaojian://claims", mime_type="application/json")
+def claims_resource() -> str:
+    return json.dumps(_claims_summary(), ensure_ascii=False)
+
+
+@server.resource("yaojian://claims/{claim_id}", mime_type="application/json")
+def claim_resource(claim_id: str) -> str:
+    specs = _load_specs()
+    if claim_id not in specs:
+        raise ValueError(f"unknown claim id: {claim_id!r}")
+    return json.dumps(specs[claim_id].model_dump(), ensure_ascii=False)
 
 
 @server.tool(structured_output=False)
@@ -101,8 +152,11 @@ def analyze_claim(narrative: str, use_cache: bool = True) -> dict:
     return out
 
 
-def main() -> None:
-    asyncio.run(server.run_stdio_async())
+def main(http: bool = False, port: int = 8765) -> None:
+    if http:
+        asyncio.run(server.run_streamable_http_async(host="127.0.0.1", port=port))
+    else:
+        asyncio.run(server.run_stdio_async())
 
 
 if __name__ == "__main__":

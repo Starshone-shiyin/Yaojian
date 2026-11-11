@@ -37,7 +37,10 @@ def main() -> int:
     p_ge.add_argument("--no-cache", action="store_true")
     p_ge.add_argument("--reports-dir", default="reports/graph")
 
-    sub.add_parser("mcp", help="run the MCP server (stdio)")
+    p_mcp = sub.add_parser("mcp", help="run the MCP server (stdio default)")
+    p_mcp.add_argument("--http", action="store_true",
+                       help="serve streamable HTTP on 127.0.0.1 instead of stdio")
+    p_mcp.add_argument("--port", type=int, default=8765)
 
     p_web = sub.add_parser("web", help="run the local web viewer")
     p_web.add_argument("--port", type=int, default=8000)
@@ -108,7 +111,7 @@ def main() -> int:
         return 0
     if args.cmd == "mcp":
         from .mcp_server import main as mcp_main
-        mcp_main()
+        mcp_main(http=args.http, port=args.port)
         return 0
     if args.cmd == "web":
         from .web import main as web_main

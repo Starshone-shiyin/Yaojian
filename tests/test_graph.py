@@ -30,15 +30,133 @@ def test_real_spec_validates():
     assert fm.blocking_rule.burden
 
 
+def _claim_pkg(tmp_path, claim, comps=None):
+    """Write a claim package + optional components under tmp_path."""
+    cdir = tmp_path / "claims" / claim["id"]
+    cdir.mkdir(parents=True, exist_ok=True)
+    (cdir / "claim.json").write_text(json.dumps(claim, ensure_ascii=False),
+                                    encoding="utf-8")
+    if claim.get("guidance"):
+        (cdir / "guidance.md").write_text(claim["guidance"], encoding="utf-8")
+    compdir = tmp_path / "components"
+    for c in (comps or []):
+        d = compdir / c["id"]
+        d.mkdir(parents=True)
+        (d / "component.json").write_text(
+            json.dumps({k: v for k, v in c.items() if k != "guidance"},
+                       ensure_ascii=False), encoding="utf-8")
+        if c.get("guidance"):
+            (d / "guidance.md").write_text(c["guidance"], encoding="utf-8")
+    return tmp_path / "claims", compdir
+
+
+_MIN_CLAIM = {"id": "x", "label": "x", "applies_when": "x",
+              "elements": [{"id": "e1", "label": "l", "burden": "claimant"}]}
+
+
 def test_loader_rejects_missing_burden(tmp_path):
-    bad = {
+    cdir, compdir = _claim_pkg(tmp_path, {
         "id": "x", "label": "x", "applies_when": "x",
-        "elements": [{"id": "e1", "label": "l"}],
-    }
-    p = tmp_path / "bad.json"
-    p.write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
+        "elements": [{"id": "e1", "label": "l"}]})
     with pytest.raises(Exception):
-        load_claim_specs(tmp_path)
+        load_claim_specs(cdir, components_dir=compdir)
+
+
+def test_loader_rejects_flat_json(tmp_path):
+    (tmp_path / "claims").mkdir()
+    (tmp_path / "claims" / "x.json").write_text(
+        json.dumps(_MIN_CLAIM, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(ValueError, match="flat"):
+        load_claim_specs(tmp_path / "claims")
+
+
+def test_loader_ref_errors(tmp_path):
+    comp = {"id": "c1", "kind": "element",
+            "spec": {"id": "c1", "label": "l", "burden": "claimant"}}
+    # component spec id must equal component id
+    cdir, compdir = _claim_pkg(tmp_path / "mismatch", {**_MIN_CLAIM, "elements": [{"ref": "c1"}]},
+                               [{**comp, "spec": {**comp["spec"], "id": "other"}}])
+    with pytest.raises(ValueError, match="must equal the component id"):
+        load_claim_specs(cdir, components_dir=compdir)
+    # unknown ref
+    cdir, compdir = _claim_pkg(tmp_path, {**_MIN_CLAIM,
+                                          "elements": [{"ref": "nope"}]})
+    with pytest.raises(ValueError, match="unknown component ref"):
+        load_claim_specs(cdir, components_dir=compdir)
+    # ref with extra key
+    cdir, compdir = _claim_pkg(tmp_path, {
+        **_MIN_CLAIM, "elements": [{"ref": "c1", "label": "x"}]}, [comp])
+    with pytest.raises(ValueError, match="extra keys"):
+        load_claim_specs(cdir, components_dir=compdir)
+    # wrong kind: defense component ref'd inside elements
+    bad_comp = {"id": "d1", "kind": "defense",
+                "spec": {"id": "d1", "label": "l"}}
+    cdir, compdir = _claim_pkg(tmp_path, {
+        **_MIN_CLAIM, "elements": [{"ref": "d1"}]}, [bad_comp])
+    with pytest.raises(ValueError, match="kind"):
+        load_claim_specs(cdir, components_dir=compdir)
+
+
+def test_loader_duplicate_ids_and_cannot_support(tmp_path):
+    cdir, compdir = _claim_pkg(tmp_path, {
+        **_MIN_CLAIM,
+        "elements": [{"id": "e1", "label": "l", "burden": "c"},
+                     {"id": "e1", "label": "l2", "burden": "c"}]})
+    with pytest.raises(ValueError, match="duplicate ids"):
+        load_claim_specs(cdir, components_dir=compdir)
+    cdir, compdir = _claim_pkg(tmp_path, {
+        **_MIN_CLAIM,
+        "non_defenses": [{"id": "nd", "label": "l",
+                          "basis": {"law_name": "L", "article_no": 1},
+                          "cannot_support": [{"defense_id": "nope",
+                                              "element_ids": ["x"]}]}]})
+    with pytest.raises(ValueError, match="cannot_support"):
+        load_claim_specs(cdir, components_dir=compdir)
+
+
+def test_loader_guidance_foreign_id_rejected(tmp_path):
+    cdir, compdir = _claim_pkg(tmp_path, {
+        **_MIN_CLAIM, "guidance": "判 `mit_failure` 为 `supported`"})
+    with pytest.raises(ValueError, match="unknown ids"):
+        load_claim_specs(cdir, components_dir=compdir)
+
+
+def test_loader_enabled_filter(tmp_path):
+    cdir, compdir = _claim_pkg(tmp_path, _MIN_CLAIM)
+    assert set(load_claim_specs(cdir, components_dir=compdir,
+                                enabled=["x"])) == {"x"}
+    with pytest.raises(ValueError, match="unknown enabled"):
+        load_claim_specs(cdir, components_dir=compdir, enabled=["nope"])
+
+
+def test_package_resolves_to_flat_fixture():
+    from pathlib import Path
+    spec = SPECS["contract_damages"]
+    flat = json.loads(
+        Path("tests/fixtures/contract_damages_v2_flat.json").read_text(encoding="utf-8"))
+    strip = {"guidance", "components", "package_dir"}
+    assert spec.model_dump(exclude=strip) == \
+        ClaimSpec.model_validate(flat).model_dump(exclude=strip)
+    assert spec.components == ["contract_valid", "force_majeure", "third_party_cause"]
+    assert spec.guidance
+
+
+def test_old_mapping_rules_survive_in_rendered_prompt():
+    import re
+    from pathlib import Path
+    old = Path("tests/fixtures/map_elements_pre_split.md").read_text(encoding="utf-8")
+    sentences = []
+    for line in old.splitlines()[35:50]:  # old rules 3-9 (1-based lines 36-50)
+        line = re.sub(r"^\s*(\d+\.|[-*])\s*", "", line)
+        sentences += [s for s in line.split("。") if s.strip()]
+    template = (pipe._PROMPTS / "map_elements.md").read_text(encoding="utf-8")
+    claim_json = pipe._spec_for_llm(
+        SPEC, lambda ref: _fetch_norm(FakeQdrant(), "c", ref))
+    rendered = template + claim_json
+    missing = [s for s in sentences if s not in rendered]
+    assert not missing, missing
+    # guidance is injected as claim_json field ("" for a spec without guidance)
+    assert json.loads(claim_json)["guidance"] == SPEC.guidance
 
 
 def test_fetch_norm_paragraph():

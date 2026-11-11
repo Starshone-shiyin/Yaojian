@@ -135,6 +135,38 @@ def build_index(
     return len(points)
 
 
+def _spec_basis_refs(spec) -> list:
+    """Every BasisRef a claim spec can reach (claim, elements, quantum,
+    defenses + sub-items, non-defenses)."""
+    refs = list(spec.basis)
+    refs += [b for e in spec.elements + spec.quantum_constraints for b in e.basis]
+    for d in spec.defenses:
+        refs += d.basis
+        refs += [b for e in d.elements + d.obligations for b in e.basis]
+        if d.blocking_rule:
+            refs.append(d.blocking_rule.basis)
+    refs += [nd.basis for nd in spec.non_defenses]
+    return refs
+
+
+def check_spec_norms(client: QdrantClient, collection: str, specs: dict) -> None:
+    """Every BasisRef reachable from the given specs must exist in the
+    collection (paragraph within range when given)."""
+    from .graph.pipeline import _fetch_norm
+    seen: set[tuple] = set()
+    payload_cache: dict[str, dict] = {}
+    for spec in specs.values():
+        for ref in _spec_basis_refs(spec):
+            key = (ref.law_name, ref.article_no, ref.paragraph)
+            if key in seen:
+                continue
+            seen.add(key)
+            try:
+                _fetch_norm(client, collection, ref, payload_cache)
+            except RuntimeError as e:
+                raise RuntimeError(f"doctor FAILED: {e}") from e
+
+
 def doctor(
     settings: Settings | None = None,
     provider: EmbeddingProvider | None = None,
@@ -142,6 +174,7 @@ def doctor(
     sample_size: int = 5,
     seed: int = 20260809,
     threshold: float = 0.99,
+    specs: dict | None = None,
 ) -> None:
     """Anti-regression check. Raises RuntimeError on any failure.
 
@@ -228,3 +261,10 @@ def doctor(
                 "built with corrupted inputs (e.g. token IDs instead of text). "
                 "Re-index with --recreate."
             )
+
+    # Claim spec bases must all resolve against the live collection. Pass an
+    # explicit specs dict (possibly {}) to control/skip this check.
+    if specs is None:
+        from .graph.specs import enabled_from_settings, load_claim_specs
+        specs = load_claim_specs(enabled=enabled_from_settings(settings))
+    check_spec_norms(client, settings.collection, specs)

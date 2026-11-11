@@ -1,10 +1,12 @@
 from functools import lru_cache
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8",
+                                      extra="ignore", populate_by_name=True)
 
     siliconflow_api_key: str = ""
     siliconflow_base_url: str = "https://api.siliconflow.cn/v1"
@@ -16,6 +18,8 @@ class Settings(BaseSettings):
     collection: str = "yaojian_articles_v1"
     llm_model: str = "deepseek-ai/DeepSeek-V4.1-Flash"
     llm_temperature: float = 0.0
+    # comma-separated claim package ids enabled for analyze/list_claims; "" = all
+    claims: str = Field(default="", validation_alias="YAOJIAN_CLAIMS")
 
 
 @lru_cache

@@ -101,9 +101,40 @@ def test_verify_citation(monkeypatch):
     assert r["exists"] is False
 
 
-def test_server_registers_three_tools():
+def test_server_registers_tools():
     import asyncio
     from yaojian.mcp_server import server
     tools = asyncio.run(server.list_tools())
     names = sorted(t.name for t in tools)
-    assert names == ["analyze_claim", "search_statutes", "verify_citation"]
+    assert names == ["analyze_claim", "list_claims", "search_statutes", "verify_citation"]
+
+
+def test_list_claims_and_resources():
+    import asyncio
+    import yaojian.mcp_server as ms
+
+    claims = ms.list_claims()
+    cd = next(c for c in claims if c["id"] == "contract_damages")
+    assert cd["label"] and cd["applies_when"]
+    assert {e["id"] for e in cd["elements"]} >= {"contract_valid", "breach"}
+    assert {d["id"] for d in cd["defenses"]} == {
+        "force_majeure", "mitigation", "contributory_fault"}
+    assert {n["id"] for n in cd["non_defenses"]} == {"third_party_cause"}
+    assert cd["quantum_constraints"][0]["id"] == "foreseeability"
+    assert set(cd["components"]) == {
+        "contract_valid", "force_majeure", "third_party_cause"}
+    assert cd["has_guidance"] is True
+
+    # resource list: static yaojian://claims; template yaojian://claims/{claim_id}
+    res = asyncio.run(ms.server.list_resources())
+    assert "yaojian://claims" in {str(r.uri) for r in res}
+    tpl = asyncio.run(ms.server.list_resource_templates())
+    assert "yaojian://claims/{claim_id}" in {t.uri_template for t in tpl}
+
+    listed = json.loads(ms.claims_resource())
+    assert [c["id"] for c in listed] == [c["id"] for c in claims]
+    full = json.loads(ms.claim_resource("contract_damages"))
+    assert full["id"] == "contract_damages"
+    assert full["guidance"] and full["elements"][0]["id"] == "contract_valid"
+    with pytest.raises(ValueError, match="unknown claim"):
+        ms.claim_resource("nope")

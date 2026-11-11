@@ -1,0 +1,190 @@
+{
+  "id": "contract_damages",
+  "version": "v2",
+  "status": "reviewed",
+  "label": "违约损害赔偿请求权",
+  "request_template": "守约方请求违约方赔偿因违约造成的损失",
+  "applies_when": "双方之间存在合同关系；一方不履行合同义务或履行不符合约定；另一方因此受有损失并请求金钱赔偿（包括实际损失与可得利益）。单纯请求继续履行、修理更换、支付价款、支付或调整约定违约金（第585条，与本请求权分开处理）、适用定金、解除合同并返还、合同无效后返还财产或变更合同的，不属于本请求权；但同一案情中同时请求赔偿实际损失的，本请求权仍然适用。",
+  "basis": [
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 577,
+      "role": "违约责任的一般规范"
+    },
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 584,
+      "role": "损失赔偿的范围与可预见性限制"
+    },
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 583,
+      "role": "补救后仍有其他损失的赔偿"
+    }
+  ],
+  "elements": [
+    {
+      "ref": "contract_valid"
+    },
+    {
+      "id": "breach",
+      "label": "相对人违约",
+      "meaning": "相对人不履行合同义务，或者履行不符合约定（迟延、瑕疵、部分履行、拒绝履行等）。",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        }
+      ],
+      "burden": "claimant",
+      "fact_hints": [
+        "逾期交货",
+        "货物质量不符合约定",
+        "拒绝履行",
+        "只交付部分"
+      ]
+    },
+    {
+      "id": "loss",
+      "label": "请求人受有损失",
+      "meaning": "请求人遭受财产损失，包括实际损失和合同履行后可以获得的利益。",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 584
+        }
+      ],
+      "burden": "claimant",
+      "fact_hints": [
+        "利润减少",
+        "转售受阻",
+        "替代采购差价",
+        "额外支出的费用"
+      ]
+    },
+    {
+      "id": "causation",
+      "label": "损失因违约所致",
+      "meaning": "所主张的损失是违约行为造成的，而不是其他原因造成的。",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 584
+        }
+      ],
+      "burden": "claimant",
+      "fact_hints": [
+        "因迟延交付错过销售季",
+        "因质量问题导致返工"
+      ]
+    }
+  ],
+  "quantum_constraints": [
+    {
+      "id": "foreseeability",
+      "label": "损失在可预见范围内",
+      "meaning": "赔偿额不得超过违约方订立合同时预见到或者应当预见到的因违约可能造成的损失。只限制赔偿范围，不影响责任是否成立。",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 584
+        }
+      ],
+      "burden": "claimant",
+      "fact_hints": [
+        "订约时告知了货物用途或转售计划",
+        "交易类型通常伴随此类损失"
+      ]
+    }
+  ],
+  "defenses": [
+    {
+      "ref": "force_majeure"
+    },
+    {
+      "id": "mitigation",
+      "label": "减损规则（扩大损失不赔）",
+      "kind": "赔偿范围限制",
+      "raised_by": "respondent",
+      "trigger_element": "mit_failure",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 591,
+          "paragraph": 1
+        }
+      ],
+      "elements": [
+        {
+          "id": "mit_failure",
+          "label": "守约方在违约后未采取适当措施防止损失扩大",
+          "burden": "respondent",
+          "basis": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 591,
+              "paragraph": 1
+            }
+          ]
+        },
+        {
+          "id": "mit_extra_loss",
+          "label": "损失因此扩大",
+          "burden": "respondent",
+          "basis": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 591,
+              "paragraph": 1
+            }
+          ]
+        }
+      ],
+      "effect": "扩大的损失不得请求赔偿；为防止损失扩大支出的合理费用由违约方负担（第591条第二款）"
+    },
+    {
+      "id": "contributory_fault",
+      "label": "与有过失",
+      "kind": "赔偿范围限制",
+      "raised_by": "respondent",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 592,
+          "paragraph": 2
+        }
+      ],
+      "elements": [
+        {
+          "id": "cf_fault",
+          "label": "守约方对损失的发生有过错",
+          "burden": "respondent",
+          "basis": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 592,
+              "paragraph": 2
+            }
+          ]
+        }
+      ],
+      "effect": "可以减少相应的损失赔偿额"
+    }
+  ],
+  "non_defenses": [
+    {
+      "ref": "third_party_cause"
+    }
+  ],
+  "notes": [
+    "raised_by 只表示由哪一方主张该抗辩；举证责任以各要件的 burden 为准，不从 raised_by 继承。",
+    "图谱里的 raised 指叙述中出现了可能触发该抗辩的事实，不等于对方已经正式提出。",
+    "trigger_element：该要件被判为 contradicted（如守约方已采取适当措施）或 no_facts（如除第三人行为外没有任何客观事件）时，说明叙述中没有可能触发该抗辩的事实，程序将 raised 改为 false 并记录警告。unclear 不触发改判。"
+  ],
+  "out_of_corpus_authorities": [
+    {
+      "title": "《最高人民法院关于适用〈中华人民共和国民法典〉合同编通则若干问题的解释》第63条",
+      "relevance": "可预见性按与违约方处于相同或者类似情况的民事主体在订立合同时预见到或者应当预见到的损失确定；违约方主张扣除非违约方未采取适当措施导致的扩大损失、非违约方也有过错造成的相应损失、非违约方因违约获得的额外利益或者减少的必要支出的，人民法院依法予以支持。"
+    }
+  ]
+}

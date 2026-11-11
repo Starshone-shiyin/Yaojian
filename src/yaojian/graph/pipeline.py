@@ -40,7 +40,7 @@ from .schemas import (
     NonDefenseResult,
     NormRef,
 )
-from .specs import BasisRef, ClaimSpec, load_claim_specs
+from .specs import BasisRef, ClaimSpec, enabled_from_settings, load_claim_specs
 
 _PROMPTS = Path(__file__).parent / "prompts"
 
@@ -137,6 +137,7 @@ def _spec_for_llm(spec: ClaimSpec, resolve_norm: Callable[[BasisRef], NormRef]) 
         "id": spec.id,
         "label": spec.label,
         "norm_ids": norm_ids(spec.basis),
+        "guidance": spec.guidance,
         "elements": [
             {"id": e.id, "label": e.label, "meaning": e.meaning,
              "norm_ids": norm_ids(e.basis)}
@@ -666,7 +667,7 @@ def analyze(question: str, use_cache: bool = True,
     settings = settings or get_settings()
     llm = llm or get_llm_client(settings)
     client = client or QdrantClient(url=settings.qdrant_url)
-    specs = specs or load_claim_specs()
+    specs = specs or load_claim_specs(enabled=enabled_from_settings(settings))
     warnings: list[str] = []
 
     # --- a. extract facts ---

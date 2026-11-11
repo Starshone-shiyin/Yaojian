@@ -11,6 +11,16 @@ python -m venv .venv
 copy .env.example .env  # fill SILICONFLOW_API_KEY
 ```
 
+## Claim packages
+
+Claim specs are pluggable packages: `config/claims/<id>/claim.json` +
+optional `guidance.md`; shared judgment components in
+`config/components/<id>/component.json` (`{"id","kind","spec"}` +
+`guidance.md`), referenced via `{"ref": "<id>"}` in elements,
+quantum_constraints, defenses or non_defenses. Flat `config/claims/*.json`
+is rejected. `YAOJIAN_CLAIMS` (comma-separated ids, empty = all) limits which
+claims `analyze` / `list_claims` expose; graph-eval always loads all specs.
+
 ## Test
 
 ```powershell
@@ -77,8 +87,12 @@ eval does not). Reports include two unscored diagnostics:
 .\.venv\Scripts\python -m yaojian mcp   # stdio MCP server
 ```
 
-Tools: `search_statutes`, `verify_citation`, `analyze_claim`. Server chdirs to
-the repo root at startup, so any host cwd works.
+Tools: `search_statutes`, `verify_citation`, `analyze_claim`, `list_claims`.
+Resources: `yaojian://claims` and `yaojian://claims/{claim_id}` (resolved spec
+JSON). `--http` serves streamable HTTP on 127.0.0.1:8765 instead of stdio.
+Server chdirs to the repo root at startup, so any host cwd works. DeepSeek
+Harness wiring example: `integrations/deepseek-harness/dsh-mcp.example.yaml`
+(untested preview).
 
 ## Web viewer
 

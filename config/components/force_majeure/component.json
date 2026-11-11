@@ -1,0 +1,74 @@
+{
+  "id": "force_majeure",
+  "kind": "defense",
+  "spec": {
+    "id": "force_majeure",
+    "label": "不可抗力免责",
+    "kind": "责任免除",
+    "raised_by": "respondent",
+    "trigger_element": "fm_event",
+    "basis": [
+      {
+        "law_name": "中华人民共和国民法典",
+        "article_no": 590,
+        "paragraph": 1
+      },
+      {
+        "law_name": "中华人民共和国民法典",
+        "article_no": 180
+      }
+    ],
+    "elements": [
+      {
+        "id": "fm_event",
+        "label": "发生不能预见、不能避免且不能克服的客观情况",
+        "burden": "respondent",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 180,
+            "paragraph": 2
+          }
+        ]
+      },
+      {
+        "id": "fm_causation",
+        "label": "因该情况不能履行合同",
+        "burden": "respondent",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 590,
+            "paragraph": 1
+          }
+        ]
+      }
+    ],
+    "obligations": [
+      {
+        "id": "fm_notice",
+        "label": "及时通知对方并在合理期限内提供证明",
+        "burden": "respondent",
+        "basis": [
+          {
+            "law_name": "中华人民共和国民法典",
+            "article_no": 590,
+            "paragraph": 1
+          }
+        ],
+        "effect_if_unmet": "不当然否定免责；未及时通知致对方损失扩大的，扩大部分可能仍由违约方承担（与减损规则衔接）"
+      }
+    ],
+    "blocking_rule": {
+      "id": "fm_after_delay",
+      "label": "迟延履行后发生不可抗力的，不免除违约责任",
+      "burden": "claimant",
+      "basis": {
+        "law_name": "中华人民共和国民法典",
+        "article_no": 590,
+        "paragraph": 2
+      }
+    },
+    "effect": "根据不可抗力的影响，部分或者全部免除责任"
+  }
+}

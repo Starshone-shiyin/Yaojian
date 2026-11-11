@@ -203,6 +203,28 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
     "do not mark contract_valid unclear/no_facts merely because the
     narrative does not state the formation method; require a concrete fact
     pointing to non-formation or invalidity".
+- Pluggable claims (2026-11-11, pure refactor, legal text unchanged):
+  `config/claims/<id>/claim.json` (+ `guidance.md`) packages and
+  `config/components/<id>/component.json` (+ `guidance.md`) shared by
+  `{"ref": id}`; no code plugins, no overrides. Loader validates refs/kinds,
+  component id, duplicate ids, cannot_support, and guidance vocabulary
+  (backticked ids must belong to the claim). `YAOJIAN_CLAIMS` enables a
+  subset. Claim-specific rules 3–9 moved verbatim out of map_elements.md into
+  guidance files (test: all 38 old sentences still reach the prompt; resolved
+  spec == pre-split flat spec, fixtures in tests/fixtures). doctor checks every
+  configured norm against the live index. MCP: `list_claims`, resources
+  `yaojian://claims[/{id}]`, Chinese server instructions, `mcp --http`
+  (127.0.0.1). DeepSeek Harness: integrations/deepseek-harness/
+  dsh-mcp.example.yaml (stdio; untested against a running harness).
+  Dev regression: dev_v3 19/19, 82/82, 53/53, 12/13 (w17), 16/16; dev_v2
+  11/11, 45/45, 27/27, 15/15, 9/9; dev v1 8/8, 30/30, 16/18, 9/11 (gd04 omitted
+  mitigation + contributory_fault and blocking_rule unclear; gd05
+  mit_extra_loss unclear). 3 no-cache reruns of gd04/gd05: 2 fully correct,
+  1 gd04 JSON error (trailing characters after the object, repair also failed;
+  response > 6000 chars so the repair saw a truncated copy) -> drops not
+  reproduced; treated as sampling noise per the rerun rule. Open: lenient
+  first-object JSON parsing would remove that error class (not done here to
+  keep the refactor isolated).
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 

@@ -1,0 +1,27 @@
+{
+  "id": "contract_valid",
+  "kind": "element",
+  "spec": {
+    "id": "contract_valid",
+    "label": "合同成立并生效",
+    "meaning": "请求人与相对人之间的合同已经成立（承诺生效或书面形式签署/一方履行主要义务对方接受），并且已经生效。",
+    "basis": [
+      {
+        "law_name": "中华人民共和国民法典",
+        "article_no": 483,
+        "role": "合同成立"
+      },
+      {
+        "law_name": "中华人民共和国民法典",
+        "article_no": 502,
+        "paragraph": 1,
+        "role": "合同生效"
+      }
+    ],
+    "burden": "claimant",
+    "fact_hints": [
+      "签订书面合同、订单、协议",
+      "口头约定并已部分履行"
+    ]
+  }
+}
