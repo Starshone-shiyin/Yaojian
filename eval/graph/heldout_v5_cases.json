@@ -1,8 +1,8 @@
 {
  "version": "graph_heldout_v5",
- "status": "draft",
- "owner_review_completed": false,
- "frozen": false,
+ "status": "frozen",
+ "owner_review_completed": true,
+ "frozen": true,
  "review_log": [
   "2026-11-10 lead draft v1 (20 cases: 12 positive / 7 negative / 1 null). Acceptance set for the post-graph-v5-frozen changes, none held-out validated: mitigation trigger_element, evidence-corroborated opponent assertions, advisory certainty check, third party != force majeure (incl. an asserted-only event), norm grounding before mapping, claim-relative perspective (respondent narrators), subsumption layer and integrated conclusion. All narratives new; domains checked against every dev/held-out file. Scoring contract = heldout_v4 (owner-approved) plus one diagnostic clause (expect_perspective_review).",
   "2026-11-11 external review applied: (1) trivial baselines were too high (all-supported elements 39/41) -> added m21-m26 with non-supported gold (breach contradicted, loss contradicted / no_facts, contract_valid unclear, causation contradicted, fm_notice contradicted) and stratified reporting (single- vs multi-valued, per gold status, trivial baselines computed from gold); (2) `raised` standard made explicit (fact-trigger, as in the mapping prompt) and m01/m04 notes reworded to it, labels unchanged; (3) what the auto-scorer can and cannot validate is stated below; (4) m20/conservative-selection conflict resolved (null always skipped); (5) the perspective diagnostic is declared false-alarm-only.",

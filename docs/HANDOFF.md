@@ -140,7 +140,8 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   mit_failure, same residual as `84fb917`), 9/9; dev v1 8/8, 30/30, 18/18,
   11/11; errors 0; subsumption 174/174; perspective review 0/30. Identical
   scores to the `84fb917` baseline.
-- `eval/graph/heldout_v5_draft.json` drafted (26 cases m01–m26: 18 positive /
+- `eval/graph/heldout_v5_cases.json` FROZEN 2026-11-11 after owner legal
+  review (tag `graph-v6-frozen`; never tune on it, never edit labels). Drafted as (26 cases m01–m26: 18 positive /
   7 negative / 1 null; 6 positive defense triggers; 4 respondent-narrator
   cases). External review (2026-11-11) applied: m21–m26 add non-supported
   gold; `raised` = fact-trigger standard made explicit; null cases skipped
@@ -154,10 +155,11 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   `acceptance_denominators` in the gold file; graph_eval validates keys, rule
   syntax and gold-only denominators before any case runs and writes
   ACCEPTED / NOT ACCEPTED. Pass/fail is that block, not overall accuracy.
-  Second external review: content passed. NOT owner-approved, NOT frozen, NOT run. New diagnostic gold field
-  `expect_perspective_review` (scored by graph_eval as a separate tp/fp/fn/tn,
-  never in accuracy). After owner approval: rename to heldout_v5_cases.json,
-  set review/frozen flags, tag `graph-v6-frozen`, doctor, run once.
+  `acceptance_groups` add key-label gates (owner request): c1 m08 mitigation
+  raised; c2 <=1 mitigation error on m05/m09/m12/m26; g m03
+  third_party_cause + m26 fm_notice. Diagnostic gold field
+  `expect_perspective_review` (separate tp/fp/fn/tn, never in accuracy).
+  Run once only (result recorded below when done).
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 
