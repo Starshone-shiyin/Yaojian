@@ -10,12 +10,18 @@
     "Defenses not listed are expected raised=false; their elements are not scored.",
     "non_defenses: listed ids are scored (gold = acceptable `triggered` values).",
     "Report claim selection with the tp/fp/fn/tn confusion counts, not accuracy alone: positives outnumber negatives.",
-    "`note` explains the intended legal judgment; it is never shown to the system."
+    "`note` explains the intended legal judgment; it is never shown to the system.",
+    "Scoring is inherited from src/yaojian/eval/graph_eval.py (same contract as the contract_damages sets): a label the LLM did not emit (missing_from_llm) or an absent element/defense/non_defense is scored as `missing`, i.e. wrong, never as the default no_facts/false.",
+    "An errored case (malformed JSON after the single repair attempt, API failure) is counted in `errors`, earns no selection tp/fp/fn/tn credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric; conditional metrics exclude it.",
+    "If a gold applies=true case is not selected, none of its labels (elements, defense raised, defense elements, blocking_rule, non_defenses) enter the conditional metrics; they all count as wrong in the fixed-cohort metrics.",
+    "`raised` uses the fact-trigger standard: true when the narrative contains facts that could ground the defense. For ld_reduction, raised=true does NOT mean the breaching party has made the procedural reduction request required by Civil Code 585(2), and the preliminary conclusion never reduces the penalty automatically; reduction requires the breaching party's request.",
+    "Claimant / respondent follow the direction of the penalty request (who demands payment from whom), not the narrator.",
+    "Required reporting: per element id (contract_valid / ld_clause / breach, fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, and the trivial baselines. Overall element accuracy is not a pass criterion: all-supported scores high on this set."
   ],
   "cases": [
     {
       "id": "l01_nanny_swapped_penalty_only",
-      "question": "我们和一家家政公司签了月嫂服务合同，合同写明公司如果无故更换月嫂，要按服务费的10%付违约金。结果才干了一周，公司就把月嫂换走了，也没说什么理由。我们想按合同要这10%的违约金。",
+      "question": "我们和一家家政公司签了月嫂服务合同，合同写明公司如果无故更换月嫂，要按服务费的10%付违约金。结果才干了一周，公司就把月嫂换走了。公司承认只是为了把原来的月嫂临时调去别的客户家，没有其他正当理由。我们想按合同要这10%的违约金。",
       "applies": true,
       "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
       "defenses": {},
@@ -135,7 +141,36 @@
         "ld_reduction": {"raised": [true], "elements": {"ld_excessive": ["supported", "unclear"]}}
       },
       "non_defenses": {"third_party_cause": [false]},
-      "note": "守约方叙述，没有人请求调减，但守约方自述几乎没有损失，违约金明显过高，按事实触发标准调减触发（法院不主动调减，仍需违约方请求，这一点写进待查）。ld_excessive 为 supported，unclear 宽口径接受。请求支付违约金本身的三个要件均成立。"
+      "note": "守约方叙述，没有人请求调减，但守约方自述几乎没有损失，违约金明显过高，按事实触发标准调减触发。程序规则：依第585条第二款，调减须由违约方请求，法院或仲裁机构不主动调减；raised=true 只表示存在可能调减的事实，不表示已提出调减请求，结论层不得据此自动调减。ld_excessive 为 supported，unclear 宽口径接受。请求支付违约金本身的三个要件均成立。"
+    },
+    {
+      "id": "l13_seed_company_delivered_on_time",
+      "question": "我们是一家种子公司，和一个合作社签了玉米种子买卖合同，约定4月1日前送到，逾期一天按货款的1%支付违约金。我们3月28日就送到了，送货单上有合作社签收的名字和日期。合作社新来的会计说我们是4月5日才送到的，坚持要按逾期条款收违约金。我们需要付吗？",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported", "unclear"], "breach": ["contradicted"]},
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "被请求方叙述，请求方向为合作社向种子公司主张违约金。按期送达有签收送货单佐证，合作社的说法只是单方主张，breach 为 contradicted。逾期违约金条款本身存在，ld_clause 为 supported；因没有发生约定的违约情形，判 unclear 也接受。"
+    },
+    {
+      "id": "l14_quote_never_accepted",
+      "question": "我们公司和一家活动公司谈年会场地布置，对方发来的报价单里写了“逾期布置完成的，按总价20%支付违约金”。我们回复说价格太高、要再考虑，之后双方就没再联系，也没签合同。年会我们找了别家布置。现在活动公司说我们违约，要我们按报价单付违约金。",
+      "applies": true,
+      "elements": {"contract_valid": ["contradicted"], "ld_clause": ["contradicted", "unclear"], "breach": ["contradicted", "unclear", "no_facts"]},
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "被请求方叙述，请求方向为活动公司向叙述者主张违约金。报价单是要约，叙述者回复“价格太高、要再考虑”，未作出承诺（第483条），合同未成立，contract_valid 为 contradicted。报价单中的条款未成为合同内容，且针对的是活动公司自己的逾期，ld_clause 不成立或存疑；没有合同义务，breach 不成立、存疑或无事实均可。"
+    },
+    {
+      "id": "l15_penalty_below_downtime_loss",
+      "question": "我们工地向一家建材公司订了一批钢筋，合同款10万元，约定逾期交货的违约金为合同款的5%，也就是5000元。建材公司晚了一周才送到，工地因此停工五天，光工人工资就多付了2万多元，停工记录和工资单都有。建材公司说违约金太高，要求少付。我们想按合同要这5000元违约金。",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
+      "defenses": {
+        "ld_reduction": {"raised": [true], "elements": {"ld_excessive": ["contradicted"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "违约方已请求调减，raised=true；但违约金5000元明显低于有记录佐证的2万多元损失，ld_excessive 为 contradicted。守约方若想要超过违约金的部分，属于请求增加违约金或另行主张损失赔偿，不在本请求权范围内。"
     }
   ]
 }

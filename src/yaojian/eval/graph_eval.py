@@ -197,6 +197,7 @@ def run_graph_eval(
     n_de_s = hit_de_s = n_de_m = hit_de_m = 0
     hit_el_ns = 0  # hits on single-valued labels whose gold != "supported"
     el_by_gold: dict[str, list[int]] = {}  # single-valued element gold -> [hit, n]
+    el_by_id: dict[str, list[int]] = {}  # element id -> [hit, n] (fixed cohort)
     # trivial baselines from gold only (fixed cohort); independent of predictions
     tb_el = tb_de = tb_dr = tb_nd = 0
     conf = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
@@ -246,6 +247,8 @@ def run_graph_eval(
             n_el_s_fx += sum(1 for gs in gold_els.values() if len(gs) == 1)
             n_el_ns_fx += sum(1 for gs in gold_els.values()
                               if len(gs) == 1 and gs[0] != "supported")
+            for eid in gold_els:
+                el_by_id.setdefault(eid, [0, 0])[1] += 1
             gold_nds = gc.get("non_defenses") or {}
             n_nd_fx += len(gold_nds)
             tb_nd += sum(1 for gt in gold_nds.values() if False in gt)
@@ -307,6 +310,7 @@ def run_graph_eval(
                 label_out[(gc["id"], "element", None, eid)] = ok
                 if ok:
                     hit_el += 1
+                    el_by_id[eid][0] += 1
                 if len(gold_statuses) == 1:
                     n_el_s += 1
                     hit_el_s += ok
@@ -468,6 +472,8 @@ def run_graph_eval(
         "element_accuracy_by_gold_status": {
             s: {"hit": h, "n": n, "rate": _r(h, n)}
             for s, (h, n) in sorted(el_by_gold.items())},
+        "element_accuracy_fixed_by_id": {
+            e: {"hit": h, "n": n, "rate": _r(h, n)} for e, (h, n) in el_by_id.items()},
         "trivial_baselines": {
             "all_supported_element": {"hit": tb_el, "n": n_el_fx, "rate": _r(tb_el, n_el_fx)},
             "all_supported_defense_element": {"hit": tb_de, "n": n_de_fx, "rate": _r(tb_de, n_de_fx)},
@@ -569,6 +575,8 @@ def run_graph_eval(
         f"| element_accuracy_single_nonsupported (fixed cohort) | {metrics['element_accuracy_single_nonsupported_fixed']} | {hit_el_ns}/{n_el_ns_fx} |",
         *[f"| element_accuracy gold={s} | {_r(h, n)} | {h}/{n} |"
           for s, (h, n) in sorted(el_by_gold.items())],
+        *[f"| element_accuracy id={e} (fixed cohort) | {_r(h, n)} | {h}/{n} |"
+          for e, (h, n) in el_by_id.items()],
         f"| trivial baseline all-supported (element, fixed) | {_r(tb_el, n_el_fx)} | {tb_el}/{n_el_fx} |",
         f"| trivial baseline all-supported (defense element, fixed) | {_r(tb_de, n_de_fx)} | {tb_de}/{n_de_fx} |",
         f"| trivial baseline all-false (defense raised, fixed) | {_r(tb_dr, n_dr)} | {tb_dr}/{n_dr} |",

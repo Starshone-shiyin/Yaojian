@@ -1126,6 +1126,10 @@ def test_graph_eval_stratified_metrics(tmp_path, monkeypatch):
     assert m["element_accuracy_by_gold_status"] == {
         "contradicted": {"hit": 0, "n": 1, "rate": 0.0},
         "supported": {"hit": 1, "n": 1, "rate": 1.0}}
+    assert m["element_accuracy_fixed_by_id"] == {
+        "e_sup": {"hit": 1, "n": 1, "rate": 1.0},
+        "e_con": {"hit": 0, "n": 1, "rate": 0.0},
+        "e_multi": {"hit": 1, "n": 1, "rate": 1.0}}
     # trivial baselines from gold only (fixed cohort)
     tb = m["trivial_baselines"]
     assert tb["all_supported_element"] == {"hit": 2, "n": 3, "rate": round(2 / 3, 4)}
