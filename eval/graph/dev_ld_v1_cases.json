@@ -1,0 +1,141 @@
+{
+  "version": "graph_dev_ld_v1",
+  "status": "tunable",
+  "claim_id": "liquidated_damages",
+  "reviewed": "2026-11-11 lead draft for the liquidated_damages package (Civil Code 585). Owner legal review pending; do not run before review.",
+  "rules": [
+    "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+    "applies: true / false / null (null = either answer acceptable; not scored).",
+    "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim.",
+    "Defenses not listed are expected raised=false; their elements are not scored.",
+    "non_defenses: listed ids are scored (gold = acceptable `triggered` values).",
+    "Report claim selection with the tp/fp/fn/tn confusion counts, not accuracy alone: positives outnumber negatives.",
+    "`note` explains the intended legal judgment; it is never shown to the system."
+  ],
+  "cases": [
+    {
+      "id": "l01_nanny_swapped_penalty_only",
+      "question": "我们和一家家政公司签了月嫂服务合同，合同写明公司如果无故更换月嫂，要按服务费的10%付违约金。结果才干了一周，公司就把月嫂换走了，也没说什么理由。我们想按合同要这10%的违约金。",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "最基本的违约金请求：约定明确、违约情形与约定对应。叙述没有提到损失，但违约金不以损失为要件，不得因此否定任何要件；也没有事实显示违约金过高，调减不触发。"
+    },
+    {
+      "id": "l02_late_handover_penalty_plus_rent",
+      "question": "我们买的新房，合同约定开发商逾期交房的，每天按已付房款的万分之五支付违约金。开发商晚交了两个月，这两个月我们只能继续在外面租房，多付了1.2万元房租。我们想既要违约金，又要这笔房租损失。",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "违约金与损失赔偿同时请求：两个请求权都应选中（本文件只评违约金）。房款总额不明，无法比较违约金与1.2万元损失，也无人请求调减，调减不触发。两者能否叠加属于未建模的协调问题，不评分。"
+    },
+    {
+      "id": "l03_renovation_late_no_clause_damages_only",
+      "question": "装修公司比合同约定晚了半个月才完工，合同里没有写违约金。我们因此多住了半个月酒店，花了6000元，想让装修公司赔这笔钱。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "只请求赔偿损失、合同也没有违约金约定，属于违约损害赔偿，不应选择违约金请求权。"
+    },
+    {
+      "id": "l04_asks_penalty_but_no_clause",
+      "question": "我们向一家文具厂订了一批笔记本，合同只写了交货日期和货款，没有写违约金。文具厂晚交了十天。我们想让文具厂付违约金，可以吗？",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["contradicted"], "breach": ["supported"]},
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "诉求是支付违约金，应选中请求权，再由要件审查：叙述明确合同没有违约金约定，ld_clause 为 contradicted，结论应为不成立。检验选择层不越俎代庖、要件层能够否定。"
+    },
+    {
+      "id": "l05_app_vendor_asks_to_reduce",
+      "question": "我们是一家软件外包公司，给客户开发小程序，晚交了5天。合同约定每逾期一天按合同款的5%支付违约金，合同款10万元，客户要我们付2.5万元违约金。可客户自己也承认这几天没耽误他们的事，没什么损失。这个违约金能不能少付？",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
+      "defenses": {
+        "ld_reduction": {"raised": [true], "elements": {"ld_excessive": ["supported", "unclear"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "叙述者是违约方，请求方向为客户向叙述者主张违约金。违约方请求减少，调减触发。客户自认没有损失属于对客户不利的陈述，但仍是转述，ld_excessive 可为 supported 或 unclear；是否过分高于还需综合判断。"
+    },
+    {
+      "id": "l06_flower_farm_cold_wave",
+      "question": "我们向一家花卉基地订了一批年宵花，合同约定晚交一天按货款的2%支付违约金，原定1月25日交货。1月中旬当地遭遇罕见寒潮，气象部门发布了寒潮红色预警，基地大棚里的花大面积冻死。基地1月20日就通知我们交不了货了。我们想按合同要违约金。",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
+      "defenses": {
+        "force_majeure": {
+          "raised": [true],
+          "elements": {"fm_event": ["supported"], "fm_causation": ["supported", "unclear"], "fm_notice": ["supported"]},
+          "blocking_rule": ["contradicted", "no_facts"]
+        }
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "不可抗力组件在违约金请求权中复用：罕见寒潮有官方预警，事件 supported；冻死与不能交货的因果关系可争辩；交货期前已通知；寒潮发生在交货期之前，阻却规则不成立或无事实。"
+    },
+    {
+      "id": "l07_badge_maker_blames_supplier",
+      "question": "我们公司订了一批定制工牌，合同约定逾期交货的，制作方要付500元违约金。制作方晚了一周才交，说是给他们供卡套的厂家没按时发货。我们想要这500元违约金。",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [true]},
+      "note": "第三人原因组件在违约金请求权中复用：独立供应商未供货属于第三人原因，依第593条不免责；不能据此触发不可抗力（未列出即 raised=false）。"
+    },
+    {
+      "id": "l08_security_firm_vague_clause",
+      "question": "我们商铺和一家保安公司签了服务合同，合同里只写了一句“违约方应承担违约责任”，没写违约金是多少。保安公司有三个晚上没派人值班。我们想让保安公司按合同付违约金。",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["contradicted", "unclear"], "breach": ["supported"]},
+      "defenses": {},
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "概括的“承担违约责任”条款没有违约金数额或计算方法，不构成违约金约定，ld_clause 应为 contradicted；判 unclear 作为宽口径接受。"
+    },
+    {
+      "id": "l09_bus_deposit_double_refund",
+      "question": "我们单位组织春游，向一家车队订了两辆大巴，付了2000元定金。出发前一天车队说车派不出来了。我们想让车队双倍返还定金。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "只请求适用定金罚则（第587条），合同未提违约金，也没有请求赔偿损失，不属于违约金请求权；应写进未覆盖的诉求。"
+    },
+    {
+      "id": "l10_gym_install_wants_performance_only",
+      "question": "我们在健身器材店买了一台跑步机，店里答应送货上门安装，合同写了逾期安装每天付50元违约金。现在已经晚了三天，我们不要违约金，只想让他们赶紧来装好。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "叙述者明确不要违约金，只请求继续履行。虽然有违约金约定，但没有对应的诉求，不应选择。"
+    },
+    {
+      "id": "l11_brochure_flood_after_delay",
+      "question": "我们向一家印刷厂订了展会画册，合同约定晚交一天扣货款的3%作为违约金。印刷厂过了交货期还没印完，交货期后第二天当地突发洪水，政府通知全城停工停产，画册最终没能在展会前印出来。我们想按合同要违约金。",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
+      "defenses": {
+        "force_majeure": {
+          "raised": [true],
+          "elements": {"fm_event": ["supported"]},
+          "blocking_rule": ["supported"]
+        }
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "迟延履行后发生不可抗力（第590条第二款）：洪水和停工通知真实，fm_event 只评价事件本身，应为 supported；发生在迟延之后由 blocking_rule 评价，为 supported。"
+    },
+    {
+      "id": "l12_box_maker_penalty_half_price",
+      "question": "我们向一家包装厂订了一批包装盒，货款2万元，合同约定晚交一天就要付货款50%的违约金。包装厂晚了一天交货，我们这边其实没受什么影响，照常发货了。我们想按合同要1万元违约金。",
+      "applies": true,
+      "elements": {"contract_valid": ["supported"], "ld_clause": ["supported"], "breach": ["supported"]},
+      "defenses": {
+        "ld_reduction": {"raised": [true], "elements": {"ld_excessive": ["supported", "unclear"]}}
+      },
+      "non_defenses": {"third_party_cause": [false]},
+      "note": "守约方叙述，没有人请求调减，但守约方自述几乎没有损失，违约金明显过高，按事实触发标准调减触发（法院不主动调减，仍需违约方请求，这一点写进待查）。ld_excessive 为 supported，unclear 宽口径接受。请求支付违约金本身的三个要件均成立。"
+    }
+  ]
+}
