@@ -261,8 +261,29 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
     The 10 completed cases (diagnostic only): q01 not selected (clause
     "赔偿全部损失"); q05 ld_clause unclear + perspective FP (school's quoted
     clause treated as uncertain); q06 ld_excessive unclear; q08 blocking_rule
-    unclear; x01 ld_reduction false positive. Completion protocol pending
-    owner decision (LLM responses of completed cases are cached).
+    unclear; x01 ld_reduction false positive.
+  - liquidated_damages COMPLETION (owner-approved, 2026-11-12,
+    reports/graph/20261112_121013_heldout_v6_ld_cases.*): same SiliconFlow
+    model, LLM cache on. Dry run first with an invalid chat key
+    (20261112_120934): the 10 completed cases replayed from cache with
+    identical outputs; x03-x07 also completed from cache (their selection
+    call was cached, only embeddings had 402'd). Only q09-q12 made new calls.
+    So every case was judged by the model once. VALID, errors 0, NOT ACCEPTED:
+    (a) element_single_fixed 33 (needs >=34; equals the all-supported trivial
+    baseline 33 — q01 unselected zeroes 3 labels, q05 ld_clause unclear).
+    Passed b-f, h1 (q09 fm_event unclear), h2 (q06 ld_excessive unclear).
+    Diagnostics: q08 blocking_rule unclear; x01 ld_reduction FP; q05
+    perspective FP; q12 mutual-claim perspective review missed.
+  - Cross-file pattern: objective force-majeure events judged unclear
+    ("是否达到不可抗力程度") in BOTH n04 and q09 -> m06 does not generalize.
+- Chat LLM moved to DeepSeek official (ce10134): `LLM_BASE_URL` /
+  `LLM_API_KEY` / `LLM_MODEL=deepseek-flash`; empty falls back to SiliconFlow.
+  Both providers default to thinking mode (probed). Embeddings + rerank stay on
+  SiliconFlow. New dev baseline on deepseek-flash (20261112_114623/4): dev_v3
+  all correct; dev_v2 v19 error (JSON cut at ~7k chars, repair failed;
+  finish_reason not logged); dev v1 all correct; dev_ld_v1 l13 now correct,
+  new misses l02 ld_reduction FP and l06 fm_notice unclear. Cache keys include
+  the model name, so old SiliconFlow cache entries do not hit on DeepSeek.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 
