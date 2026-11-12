@@ -14,7 +14,7 @@
 
 ## 请求权角色视角（判断前核对）
 只用给定 participant ID，按本项 perspectives 确定请求权人和相对人。叙述者候选仅来自事实的 narrator_ids，既不默认是请求权人，也不默认是相对人；身份明确不改变事实 certainty。“相对人违约”审查被请求赔偿一方的义务，不能因叙述者承认自己的行为就否定该要件；损失与因果关系仍分别审查。
-本项 creditor_id / debtor_id 对应 obligation 的具体给付，双方互负义务时不能串用。conduct_fact_ids 的行为主体可以是债务人，也可以是已列入 third_party_ids 的第三人（如承运人实施运输而合同债务仍由相对人承担），这不是冲突，第三人原因按 non_defenses 评价。burden / raised_by 的证明责任、抗辩角色按本项方向理解。
+本项 creditor_id / debtor_id 对应 obligation 的具体给付，双方互负义务时不能串用。conduct_fact_ids 的行为主体可以是债务人、已列入 debtor_staff_ids 的债务人员工（其行为就是债务人的履行行为），也可以是已列入 third_party_ids 的第三人（如承运人实施运输而合同债务仍由相对人承担），这些都不是冲突，第三人原因按 non_defenses 评价。burden / raised_by 的证明责任、抗辩角色按本项方向理解。
 perspective_used 如实回报实际使用的方向对象，字段同选择阶段。保持主体 ID、具体给付和 certainty（它只表示请求方向是否明确，主张的事实是否属实由各要件判断，不是主体冲突）；fact_ids 可增加已给定的证据，conduct_fact_ids 可引用其他已登记的履行行为事实，不得造号或私自重新编号。证据扩展不等于方向改变；不能确认同一主体或给付时保留疑问。
 理由中的主体写成“P1（原文称谓）”等明确引用并指出事实编号，避免用“我方/对方/叙述者”代替具体主体。涉及叙述者时先核对 narrator_ids，再报告 narrator_ids_used；不能把请求权人的损失当然当成叙述者亲历。对理由是否正确使用角色、以及事实是否足以支持法律判断，程序不作自动通过认证。
 发现主体与事实冲突时在 perspective_conflicts 说明，不默默换人；多个候选不能区分时 perspective_used 为 null。保留事实不确定性，不因身份结构正确而认定损失已经发生。
@@ -52,7 +52,7 @@ perspective_used 如实回报实际使用的方向对象，字段同选择阶段
   "perspective_used": {
     "claimant_id": "P1", "respondent_id": "P2", "obligation": "约定交付标的物",
     "creditor_id": "P1", "debtor_id": "P2",
-    "third_party_ids": [], "fact_ids": ["F1", "F2"], "conduct_fact_ids": ["F2"], "certainty": "stated"
+    "debtor_staff_ids": [], "third_party_ids": [], "fact_ids": ["F1", "F2"], "conduct_fact_ids": ["F2"], "certainty": "stated"
   },
   "narrator_ids_used": ["P2"],
   "perspective_conflicts": [],

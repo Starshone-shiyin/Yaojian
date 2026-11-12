@@ -45,6 +45,7 @@ class ClaimPerspective(BaseModel):
     creditor_id: str | None = None
     debtor_id: str | None = None
     alleged_breacher_id: str | None = None  # deprecated: legacy outputs only, never compared
+    debtor_staff_ids: list[str] = []  # debtor's own staff: their acts are the debtor's performance
     third_party_ids: list[str] = []
     fact_ids: list[str] = []
     conduct_fact_ids: list[str] = []  # facts identifying the alleged actor, not element subsumption

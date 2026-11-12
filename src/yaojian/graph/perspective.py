@@ -44,15 +44,24 @@ def selection_issues(sc: SelectedClaim, extracted: ExtractedFacts,
         roles = [p.claimant_id, p.respondent_id, p.creditor_id, p.debtor_id]
         if any(pid is None for pid in roles) or not p.obligation.strip():
             issues.append("请求主体或具体给付义务尚不明确")
-        referenced = [pid for pid in roles if pid is not None] + p.third_party_ids
+        referenced = ([pid for pid in roles if pid is not None]
+                      + p.debtor_staff_ids + p.third_party_ids)
         if any(pid not in people for pid in referenced):
             issues.append("请求方向引用了未登记的主体，禁止根据称谓自动换人")
         if any(people[pid].certainty == "uncertain" for pid in roles if pid in people):
             issues.append("主体身份本身尚不确定")
-        if any(people[pid].certainty == "uncertain" for pid in p.third_party_ids if pid in people):
+        if any(people[pid].certainty == "uncertain"
+               for pid in p.third_party_ids if pid in people):
             issues.append("第三人身份尚不确定")
+        if any(people[pid].certainty == "uncertain"
+               for pid in p.debtor_staff_ids if pid in people):
+            issues.append("债务人员工身份尚不确定")
         if p.claimant_id is not None and p.claimant_id == p.respondent_id:
             issues.append("请求权人与相对人使用同一主体编号，需核查")
+        if (set(p.debtor_staff_ids) & set(p.third_party_ids)
+                or set(p.debtor_staff_ids)
+                & {p.debtor_id, p.claimant_id, p.creditor_id} - {None}):
+            issues.append("同一主体不能同时列为债务人员工和第三人或其他角色，需核查")
         # Do NOT equate claimant=creditor or respondent=debtor: assignment and
         # mutual duties need legal review. A third party may perform the act at
         # issue (carrier, subcontractor) without changing the debtor; that is the
@@ -61,7 +70,7 @@ def selection_issues(sc: SelectedClaim, extracted: ExtractedFacts,
             issues.append("请求方向缺少有效事实来源或引用了不存在的事实")
         if not p.conduct_fact_ids:
             issues.append("被主张的履行行为缺少主体来源，需核查")
-        performers = {p.debtor_id, *p.third_party_ids} - {None}
+        performers = {p.debtor_id, *p.debtor_staff_ids, *p.third_party_ids} - {None}
         for fid in p.conduct_fact_ids:
             f = evidence.get(fid)
             if f is None or fid not in p.fact_ids:
@@ -71,7 +80,7 @@ def selection_issues(sc: SelectedClaim, extracted: ExtractedFacts,
             # performer, so it cannot be actor-matched; the breach element
             # judges whether the alleged conduct happened.
             elif f.certainty != "uncertain" and (not f.actor_ids or not set(f.actor_ids) <= performers):
-                issues.append(f"行为事实 {fid} 的主体与债务人或已列明的第三人不一致或存在歧义")
+                issues.append(f"行为事实 {fid} 的主体与债务人、其员工或已列明的第三人不一致或存在歧义")
         if p.certainty != "stated" or (p.fact_ids and all(
                 evidence[fid].certainty == "uncertain"
                 for fid in p.fact_ids if fid in evidence)):
@@ -87,7 +96,7 @@ def selection_issues(sc: SelectedClaim, extracted: ExtractedFacts,
 # Narrowing narrator candidates to a non-empty subset is advisory too; a
 # different, added or emptied narrator still gates.
 _ADVISORY = ("行为事实", "行为主体来源", "被主张的履行行为缺少", "第三人身份",
-             "主体关系字段 third_party_ids", "叙述者候选在映射中缩小")
+             "债务人员工身份", "主体关系字段 third_party_ids", "叙述者候选在映射中缩小")
 
 
 def is_blocking(issue: str) -> bool:
@@ -99,6 +108,7 @@ def _binding(p: ClaimPerspective) -> dict:
     # Its existence and conduct-actor links are checked separately below.
     # alleged_breacher_id is deprecated and never compared (see selection_issues).
     value = p.model_dump(exclude={"fact_ids", "conduct_fact_ids", "alleged_breacher_id"})
+    value["debtor_staff_ids"] = sorted(set(value["debtor_staff_ids"]))
     value["third_party_ids"] = sorted(set(value["third_party_ids"]))
     return value
 

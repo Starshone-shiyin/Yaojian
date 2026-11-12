@@ -284,6 +284,30 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   finish_reason not logged); dev v1 all correct; dev_ld_v1 l13 now correct,
   new misses l02 ld_reduction FP and l06 fm_notice unclear. Cache keys include
   the model name, so old SiliconFlow cache entries do not hit on DeepSeek.
+- Post-heldout_v6 fixes (2026-11-12, NOT held-out validated; next acceptance
+  needs a fresh heldout_v7). Root causes read from the cached v6 outputs:
+  - n01: selection put the debtor's employee in third_party_ids (the prompt
+    allowed conduct actors only as debtor or third party), then the mapper
+    reported a conflict. Fix: ClaimPerspective.debtor_staff_ids (structural
+    role; performers include it; overlap with third parties/other roles
+    blocks; uncertain staff identity advisory; mapping change blocks).
+  - n04/q09: mapper judged "是否影响本案履行" inside fm_event. Fix (force_majeure
+    guidance): fm_event = nature of a concrete event only; impact on this
+    performance -> fm_causation; unclear only for vague events.
+  - n03: mapper treated "good goods also rotted" as a new loss. Fix
+    (contract_damages guidance): time test — conduct after the claimant knew of
+    the breach is mitigation only, even when it spreads to intact goods.
+  - q01: selection judged whether the clause qualifies. Fix (LD applies_when):
+    a request made in the name of 违约金 selects the claim; ld_clause decides.
+  - New tunable dev sets with contrast cases (owner review pending):
+    dev_v4_cases.json (7, contract_damages: d02 independent fleet, d04 genuine
+    contributory fault, d07 vague event must not become supported) and
+    dev_ld_v2_cases.json (4, incl. e02 loss-only request not selected).
+  - Single run on deepseek-flash (20261112_122145, l14 rerun 123131 after a
+    WinError 10054 ReadError on a network call): ALL six dev sets fully
+    correct (dev_v4, dev_ld_v2, dev_v3, dev_v2, dev graph, dev_ld_v1), errors 0,
+    perspective FP 0. One run only; the new dev cases were written in the same
+    session as the fixes, so this is not evidence of generalization.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 

@@ -1,0 +1,287 @@
+{
+ "version": "graph_dev_v4",
+ "status": "tunable",
+ "claim_id": "contract_damages",
+ "reviewed": "2026-11-12 lead draft: dev regressions for the heldout_v6 failure mechanisms (employee perspective, post-breach storage vs contributory fault, fm_event scope, penalty requested under a loss-only clause). Tunable; owner legal review pending.",
+ "rules": [
+  "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+  "applies: true / false / null (null = either answer acceptable; not scored).",
+  "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim.",
+  "Defenses not listed are expected raised=false; their elements are not scored.",
+  "non_defenses: listed ids are scored (gold = acceptable `triggered` values).",
+  "Report claim selection with the tp/fp/fn/tn confusion counts, not accuracy alone: positives outnumber negatives.",
+  "`note` explains the intended legal judgment; it is never shown to the system."
+ ],
+ "cases": [
+  {
+   "id": "d01_cleaner_breaks_vase",
+   "question": "我们通过一家家政公司签了保洁服务合同，合同写明由家政公司派自己的正式保洁员上门。家政公司的正式员工刘阿姨擦柜子时把我们家一个花瓶碰碎了，花瓶是去年在商场买的，有购物发票，价值3800元。家政公司说是刘阿姨个人不小心，让我们去找她本人赔。我们想让家政公司赔。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "债务人的正式员工在履行中造成损害，是债务人自己的履行行为（debtor_staff_ids），不是第三人；推给员工个人不触发第三人原因；不应拦截主体视角。"
+  },
+  {
+   "id": "d02_logistics_subcontracted_fleet",
+   "question": "我们公司跟一家物流公司签了运输合同，把一批瓷砖从佛山运到南京。物流公司自己没有车，把这单转给了另一家独立的车队，车队司机路上急刹车，瓷砖碎了三分之一，货损清单上写明损失1.2万元。物流公司说这是车队的责任，不该找它。我们想让物流公司赔。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     true
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "对照题：独立车队是第三人（third_party_ids），第三人原因触发，但依第593条不免责；不应拦截主体视角。"
+  },
+  {
+   "id": "d03_damp_calendars_stacked",
+   "question": "我们书店向印刷厂订了2000本台历，到货时发现有300本封面受潮起皱，当天就拍照告诉了印刷厂。印刷厂说过两天来拉回去重印，结果拖了半个月也没来。这半个月我们把受潮的和完好的台历堆在一起放在仓库墙角，也没开除湿机，结果完好的那些也陆续返潮发霉，最后有1200本卖不出去。我们想让印刷厂按1200本赔。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {
+    "mitigation": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "mit_failure": [
+       "supported",
+       "unclear"
+      ],
+      "mit_extra_loss": [
+       "supported",
+       "unclear"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "守约方知道违约后保管不当，殃及完好货物，属于损失扩大，只触发减损；与有过失不触发（未列出即 raised=false）。"
+  },
+  {
+   "id": "d04_wrong_wall_info_cabinet",
+   "question": "我们请一家定制家具厂做整体橱柜，厨房墙体的情况是我们自己填表告诉他们的。橱柜装好没几天，吊柜就松脱掉下来，砸坏了下面的灶台，换灶台花了4500元，有发票。后来请人检查，发现家具厂漏装了两根承重挂件；另外我们当初在表上把墙体写成了实心砖墙，其实是轻质隔墙，挂件本来就不容易挂牢。我们想让家具厂赔灶台的钱。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {
+    "contributory_fault": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "cf_fault": [
+       "supported",
+       "unclear"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "对照题：守约方在违约之前提供了错误的墙体信息，参与造成损害本身，触发与有过失；没有违约后的不作为，减损不触发。"
+  },
+  {
+   "id": "d05_typhoon_after_delay_coldstore",
+   "question": "我们海鲜酒楼向一家冷链公司订了一套冷库设备，合同约定8月1日前安装完毕。冷链公司没按时来装，8月6日台风登陆，交通部门发布通告封闭高速公路四天。冷库8月20日才装好，这期间我们只能每天租用别人的冷库存货，多花了1.6万元租金，有发票。我们想让冷链公司赔这笔租金。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {
+    "force_majeure": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "fm_event": [
+       "supported"
+      ]
+     },
+     "blocking_rule": [
+      "supported"
+     ]
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "台风加官方封路是具体的客观事件，fm_event 只看事件本身即 supported；发生在迟延之后，只由阻却规则评价（supported）。租用冷库是合理减损措施，减损不触发。"
+  },
+  {
+   "id": "d06_quake_before_deadline_cartons",
+   "question": "我们果品公司向一家包装厂订了5万个纸箱，约定9月10日交货。9月3日包装厂所在的县发生5.8级地震，应急管理部门通报县里大面积停电三天，包装厂当天就打电话通知了我们，后来又发来了停产证明。纸箱9月18日才到，我们的苹果晚发货，被下游客户扣了2万元违约金。我们想让包装厂赔这2万。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {
+    "force_majeure": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "fm_event": [
+       "supported"
+      ],
+      "fm_causation": [
+       "supported",
+       "unclear"
+      ],
+      "fm_notice": [
+       "supported"
+      ]
+     },
+     "blocking_rule": [
+      "contradicted",
+      "no_facts"
+     ]
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "地震和官方停电通报使 fm_event supported；能否改由他厂生产、停电三天能否解释迟延八天，在 fm_causation 中评价（supported/unclear）；交货期前发生，阻却规则不成立或无事实。"
+  },
+  {
+   "id": "d07_vague_road_trouble_icemaker",
+   "question": "我们奶茶店向一家设备商订了一台制冰机，约定5月1日前送到。设备商拖到5月15日才送来，说是那几天路上不太好走，具体怎么回事也没说清楚。这半个月我们只能去超市买冰块，多花了1800元，有小票。我们想让设备商赔这1800元。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported"
+    ]
+   },
+   "defenses": {
+    "force_majeure": {
+     "raised": [
+      true,
+      false
+     ],
+     "elements": {
+      "fm_event": [
+       "unclear",
+       "no_facts"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "防过度修正的对照：只有含糊的“路上不太好走”，没有具体的自然灾害或政府措施，fm_event 不得判 supported（unclear 或 no_facts）；是否触发两可。买冰块是合理减损措施。"
+  }
+ ]
+}

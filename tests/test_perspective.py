@@ -9,7 +9,10 @@ import pytest
 
 import yaojian.graph.pipeline as pipe
 from yaojian.graph.llm import LLMClient
-from yaojian.graph.schemas import Analysis, ClaimSelection, ExtractedFacts
+from yaojian.graph.perspective import is_blocking, mapping_issues, selection_issues
+from yaojian.graph.schemas import (
+    Analysis, ClaimPerspective, ClaimSelection, ElementMapping, ExtractedFacts,
+)
 from test_graph import FakeQdrant, SPECS, map_json
 
 
@@ -31,6 +34,7 @@ def scenario(narrator="甲", performance="交付设备", third_party=False):
                        for i, clause in enumerate(clauses, 1)], "requests": ["是否需要赔偿？"]}
     perspective = {"claimant_id": "P1", "respondent_id": "P2", "obligation": performance,
                    "creditor_id": "P1", "debtor_id": "P2", "alleged_breacher_id": "P2",
+                   "debtor_staff_ids": [],
                    "third_party_ids": ["P3"] if third_party else [],
                    "fact_ids": ["F1", "F2", "F3"], "conduct_fact_ids": ["F2"], "certainty": "stated"}
     selected = {"selected": [{"claim_id": "contract_damages", "reason": "甲向乙主张赔偿",
@@ -294,3 +298,69 @@ def test_duplicate_fact_ids_fail_before_claim_selection(monkeypatch):
     data[1]["facts"][1]["id"] = "F1"
     with pytest.raises(ValueError, match="duplicate extracted fact IDs"):
         run_case(monkeypatch, data)
+
+
+def _selection_parts(staff=None, third=None, actor="P4"):
+    """SelectedClaim + extracted/facts with employee P4 as the conduct actor."""
+    data = scenario("乙")
+    facts_d = data[1]
+    facts_d["participants"].append(
+        {"id": "P4", "label": "乙的技术员", "source_span": "乙的技术员",
+         "certainty": "stated"})
+    facts_d["facts"][1]["actor_ids"] = [actor]  # F2 conduct actor = P4
+    pers = data[2]["selected"][0]["perspectives"][0]
+    pers["debtor_staff_ids"] = staff or []
+    pers["third_party_ids"] = third or []
+    sc = ClaimSelection.model_validate(data[2]).selected[0]
+    ex = ExtractedFacts.model_validate(facts_d)
+    return sc, ex
+
+
+def test_debtor_staff_actor_is_consistent():
+    # a. employee P4 listed in debtor_staff_ids, conduct fact actor P4 -> no issues
+    sc, ex = _selection_parts(staff=["P4"])
+    assert selection_issues(sc, ex, ex.facts) == []
+
+
+def test_unlisted_employee_actor_is_advisory_only():
+    # b. same employee in neither staff nor third parties -> advisory actor issue
+    sc, ex = _selection_parts()
+    issues = selection_issues(sc, ex, ex.facts)
+    assert issues and all(i.startswith("行为事实") for i in issues)
+    assert all(not is_blocking(i) for i in issues)
+
+
+def test_staff_and_third_party_overlap_blocks():
+    # c. same id in both lists -> blocking issue
+    sc, ex = _selection_parts(staff=["P4"], third=["P4"])
+    issues = selection_issues(sc, ex, ex.facts)
+    hit = [i for i in issues if "同一主体不能同时列为债务人员工" in i]
+    assert hit and all(is_blocking(i) for i in hit)
+
+
+def test_unregistered_staff_id_blocks():
+    # d. staff id not in participants -> existing unregistered-participant issue
+    sc, ex = _selection_parts(staff=["P9"])
+    issues = selection_issues(sc, ex, ex.facts)
+    hit = [i for i in issues if "未登记的主体" in i]
+    assert hit and all(is_blocking(i) for i in hit)
+
+
+def test_legacy_perspective_without_staff_field_parses():
+    # e. legacy JSON without debtor_staff_ids -> []
+    p = ClaimPerspective.model_validate({
+        "claimant_id": "P1", "respondent_id": "P2", "obligation": "o",
+        "creditor_id": "P1", "debtor_id": "P2", "certainty": "stated"})
+    assert p.debtor_staff_ids == []
+
+
+def test_mapping_dropped_staff_id_blocks():
+    # f. mapping echo drops the staff id -> binding mismatch, blocking
+    sc, ex = _selection_parts(staff=["P4"])
+    used = sc.perspectives[0].model_dump()
+    used["debtor_staff_ids"] = []
+    mapping = ElementMapping.model_validate(
+        {**map_json(), "perspective_used": used})
+    issues = mapping_issues(sc, mapping, ex, ex.facts)
+    hit = [i for i in issues if "主体关系字段 debtor_staff_ids" in i]
+    assert hit and all(is_blocking(i) for i in hit)
