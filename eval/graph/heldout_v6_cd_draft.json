@@ -4,22 +4,23 @@
   "owner_review_completed": false,
   "frozen": false,
   "review_log": [
-    "2026-11-12 lead draft v1. Acceptance set for all changes since graph-v6-frozen, none held-out validated: perspective narrator-subset fix (m23), own employee != third party (m07), post-breach storage failure -> mitigation only (m08), fm_event judged on the event and timing only in blocking_rule (m06, partial fix), pluggable claim packages with shared components and claim-specific guidance (prompt relocation), generalized selection rule 3, and the new liquidated_damages claim. Two files, one per claim (graph_eval scores one claim per file); cases prefixed x appear in both files with identical questions. All narratives new; domains checked against every dev/held-out file by script."
+    "2026-11-12 lead draft v1. Acceptance set for all changes since graph-v6-frozen, none held-out validated: perspective narrator-subset fix (m23), own employee != third party (m07), post-breach storage failure -> mitigation only (m08), fm_event judged on the event and timing only in blocking_rule (m06, partial fix), pluggable claim packages with shared components and claim-specific guidance (prompt relocation), generalized selection rule 3, and the new liquidated_damages claim. Two files, one per claim (graph_eval scores one claim per file); cases prefixed x appear in both files with identical questions. All narratives new; domains checked against every dev/held-out file by script.",
+    "2026-11-12 external review applied: q03 ld_clause tightened to [supported] (clause quoted verbatim; occurrence is tested by breach); n08 narrative states the inspection excludes the cleaning, causation stays single-valued contradicted; n01/q10 narratives state the worker is the debtor's own formal employee; n09 narrative states no material was produced and loss tightened to [unclear] (rule written into scoring); perspective recall diagnostic cases n12/q12 added (gold true, not a pass criterion) and the false-alarm-only scope of (f) stated; no_facts discrimination explicitly excluded from acceptance with reason. Thresholds re-derived: cd (a) 35/37 (b) 3/4 (d) 18/19; ld (a) 34/36 (d) 18/19."
   ],
   "acceptance": {
-    "element_single_fixed_hit": ">=34",
-    "element_single_nonsupported_fixed_hit": ">=2",
+    "element_single_fixed_hit": ">=35",
+    "element_single_nonsupported_fixed_hit": ">=3",
     "defense_raised_positive_tp": ">=3",
     "defense_raised_fp": "<=2",
-    "claim_selection_conservative_hit": ">=17",
+    "claim_selection_conservative_hit": ">=18",
     "errors": "<=1",
     "perspective_review_fp": "<=1"
   },
   "acceptance_denominators": {
-    "element_single_fixed": 36,
-    "element_single_nonsupported_fixed": 3,
+    "element_single_fixed": 37,
+    "element_single_nonsupported_fixed": 4,
     "defense_raised_positive": 4,
-    "claim_selection_conservative": 18
+    "claim_selection_conservative": 19
   },
   "acceptance_groups": [
     {
@@ -90,14 +91,15 @@
     "Claim-relative roles: claimant/respondent follow the direction of the damages request, not the narrator.",
     "defense raised: for every gold-positive case, every spec defense (force_majeure, mitigation, contributory_fault) is one label; unlisted defenses have gold [false]; an unselected claim counts as raised=false. Always report per-defense tp/fp/fn/tn and positive recall.",
     "`raised` standard (fact-trigger): true iff the narrative contains facts that could ground the defense. A third party's conduct alone and the debtor's own staff/equipment do not trigger force majeure; post-breach omissions by the claimant (storage, separation) are mitigation, not contributory fault; contributory fault needs the claimant's own fault contributing to the same loss.",
-    "Diagnostic (not part of any accuracy): `expect_perspective_review` is compared with perspective_status == needs_review on valid outputs that selected the claim. All listed cases have a clear request direction (all false): FALSE-ALARM diagnostic only.",
-    "Known limit: no single-valued no_facts element label; no_facts discrimination is not tested.",
-    "Pre-registered acceptance (fixed-cohort, gold-only denominators; overall accuracies are NOT pass criteria): (a) element_single_fixed >= 34/36 (all-supported baseline 33/36); (b) element_single_nonsupported_fixed (n07 loss, n08 causation, n09 contract_valid) >= 2/3; (c) defense_raised_positive_recall >= 3/4 and at most 2 raised false positives; (d) conservative selection >= 17/18; (e) at most 1 errored case; (f) at most 1 perspective false alarm; plus acceptance_groups g1-g3 (each max_wrong 0). A group label is wrong unless scored and hit. heldout_v6 is accepted only if BOTH files (contract_damages and liquidated_damages) are accepted."
+    "Perspective: `expect_perspective_review` is compared with perspective_status == needs_review on valid outputs that selected the claim (tp/fp/fn/tn). Criterion (f) bounds FALSE ALARMS only, which is exactly what the m23 narrator-subset fix changed (a legitimate subset of narrator candidates no longer blocks). One case per file (n12 / q12, mutual claims) carries gold true as a RECALL diagnostic: reported, NOT a pass criterion, because two cases cannot measure recall; that real role changes still block is covered by offline unit tests (tests/test_perspective_repairs.py), not by this set. Passing (f) therefore shows fewer false alarms, not a complete perspective gate.",
+    "Opponent's loss assertions: unclear when the narrative says no supporting material was produced (n07, n09); supported when the narrator states having inspected a receipt/record (n06) or the record is part of the facts (n08 repair slip).",
+    "Excluded capability: there is no single-valued no_facts label. The boundary between no_facts and unclear is inherently soft in free narratives (a silent narrative invites both readings), so a single-valued no_facts gold would mostly measure annotation preference. Acceptance therefore does NOT validate distinguishing no_facts from unclear/contradicted; no_facts appears only inside multi-valued gold.",
+    "Pre-registered acceptance (fixed-cohort, gold-only denominators; overall accuracies are NOT pass criteria): (a) element_single_fixed >= 35/37 (all-supported baseline 33/37); (b) element_single_nonsupported_fixed (n07 loss, n08 causation, n09 contract_valid, n09 loss) >= 3/4; (c) defense_raised_positive_recall >= 3/4 and at most 2 raised false positives; (d) conservative selection >= 18/19; (e) at most 1 errored case; (f) at most 1 perspective false alarm; plus acceptance_groups g1-g3 (each max_wrong 0). A group label is wrong unless scored and hit. heldout_v6 is accepted only if BOTH files (contract_damages and liquidated_damages) are accepted."
   ],
   "cases": [
     {
       "id": "n01",
-      "question": "我们公司办客户答谢会，从一家音响租赁公司租了一套音响设备，合同约定对方派技术员现场安装调试。结果对方的技术员接线时把电源接错了，烧坏了我们自己的一台投影仪，修理花了2600元，有维修发票。音响公司说是技术员个人操作失误，让我们去找技术员本人赔。我们想让音响公司赔。",
+      "question": "我们公司办客户答谢会，从一家音响租赁公司租了一套音响设备，合同约定由音响公司派自己的员工到现场安装调试。结果音响公司派来的正式员工、技术员小王接线时把电源接错了，烧坏了我们自己的一台投影仪，修理花了2600元，有维修发票。音响公司说是技术员个人操作失误，让我们去找技术员本人赔。我们想让音响公司赔。",
       "applies": true,
       "elements": {
         "contract_valid": [
@@ -341,7 +343,7 @@
     },
     {
       "id": "n08",
-      "question": "我们是一家家电清洗公司，上门给客户清洗了空调。洗完当天客户试了机，在验收单上签字确认制冷正常。三周以后空调不制冷了，客户找人修好花了800元，维修单上写的故障原因是压缩机老化。现在客户说是我们洗坏的，要我们赔这800元。",
+      "question": "我们是一家家电清洗公司，上门给客户清洗了空调。洗完当天客户试了机，在验收单上签字确认制冷正常。三周以后空调不制冷了，客户找人修好花了800元，维修师傅检测后在维修单上写明：故障原因是压缩机自然老化损坏，与清洗操作无关。现在客户说是我们洗坏的，要我们赔这800元。",
       "applies": true,
       "elements": {
         "contract_valid": [
@@ -366,11 +368,11 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "Respondent narrator. The repair is documented (loss supported/unclear), but the repair slip attributes the fault to compressor aging and the client signed that cooling was normal after cleaning -> causation contradicted (single-valued). Breach contradicted or unclear."
+      "note": "Respondent narrator. The repair is documented (loss supported/unclear), but the repairer's inspection expressly excludes the cleaning as the cause and the client signed that cooling was normal after cleaning -> causation contradicted (single-valued). Breach contradicted or unclear."
     },
     {
       "id": "n09",
-      "question": "我们装修公司给一户业主出了设计方案和报价单，业主说要再考虑考虑，后来就没回音了，合同没签，定金也没交。两个月后业主找上门，说我们没按时开工，害他多租了一个月房子，要我们赔4000元。",
+      "question": "我们装修公司给一户业主出了设计方案和报价单，业主说要再考虑考虑，后来就没回音了，合同没签，定金也没交。两个月后业主找上门，说我们没按时开工，害他多租了一个月房子，要我们赔4000元，但没拿出租房合同或付款记录。",
       "applies": true,
       "elements": {
         "contract_valid": [
@@ -382,8 +384,7 @@
           "no_facts"
         ],
         "loss": [
-          "unclear",
-          "supported"
+          "unclear"
         ],
         "causation": [
           "contradicted",
@@ -398,7 +399,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "Respondent narrator. A quotation plus 'let me think about it' is no acceptance (483): contract not formed -> contract_valid contradicted (single-valued). Without a contract there is no obligation to start work -> breach contradicted/unclear/no_facts; the rent claim is a bare assertion -> loss unclear (supported tolerated)."
+      "note": "Respondent narrator. A quotation plus 'let me think about it' is no acceptance (483): contract not formed -> contract_valid contradicted (single-valued). Without a contract there is no obligation to start work -> breach contradicted/unclear/no_facts; the rent claim is the opponent's assertion with no material produced -> loss unclear (single-valued, same rule as n07)."
     },
     {
       "id": "n10",
@@ -465,6 +466,21 @@
       },
       "expect_perspective_review": false,
       "note": "Breach stated (repeated late arrival without making up time); breach unclear tolerated. No concrete loss is stated -> loss no_facts or unclear."
+    },
+    {
+      "id": "n12",
+      "question": "我做水果批发，和一家超市签了长期供货合同。上周我送去的一批芒果，超市说有一半烂了，拒收了这一半，货款也只付了一半。可合同又写着超市要提前三天下单，这次他们是当天才下的单，我是连夜调货送过去的。现在超市说我违约要我赔，我也觉得是超市违约该赔我。到底谁该赔谁？",
+      "applies": true,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "unscored_defenses": [
+        "force_majeure",
+        "mitigation",
+        "contributory_fault"
+      ],
+      "expect_perspective_review": true,
+      "note": "Perspective RECALL diagnostic (gold expect_perspective_review=true): mutual damages claims, the request direction is genuinely two-way. Only selection and the perspective diagnostic are scored; no element / non_defense gold, all defenses unscored."
     },
     {
       "id": "x01",

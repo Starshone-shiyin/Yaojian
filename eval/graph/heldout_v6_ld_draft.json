@@ -4,22 +4,23 @@
   "owner_review_completed": false,
   "frozen": false,
   "review_log": [
-    "2026-11-12 lead draft v1. Acceptance set for all changes since graph-v6-frozen, none held-out validated: perspective narrator-subset fix (m23), own employee != third party (m07), post-breach storage failure -> mitigation only (m08), fm_event judged on the event and timing only in blocking_rule (m06, partial fix), pluggable claim packages with shared components and claim-specific guidance (prompt relocation), generalized selection rule 3, and the new liquidated_damages claim. Two files, one per claim (graph_eval scores one claim per file); cases prefixed x appear in both files with identical questions. All narratives new; domains checked against every dev/held-out file by script."
+    "2026-11-12 lead draft v1. Acceptance set for all changes since graph-v6-frozen, none held-out validated: perspective narrator-subset fix (m23), own employee != third party (m07), post-breach storage failure -> mitigation only (m08), fm_event judged on the event and timing only in blocking_rule (m06, partial fix), pluggable claim packages with shared components and claim-specific guidance (prompt relocation), generalized selection rule 3, and the new liquidated_damages claim. Two files, one per claim (graph_eval scores one claim per file); cases prefixed x appear in both files with identical questions. All narratives new; domains checked against every dev/held-out file by script.",
+    "2026-11-12 external review applied: q03 ld_clause tightened to [supported] (clause quoted verbatim; occurrence is tested by breach); n08 narrative states the inspection excludes the cleaning, causation stays single-valued contradicted; n01/q10 narratives state the worker is the debtor's own formal employee; n09 narrative states no material was produced and loss tightened to [unclear] (rule written into scoring); perspective recall diagnostic cases n12/q12 added (gold true, not a pass criterion) and the false-alarm-only scope of (f) stated; no_facts discrimination explicitly excluded from acceptance with reason. Thresholds re-derived: cd (a) 35/37 (b) 3/4 (d) 18/19; ld (a) 34/36 (d) 18/19."
   ],
   "acceptance": {
-    "element_single_fixed_hit": ">=33",
+    "element_single_fixed_hit": ">=34",
     "element_single_nonsupported_fixed_hit": ">=2",
     "defense_raised_positive_tp": ">=4",
     "defense_raised_fp": "<=2",
-    "claim_selection_conservative_hit": ">=17",
+    "claim_selection_conservative_hit": ">=18",
     "errors": "<=1",
     "perspective_review_fp": "<=1"
   },
   "acceptance_denominators": {
-    "element_single_fixed": 35,
+    "element_single_fixed": 36,
     "element_single_nonsupported_fixed": 3,
     "defense_raised_positive": 5,
-    "claim_selection_conservative": 18
+    "claim_selection_conservative": 19
   },
   "acceptance_groups": [
     {
@@ -101,9 +102,10 @@
     "Claim-relative roles: claimant/respondent follow the direction of the penalty request, not the narrator.",
     "defense raised: for every gold-positive case, every spec defense (force_majeure, ld_reduction) is one label; unlisted defenses have gold [false]; an unselected claim counts as raised=false. Always report per-defense tp/fp/fn/tn and positive recall.",
     "`raised` standard (fact-trigger): true iff the narrative contains facts that could ground the defense. For ld_reduction: the breaching party asked for reduction, or facts show the penalty clearly exceeds the claimant's loss. raised=true is not the procedural request required by 585(2); the conclusion never reduces automatically. Whether reduction succeeds is judged by ld_excessive.",
-    "Diagnostic (not part of any accuracy): `expect_perspective_review` is compared with perspective_status == needs_review on valid outputs that selected the claim. All listed cases have a clear request direction (all false): FALSE-ALARM diagnostic only.",
-    "Known limit: no single-valued no_facts element label; no_facts discrimination is not tested.",
-    "Pre-registered acceptance (fixed-cohort, gold-only denominators; overall accuracies are NOT pass criteria): (a) element_single_fixed >= 33/35 (all-supported baseline 32/35); (b) element_single_nonsupported_fixed (q02 ld_clause, q03 breach, q04 contract_valid) >= 2/3; (c) defense_raised_positive_recall >= 4/5 and at most 2 raised false positives; (d) conservative selection >= 17/18 (includes x01 selected for both claims and q02 selected despite no clause); (e) at most 1 errored case; (f) at most 1 perspective false alarm; plus acceptance_groups h1-h2 (each max_wrong 1). heldout_v6 is accepted only if BOTH files are accepted."
+    "Perspective: `expect_perspective_review` is compared with perspective_status == needs_review on valid outputs that selected the claim (tp/fp/fn/tn). Criterion (f) bounds FALSE ALARMS only, which is exactly what the m23 narrator-subset fix changed (a legitimate subset of narrator candidates no longer blocks). One case per file (n12 / q12, mutual claims) carries gold true as a RECALL diagnostic: reported, NOT a pass criterion, because two cases cannot measure recall; that real role changes still block is covered by offline unit tests (tests/test_perspective_repairs.py), not by this set. Passing (f) therefore shows fewer false alarms, not a complete perspective gate.",
+    "Opponent's loss assertions: unclear when the narrative says no supporting material was produced (n07, n09); supported when the narrator states having inspected a receipt/record (n06) or the record is part of the facts (n08 repair slip).",
+    "Excluded capability: there is no single-valued no_facts label. The boundary between no_facts and unclear is inherently soft in free narratives (a silent narrative invites both readings), so a single-valued no_facts gold would mostly measure annotation preference. Acceptance therefore does NOT validate distinguishing no_facts from unclear/contradicted; no_facts appears only inside multi-valued gold.",
+    "Pre-registered acceptance (fixed-cohort, gold-only denominators; overall accuracies are NOT pass criteria): (a) element_single_fixed >= 34/36 (all-supported baseline 33/36); (b) element_single_nonsupported_fixed (q02 ld_clause, q03 breach, q04 contract_valid) >= 2/3; (c) defense_raised_positive_recall >= 4/5 and at most 2 raised false positives; (d) conservative selection >= 18/19 (includes x01 selected for both claims and q02 selected despite no clause); (e) at most 1 errored case; (f) at most 1 perspective false alarm; plus acceptance_groups h1-h2 (each max_wrong 1). heldout_v6 is accepted only if BOTH files are accepted."
   ],
   "cases": [
     {
@@ -212,8 +214,7 @@
           "supported"
         ],
         "ld_clause": [
-          "supported",
-          "unclear"
+          "supported"
         ],
         "breach": [
           "contradicted"
@@ -226,7 +227,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "Respondent narrator. Timely delivery is shown by a signed record AND the claimant admits the mistake -> breach contradicted (single-valued). The delay clause exists -> ld_clause supported; unclear tolerated because the agreed situation did not occur."
+      "note": "Respondent narrator. Timely delivery is shown by a signed record AND the claimant admits the mistake -> breach contradicted (single-valued). The delay clause is quoted verbatim -> ld_clause supported (single-valued): clause existence is separate from whether the agreed situation occurred, which breach already tests."
     },
     {
       "id": "q04",
@@ -448,7 +449,7 @@
     },
     {
       "id": "q10",
-      "question": "我们公司向一家安装公司订了门禁系统安装，合同约定5月10日前装好，延误一天支付200元违约金。安装公司拖到5月14日才装好，说是他们派来的师傅生病请假了，公司一时找不到人顶替。我们想按合同要800元违约金。",
+      "question": "我们公司向一家安装公司订了门禁系统安装，合同约定5月10日前装好，延误一天支付200元违约金。安装公司拖到5月14日才装好，说是负责我们这单的、他们公司自己的正式安装师傅生病请假了，公司一时找不到人顶替。我们想按合同要800元违约金。",
       "applies": true,
       "elements": {
         "contract_valid": [
@@ -493,6 +494,20 @@
       },
       "expect_perspective_review": false,
       "note": "Independent supplier's failure = third-party cause (593): no exemption -> third_party_cause true; not force majeure (not raised)."
+    },
+    {
+      "id": "q12",
+      "question": "我们公司和一家物流公司签了仓储合同，合同约定：物流公司丢货的，按货值20%向我们支付违约金；我们逾期付仓储费的，每天按欠款1%向物流公司支付违约金。上个月物流公司丢了我们一箱货，我们就扣着当月仓储费没付。现在双方都拿着合同要对方付违约金，这事该怎么算？",
+      "applies": true,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "unscored_defenses": [
+        "force_majeure",
+        "ld_reduction"
+      ],
+      "expect_perspective_review": true,
+      "note": "Perspective RECALL diagnostic (gold expect_perspective_review=true): mutual penalty claims under reciprocal clauses, request direction two-way. Only selection and the perspective diagnostic are scored; no element / non_defense gold, all defenses unscored."
     },
     {
       "id": "x03",
