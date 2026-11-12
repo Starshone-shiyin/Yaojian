@@ -7,7 +7,7 @@ import pytest
 import yaojian.eval.graph_eval as ge
 import yaojian.graph.pipeline as pipe
 from yaojian.graph.llm import LLMClient
-from yaojian.graph.pipeline import _fetch_norm, _validate_mapping, analyze
+from yaojian.graph.pipeline import _fetch_norm, _missing_items, _validate_mapping, analyze
 from yaojian.graph.schemas import (
     ElementMapping,
     ExtractedFacts,
@@ -234,6 +234,10 @@ def map_json():
              ],
              "blocking_rule": {"rule_id": "fm_after_delay", "status": "contradicted",
                                "fact_ids": ["F1"], "rationale": "r"}},
+            {"defense_id": "mitigation", "raised": False,
+             "elements": [], "obligations": [], "blocking_rule": None},
+            {"defense_id": "contributory_fault", "raised": False,
+             "elements": [], "obligations": [], "blocking_rule": None},
         ],
         "non_defenses": [
             {"non_defense_id": "third_party_cause", "triggered": False,
@@ -248,7 +252,7 @@ class FakeLLM:
         self.outputs = outputs
         self.calls = []
 
-    def complete_json(self, prompt, model_cls, use_cache=True):
+    def complete_json(self, prompt, model_cls, use_cache=True, check=None):
         self.calls.append(prompt)
         if "请求权清单" in prompt:
             return model_cls.model_validate(self.outputs["select"])
@@ -535,7 +539,11 @@ def test_selection_unknown_fact_ids_dropped(monkeypatch):
 
 
 def test_postvalidation_rules(monkeypatch):
-    a, _ = run_analyze(monkeypatch)
+    outputs = {"facts": facts_json(), "select": select_json(), "map": map_json()}
+    # dropped defense still fills with a warning (downstream fill is unchanged)
+    outputs["map"]["defenses"] = [d for d in outputs["map"]["defenses"]
+                                  if d["defense_id"] != "contributory_fault"]
+    a, _ = run_analyze(monkeypatch, outputs)
     ca = a.selected_claims[0]
     el = {e.element_id: e for e in ca.elements}
     assert el["loss"].status == "no_facts"
@@ -1349,3 +1357,130 @@ def test_graph_eval_acceptance_group_validation(tmp_path, monkeypatch):
             run(bad)
     assert calls == []  # all failures raised before any analyze call
     run(base)  # sanity: a valid group does not raise
+
+
+def _full_map_json():
+    """map_json() already judges every spec item (all defenses included)."""
+    return map_json()
+
+
+def _analyze_over_http(monkeypatch, map_contents):
+    """analyze() over a real LLMClient+MockTransport; map_contents[k] is the
+    raw assistant content for the k-th map-elements HTTP call."""
+    calls = []
+
+    def handler(request):
+        messages = json.loads(request.content)["messages"]
+        calls.append(messages)
+        prompt = messages[0]["content"]
+        if "请求权清单" in prompt:
+            content = json.dumps(select_json(), ensure_ascii=False)
+        elif "请求权配置" in prompt:
+            k = sum(1 for c in calls if "请求权配置" in c[0]["content"]) - 1
+            content = map_contents[min(k, len(map_contents) - 1)]
+        else:
+            content = json.dumps(facts_json(), ensure_ascii=False)
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+
+    settings = SimpleNamespace(llm_model="mock", llm_temperature=0.0, collection="test")
+    with httpx.Client(transport=httpx.MockTransport(handler), base_url="https://mock/v1") as http:
+        llm = LLMClient(settings=settings, client=http)
+        monkeypatch.setattr(pipe, "search", lambda *a, **kw: [])
+        result = analyze(QUESTION, use_cache=False, settings=settings, specs=SPECS,
+                         client=FakeQdrant(), llm=llm)
+    return result, calls
+
+
+def test_mapping_complete_output_single_http_call(monkeypatch):
+    result, calls = _analyze_over_http(
+        monkeypatch, [json.dumps(_full_map_json(), ensure_ascii=False)])
+    assert len(calls) == 3  # facts + select + map, no repair
+    ca = result.selected_claims[0]
+    assert not next(d for d in ca.defenses
+                    if d.defense_id == "mitigation").missing_from_llm
+
+
+def test_mapping_omitted_defenses_trigger_repair(monkeypatch):
+    incomplete = {**map_json(), "defenses": []}
+    result, calls = _analyze_over_http(
+        monkeypatch, [json.dumps(incomplete, ensure_ascii=False),
+                      json.dumps(_full_map_json(), ensure_ascii=False)])
+    assert len(calls) == 4  # facts + select + map + repair
+    repair_call = calls[-1]
+    assert repair_call[-2]["role"] == "assistant"
+    assert repair_call[-1]["role"] == "user"
+    assert "缺少以下项目" in repair_call[-1]["content"]
+    assert "mitigation" in repair_call[-1]["content"]
+    assert "contributory_fault" in repair_call[-1]["content"]
+    ca = result.selected_claims[0]
+    assert not next(d for d in ca.defenses
+                    if d.defense_id == "mitigation").missing_from_llm
+
+
+def test_mapping_repair_still_incomplete_used(monkeypatch):
+    incomplete = json.dumps({**map_json(), "defenses": []}, ensure_ascii=False)
+    result, calls = _analyze_over_http(monkeypatch, [incomplete, incomplete])
+    assert len(calls) == 4
+    ca = result.selected_claims[0]
+    assert next(d for d in ca.defenses
+                if d.defense_id == "mitigation").missing_from_llm
+
+
+def test_mapping_repair_invalid_json_falls_back(monkeypatch):
+    incomplete = json.dumps({**map_json(), "defenses": []}, ensure_ascii=False)
+    result, calls = _analyze_over_http(monkeypatch, [incomplete, "not json at all"])
+    assert len(calls) == 4
+    ca = result.selected_claims[0]
+    assert next(d for d in ca.defenses
+                if d.defense_id == "mitigation").missing_from_llm
+
+
+def test_complete_json_no_problems_no_repair(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(200, json={"choices": [{"message": {
+            "content": json.dumps(_full_map_json(), ensure_ascii=False)}}]})
+
+    http = httpx.Client(transport=httpx.MockTransport(handler), base_url="https://x/v1")
+    settings = SimpleNamespace(llm_model="m", llm_temperature=0.0)
+    llm = LLMClient(settings=settings, client=http)
+    result = llm.complete_json("p", ElementMapping, use_cache=False,
+                               check=lambda m: _missing_items(m, SPEC))
+    assert isinstance(result, ElementMapping) and len(calls) == 1
+
+
+def test_missing_items_reports_and_misplaced_ids():
+    complete = ElementMapping.model_validate(_full_map_json())
+    assert _missing_items(complete, SPEC) == []
+
+    omitted = ElementMapping.model_validate({**map_json(), "defenses": []})
+    assert _missing_items(omitted, SPEC) == [
+        "defenses: force_majeure, mitigation, contributory_fault"]
+
+    # a top-level id placed in the wrong group counts as present
+    m = _full_map_json()
+    m["elements"].append(m["quantum_constraints"].pop(0))
+    problems = _missing_items(ElementMapping.model_validate(m), SPEC)
+    assert not any(p.startswith("quantum_constraints") for p in problems)
+
+    # a defense sub-element placed in obligations counts as present
+    m = _full_map_json()
+    m["defenses"][0]["obligations"].append(m["defenses"][0]["elements"].pop(0))
+    problems = _missing_items(ElementMapping.model_validate(m), SPEC)
+    assert not any(p.startswith("force_majeure.elements") for p in problems)
+
+    # raised=false defenses need no sub-items
+    m = _full_map_json()
+    for d in m["defenses"]:
+        d.update(raised=False, elements=[], obligations=[], blocking_rule=None)
+    problems = _missing_items(ElementMapping.model_validate(m), SPEC)
+    assert not any("." in p.split(":", 1)[0] for p in problems)
+
+    # raised=true defense missing its configured blocking_rule
+    m = _full_map_json()
+    m["defenses"][0]["blocking_rule"] = None
+    problems = _missing_items(ElementMapping.model_validate(m), SPEC)
+    assert "force_majeure.blocking_rule" in problems

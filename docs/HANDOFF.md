@@ -308,6 +308,25 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
     correct (dev_v4, dev_ld_v2, dev_v3, dev_v2, dev graph, dev_ld_v1), errors 0,
     perspective FP 0. One run only; the new dev cases were written in the same
     session as the fixes, so this is not evidence of generalization.
+  - External audit of dev_v4 / dev_ld_v2 applied (now 14 + 8 cases): full
+    scoring contract written into both files; e01 ld_clause single-valued
+    contradicted; d03 quantity unambiguous; added fm_causation / fm_notice /
+    breach / causation contradicted cases (d08-d10), selection negatives
+    (d11, d12, e06), ld_reduction (e05). Audit point "d07 raised=false makes
+    fm_event missing" does NOT hold: an explicit raised=false forces derived
+    no_facts that score normally (tests/test_graph.py ~1063-1089).
+  - Perspective-review gold semantics corrected: two EXPLICIT opposite
+    requests are split by selection into two clearly-directed instances
+    (verified in cached outputs of d13 / e07 and heldout_v6 q12), so they are
+    NOT review positives. Positives are unknown-direction cases (d14 / e08:
+    1/1 tp each). heldout_v6 n12 / q12 "expect true" labels were therefore
+    inconsistent with the design (diagnostic only, no gate affected).
+  - Completeness repair: complete_json(check=...) reuses the single repair turn
+    when the mapping parses but omits spec items (pipeline._missing_items);
+    still <= 2 calls; incomplete second answer is kept and filled as missing.
+    Fixed d08 (mitigation / contributory_fault omitted).
+  - Final dev state (20261112_1652xx-1653xx, mostly cache replays + repairs):
+    all six dev sets fully correct, errors 0. Offline 200 passed.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 

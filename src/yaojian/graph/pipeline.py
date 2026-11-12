@@ -173,6 +173,43 @@ def _spec_for_llm(spec: ClaimSpec, resolve_norm: Callable[[BasisRef], NormRef]) 
     return json.dumps(d, ensure_ascii=False, indent=1)
 
 
+def _missing_items(mapping: ElementMapping, spec: ClaimSpec) -> list[str]:
+    """Spec items absent from a parseable mapping. Ids placed in the wrong
+    list count as present (_route_groups moves them); only sub-items of a
+    defense with raised=true are required (raised=false forces no_facts)."""
+    problems: list[str] = []
+    top_judged = {j.element_id for j in mapping.elements + mapping.quantum_constraints}
+    missing_el = [e.id for e in spec.elements if e.id not in top_judged]
+    if missing_el:
+        problems.append(f"elements: {', '.join(missing_el)}")
+    missing_q = [e.id for e in spec.quantum_constraints if e.id not in top_judged]
+    if missing_q:
+        problems.append(f"quantum_constraints: {', '.join(missing_q)}")
+    seen_defenses = {dj.defense_id for dj in mapping.defenses}
+    missing_d = [d.id for d in spec.defenses if d.id not in seen_defenses]
+    if missing_d:
+        problems.append(f"defenses: {', '.join(missing_d)}")
+    missing_nd = [n.id for n in spec.non_defenses
+                  if n.id not in {j.non_defense_id for j in mapping.non_defenses}]
+    if missing_nd:
+        problems.append(f"non_defenses: {', '.join(missing_nd)}")
+    judged = {dj.defense_id: dj for dj in mapping.defenses}
+    for ds in spec.defenses:
+        dj = judged.get(ds.id)
+        if dj is None or not dj.raised:
+            continue
+        sub = {j.element_id for j in dj.elements + dj.obligations}
+        missing_e = [e.id for e in ds.elements if e.id not in sub]
+        if missing_e:
+            problems.append(f"{ds.id}.elements: {', '.join(missing_e)}")
+        missing_o = [o.id for o in ds.obligations if o.id not in sub]
+        if missing_o:
+            problems.append(f"{ds.id}.obligations: {', '.join(missing_o)}")
+        if ds.blocking_rule and dj.blocking_rule is None:
+            problems.append(f"{ds.id}.blocking_rule")
+    return problems
+
+
 def _norm_id(ref: BasisRef) -> str:
     """Stable id of a configured basis: whole article or one paragraph."""
     return f"{_norm_point_id(ref.law_name, ref.article_no)}:{ref.paragraph if ref.paragraph is not None else 'all'}"
@@ -746,7 +783,8 @@ def analyze(question: str, use_cache: bool = True,
                   selection_json=sc.model_dump_json(),
                   perspective_issues=json.dumps(
                       identity_issues + [i for i in role_issues if is_blocking(i)], ensure_ascii=False)),
-            ElementMapping, use_cache=use_cache)
+            ElementMapping, use_cache=use_cache,
+            check=lambda m: _missing_items(m, spec))
         role_issues = list(dict.fromkeys(role_issues + mapping_issues(sc, mapping, extracted, valid_facts)))
         warnings.extend(f"perspective/{sc.instance_id}: {issue}" for issue in role_issues)
         role_issues = [i for i in role_issues if is_blocking(i)]

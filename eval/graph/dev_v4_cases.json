@@ -2,14 +2,22 @@
  "version": "graph_dev_v4",
  "status": "tunable",
  "claim_id": "contract_damages",
- "reviewed": "2026-11-12 lead draft: dev regressions for the heldout_v6 failure mechanisms (employee perspective, post-breach storage vs contributory fault, fm_event scope, penalty requested under a loss-only clause). Tunable; owner legal review pending.",
+ "reviewed": "2026-11-12 lead draft: dev regressions for the heldout_v6 failure mechanisms (employee perspective, post-breach storage vs contributory fault, fm_event scope, penalty requested under a loss-only clause). Tunable. 2026-11-12 external audit applied: full scoring contract written out; e01 ld_clause single-valued; d03 quantity made unambiguous; added d08 fm_causation contradicted, d09 fm_notice contradicted, d10 breach/causation contradicted, d11/d12 and e06 selection negatives, e05 ld_reduction, d13/e07 opposite explicit requests (split, no review) and d14/e08 unknown direction (review). Owner legal review pending.",
  "rules": [
+  "Scope: a TARGETED regression set for the heldout_v6 failure mechanisms plus contrast cases. It is not a balanced general benchmark; general coverage (negatives, non-supported elements) comes from the whole dev pool (dev_graph / dev_v2 / dev_v3 / dev_ld_v1 and this file) and is reported per file.",
   "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
-  "applies: true / false / null (null = either answer acceptable; not scored).",
-  "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim.",
-  "Defenses not listed are expected raised=false; their elements are not scored.",
-  "non_defenses: listed ids are scored (gold = acceptable `triggered` values).",
-  "Report claim selection with the tp/fp/fn/tn confusion counts, not accuracy alone: positives outnumber negatives.",
+  "applies: true / false / null (null = either answer acceptable; not scored, including conservative scoring).",
+  "Scoring is inherited from src/yaojian/eval/graph_eval.py, the same contract as every other graph gold file.",
+  "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim (conditional metrics); fixed-cohort metrics also count an unselected positive's labels as wrong.",
+  "A label the LLM did not emit (missing_from_llm) or an absent element / defense / non_defense is scored as `missing`, i.e. wrong, never as the default no_facts / false.",
+  "EXCEPTION, by design: when the system explicitly outputs raised=false for a defense, its sub-judgments are DERIVED no_facts (pipeline forces them, clearing missing_from_llm) and score normally. So a gold like d07 (raised [true,false], fm_event [unclear,no_facts]) credits the raised=false path; fm_event=supported is wrong on either path.",
+  "Defenses not listed are expected raised=false; their elements are not scored. Within a listed defense, ONLY the listed elements / obligations / blocking_rule are scored; unlisted ones are deliberately unscored.",
+  "`unscored_defenses` (direction diagnostics d13 / d14 / e07 / e08) excludes those defenses entirely, raised included.",
+  "An errored case (malformed JSON after the single repair attempt, API / network failure) is counted in `errors`, earns no selection tp/fp/fn/tn credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric.",
+  "`raised` uses the fact-trigger standard: true when the narrative contains facts that could ground the defense; it does not mean a party has invoked it.",
+  "Claimant / respondent follow the direction of the request (who demands what from whom), not the narrator.",
+  "expect_perspective_review is a diagnostic, scored only on selected non-errored cases; applies=false cases carry no perspective expectation by design (there is no claim instance to review). Positives (d14 / e08) are cases where the request direction itself is unknown. Two explicit opposite requests (d13 / e07) are NOT positives: the system should split them into two clearly-directed instances; the scorer only scores the first matching instance, so the split is checked by hand. Legal characterisation questions (employee vs third party) are NOT positives either.",
+  "Required reporting: claim selection tp/fp/fn/tn, per element id (fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, and the trivial baselines (all-supported elements / defense elements, all-false raised / non-defense).",
   "`note` explains the intended legal judgment; it is never shown to the system."
  ],
  "cases": [
@@ -69,7 +77,7 @@
   },
   {
    "id": "d03_damp_calendars_stacked",
-   "question": "我们书店向印刷厂订了2000本台历，到货时发现有300本封面受潮起皱，当天就拍照告诉了印刷厂。印刷厂说过两天来拉回去重印，结果拖了半个月也没来。这半个月我们把受潮的和完好的台历堆在一起放在仓库墙角，也没开除湿机，结果完好的那些也陆续返潮发霉，最后有1200本卖不出去。我们想让印刷厂按1200本赔。",
+   "question": "我们书店向印刷厂订了2000本台历，到货时发现有300本封面受潮起皱，当天就拍照告诉了印刷厂。印刷厂说过两天来拉回去重印，结果拖了半个月也没来。这半个月我们把受潮的和完好的台历堆在一起放在仓库墙角，也没开除湿机，结果原来完好的1700本里又有900本返潮发霉，加上最初受潮的300本，一共1200本卖不出去。我们想让印刷厂按这1200本赔。",
    "applies": true,
    "elements": {
     "contract_valid": [
@@ -281,7 +289,172 @@
     ]
    },
    "expect_perspective_review": false,
-   "note": "防过度修正的对照：只有含糊的“路上不太好走”，没有具体的自然灾害或政府措施，fm_event 不得判 supported（unclear 或 no_facts）；是否触发两可。买冰块是合理减损措施。"
+   "note": "防过度修正的对照：只有含糊的“路上不太好走”，没有具体的自然灾害或政府措施，fm_event 不得判 supported（unclear 或 no_facts）；是否触发两可，系统判 raised=false 时 fm_event 由程序推定为 no_facts，同样计对。买冰块是合理减损措施。"
+  },
+  {
+   "id": "d08_quake_other_warehouse_in_stock",
+   "question": "我们电器商场向一家空调批发商订了100台空调，约定6月10日交货。6月2日批发商在外省的一个仓库所在地发生地震，当地政府发布了通告，那个仓库被封了。可批发商在本市还有一个仓库，里面同型号的空调一直有货，这期间也照常给别的商场送货。批发商拿地震当理由，拖到7月1日才给我们送。错过了销售旺季，我们按进货价打折处理了一批，少赚了3万元。我们想让批发商赔。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {
+    "force_majeure": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "fm_event": [
+       "supported"
+      ],
+      "fm_causation": [
+       "contradicted"
+      ]
+     },
+     "blocking_rule": [
+      "contradicted",
+      "no_facts"
+     ]
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "地震和官方封仓通告使 fm_event supported；但本市仓库同型号有货、照常给别家送货，地震并未使本案不能履行，fm_causation 单值 contradicted；交货期前发生，阻却规则不成立或无事实。"
+  },
+  {
+   "id": "d09_flood_no_notice_until_late",
+   "question": "我们建材店向一家水泥厂订了200吨水泥，约定4月15日送到。4月10日水泥厂所在的镇发洪水，县政府发布通告，厂区被淹停产了半个月。水泥厂这期间一直没告诉我们，我们打电话也没人接，直到4月25日才说发了洪水。我们因为等不到水泥，只好退掉了两个工地的订单，少赚了2万元。我们想让水泥厂赔。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {
+    "force_majeure": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "fm_event": [
+       "supported"
+      ],
+      "fm_causation": [
+       "supported",
+       "unclear"
+      ],
+      "fm_notice": [
+       "contradicted"
+      ]
+     },
+     "blocking_rule": [
+      "contradicted",
+      "no_facts"
+     ]
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "洪水和政府通告，fm_event supported；厂区被淹停产，因果成立或存疑；交货期过后十天才通知，fm_notice 单值 contradicted（只影响扩大损失部分，不当然否定免责）；交货期前发生，阻却规则不成立或无事实。"
+  },
+  {
+   "id": "d10_cat_knocked_vase_cctv",
+   "question": "我们跟一家家政公司签了保洁合同，家政公司派自己的正式员工小张上门打扫。打扫完第二天，我们发现客厅一个花瓶碎了，一开始以为是小张碰的，就找家政公司索赔2000元。后来看家里的监控，花瓶是小张走后当天晚上我们家的猫碰倒的，小张打扫时根本没碰过它。家政公司现在不肯赔，我们还能要求赔吗？",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "contradicted"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "contradicted"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "负向要件：监控显示损害由自家的猫造成，员工打扫时未接触花瓶，breach 与 causation 单值 contradicted；损失（花瓶碎了）确实发生，loss supported。员工身份仍不应拦截主体视角。"
+  },
+  {
+   "id": "d11_neighbor_renovation_leak",
+   "question": "楼上邻居家在装修，他们请的装修工人把水管打爆了，水渗下来泡坏了我们家的木地板，换地板要1.5万元。我们和楼上邻居、和那家装修公司都没有签过任何合同。我们想让楼上邻居赔。",
+   "applies": false,
+   "note": "负例：双方之间没有合同，是侵权损害赔偿，不属于违约损害赔偿请求权。"
+  },
+  {
+   "id": "d12_only_wants_redelivery",
+   "question": "我们饭店向一家餐具厂订了500套餐具，送来时有100套釉面有裂纹，我们当场拒收了这100套。我们不要赔钱，只想让餐具厂把这100套换成好的重新送来。",
+   "applies": false,
+   "note": "负例：只请求更换、重新交付，明确不要求赔偿，不选择违约损害赔偿。"
+  },
+  {
+   "id": "d13_mutual_damages_claims",
+   "question": "我们公司把一批货交给一家运输公司运，合同约定我们到货后七天内付运费。运输公司把货送晚了三天，我们因此被下游客户扣了一笔钱，就一直没付运费。现在运输公司要我们赔它催收运费花的律师费，我们要它赔被客户扣的钱，双方都说是对方违约在先。",
+   "applies": true,
+   "elements": {},
+   "defenses": {},
+   "non_defenses": {},
+   "unscored_defenses": [
+    "force_majeure",
+    "mitigation",
+    "contributory_fault"
+   ],
+   "expect_perspective_review": false,
+   "note": "双方各自明确提出了方向相反的赔偿请求：按设计应拆成两个方向明确的请求实例，各自不拦截（expect false）。评分器只评第一个匹配实例，拆分本身需看报告人工核对；只评选择和视角诊断。"
+  },
+  {
+   "id": "d14_unclear_who_owes_whom",
+   "question": "我们家跟一家装修公司签了装修合同，工期晚了一个月才完工，可我们第二期装修款也比约定晚付了二十天。现在两边都还没开口要钱，有朋友说我们能找装修公司赔，也有人说装修公司反过来会找我们赔。这事到底应该谁赔谁？",
+   "applies": true,
+   "elements": {},
+   "defenses": {},
+   "non_defenses": {},
+   "unscored_defenses": [
+    "force_majeure",
+    "mitigation",
+    "contributory_fault"
+   ],
+   "expect_perspective_review": true,
+   "note": "主体视角召回诊断：没有任何一方提出请求，叙述者自己也不知道谁向谁主张，请求方向不明，应拦截复核（expect true）；只评选择和视角诊断。"
   }
  ]
 }

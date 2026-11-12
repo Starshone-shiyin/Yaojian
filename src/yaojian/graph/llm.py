@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import httpx
@@ -89,13 +90,20 @@ class LLMClient:
         return content
 
     def complete_json(self, prompt: str, model_cls: type[BaseModel],
-                      use_cache: bool = True) -> BaseModel:
+                      use_cache: bool = True,
+                      check: Callable[[BaseModel], list[str]] | None = None) -> BaseModel:
         """Single user-message prompt -> validated pydantic model.
-        On parse/validation error, retry ONCE with a repair user message."""
+
+        On parse/validation error, retry ONCE with a repair user message.
+        When the first response validates but `check` reports missing items,
+        the SAME single repair turn asks for them; the second response is used
+        if it validates (even if still incomplete), otherwise the first result
+        is returned. At most 2 calls in every path.
+        """
         messages = [{"role": "user", "content": prompt}]
         content = self.complete(messages, use_cache=use_cache)
         try:
-            return model_cls.model_validate_json(_FENCE.sub("", content.strip()))
+            result = model_cls.model_validate_json(_FENCE.sub("", content.strip()))
         except (ValidationError, ValueError) as e:
             err = _repair_error(e)
             # The original prompt still supplies the full task. A huge malformed
@@ -108,6 +116,24 @@ class LLMClient:
             })
             content2 = self.complete(messages, use_cache=use_cache)
             return model_cls.model_validate_json(_FENCE.sub("", content2.strip()))
+        if check is None:
+            return result
+        problems = check(result)
+        if not problems:
+            return result
+        repair_content = content if len(content) <= 6000 else content[:6000] + "\n[错误输出已截断]"
+        messages.append({"role": "assistant", "content": repair_content})
+        messages.append({
+            "role": "user",
+            "content": f"上次输出缺少以下项目：{'；'.join(problems)}。"
+                       "请输出完整的 JSON：配置中的每个要件、数额限制、抗辩和非抗辩"
+                       "都要逐项给出判断，其余格式要求不变。",
+        })
+        content2 = self.complete(messages, use_cache=use_cache)
+        try:
+            return model_cls.model_validate_json(_FENCE.sub("", content2.strip()))
+        except (ValidationError, ValueError):
+            return result
 
 
 def get_llm_client(settings: Settings | None = None,

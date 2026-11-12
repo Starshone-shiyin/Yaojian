@@ -254,7 +254,7 @@ def test_failed_repair_is_execution_failure_not_successful_interception(monkeypa
     real_llm, http = llm_with_responses([raw, raw], calls)
     question, facts, selected, _ = scenario("乙")
     class Adapter(FakeLLM):
-        def complete_json(self, prompt, model_cls, use_cache=True):
+        def complete_json(self, prompt, model_cls, use_cache=True, check=None):
             if model_cls is ElementMapping:
                 return real_llm.complete_json(prompt, model_cls, use_cache=False)
             return super().complete_json(prompt, model_cls, use_cache=use_cache)
