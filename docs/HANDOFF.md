@@ -243,6 +243,26 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   (82/82, 13/13), dev_v2 all correct, dev v1 one miss (gd05 mit_extra_loss,
   recurring fluctuation); no damages case selected liquidated_damages.
   Not yet held-out tested: needs heldout_v6 covering both claims.
+- heldout_v6 (frozen at tag graph-v7-frozen = 0de5fc3 after three external
+  reviews + owner legal review; two files, run 2026-11-12, doctor OK):
+  - contract_damages (reports/graph/20261112_105909_heldout_v6_cd_cases.*):
+    VALID run, errors 0, NOT ACCEPTED. Passed: (a) 36/37, (b) 3/4, (c) 4/4
+    with 1 FP, (d) 19/19, (e) 0, g1. Failed: (f) perspective FP 2 (limit 1),
+    g2, g3. Diagnoses only, not tuned:
+    n01 model itself reported a subject conflict over the debtor's employee
+    (same pattern as dev w18) -> blocked; n09 extraction produced two
+    "我们装修公司" entities, request direction ambiguous -> blocked, plus
+    contract_valid unclear instead of contradicted; n03 contributory_fault
+    raised alongside mitigation (m08 fix did not generalize); n04 fm_event
+    unclear "是否达到不可抗力程度" (m06 residual, as in dev w17).
+  - liquidated_damages (reports/graph/20261112_111507_heldout_v6_ld_cases.*):
+    INVALID as a measurement. SiliconFlow returned 402 Payment Required from
+    q09 on; 9/19 cases errored (q09-q12, x03-x07) with no model judgment.
+    The 10 completed cases (diagnostic only): q01 not selected (clause
+    "赔偿全部损失"); q05 ld_clause unclear + perspective FP (school's quoted
+    clause treated as uncertain); q06 ld_excessive unclear; q08 blocking_rule
+    unclear; x01 ld_reduction false positive. Completion protocol pending
+    owner decision (LLM responses of completed cases are cached).
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 
