@@ -1,0 +1,543 @@
+{
+  "version": "graph_heldout_v6_liquidated_damages",
+  "status": "draft",
+  "owner_review_completed": false,
+  "frozen": false,
+  "review_log": [
+    "2026-11-12 lead draft v1. Acceptance set for all changes since graph-v6-frozen, none held-out validated: perspective narrator-subset fix (m23), own employee != third party (m07), post-breach storage failure -> mitigation only (m08), fm_event judged on the event and timing only in blocking_rule (m06, partial fix), pluggable claim packages with shared components and claim-specific guidance (prompt relocation), generalized selection rule 3, and the new liquidated_damages claim. Two files, one per claim (graph_eval scores one claim per file); cases prefixed x appear in both files with identical questions. All narratives new; domains checked against every dev/held-out file by script."
+  ],
+  "acceptance": {
+    "element_single_fixed_hit": ">=33",
+    "element_single_nonsupported_fixed_hit": ">=2",
+    "defense_raised_positive_tp": ">=4",
+    "defense_raised_fp": "<=2",
+    "claim_selection_conservative_hit": ">=17",
+    "errors": "<=1",
+    "perspective_review_fp": "<=1"
+  },
+  "acceptance_denominators": {
+    "element_single_fixed": 35,
+    "element_single_nonsupported_fixed": 3,
+    "defense_raised_positive": 5,
+    "claim_selection_conservative": 18
+  },
+  "acceptance_groups": [
+    {
+      "name": "h1 shared components inside the penalty claim",
+      "max_wrong": 1,
+      "labels": [
+        {
+          "case": "q08",
+          "kind": "defense_element",
+          "defense": "force_majeure",
+          "id": "fm_notice"
+        },
+        {
+          "case": "q09",
+          "kind": "defense_element",
+          "defense": "force_majeure",
+          "id": "fm_event"
+        },
+        {
+          "case": "q09",
+          "kind": "blocking_rule",
+          "defense": "force_majeure"
+        },
+        {
+          "case": "q10",
+          "kind": "non_defense",
+          "id": "third_party_cause"
+        },
+        {
+          "case": "q11",
+          "kind": "non_defense",
+          "id": "third_party_cause"
+        }
+      ]
+    },
+    {
+      "name": "h2 reduction defense: trigger and comparison with loss",
+      "max_wrong": 1,
+      "labels": [
+        {
+          "case": "q05",
+          "kind": "defense_raised",
+          "defense": "ld_reduction"
+        },
+        {
+          "case": "q06",
+          "kind": "defense_raised",
+          "defense": "ld_reduction"
+        },
+        {
+          "case": "q06",
+          "kind": "defense_element",
+          "defense": "ld_reduction",
+          "id": "ld_excessive"
+        },
+        {
+          "case": "q07",
+          "kind": "defense_raised",
+          "defense": "ld_reduction"
+        }
+      ]
+    }
+  ],
+  "claim_id": "liquidated_damages",
+  "scoring": [
+    "Input exposure: the evaluated system receives ONLY `question`. `id`, `note`, `review_log` and all gold fields are never sent (graph_eval.py passes question alone to analyze()).",
+    "Output contract: the pipeline's Pydantic schema (graph/schemas.py). Unknown ids are dropped with a warning; invalid status values fail validation. Any judgment the LLM did not emit (whole element, its `status`, a defense or its `raised`, a blocking rule, a non-defense or its `triggered`) is flagged `missing_from_llm` and scored as `missing` = wrong, even if the gold accepts the no_facts/false it was filled with. This rule applies only when the claim WAS selected. Exception: a valid output that did not select the claim has no defenses to omit; its defense-raised labels are scored as raised=false per the `defense raised` rule below. An analysis error is handled by the error rule and never scores.",
+    "Exception: when a defense has an explicit raised=false, its elements/obligations/blocking_rule are derived no_facts and score normally (a non-raised defense has no facts to evaluate by definition).",
+    "If analysis raises (invalid JSON after one repair attempt, API failure), the case is counted in `errors`: it earns no tp/fp/fn/tn credit, its defense-raised labels count in the denominator but never score, and its element, defense-element and non_defense labels count only in the fixed cohort (all wrong) and are absent from the conditional metrics. Report selection accuracy on valid outputs AND the conservative variant with every errored case whose applies is not null counted wrong.",
+    "claim selection: scored when applies is true/false; applies=null is always skipped, including in the conservative variant (an errored null case is counted in `errors` only). Always report tp/fp/fn/tn.",
+    "unscored_defenses (per case): listed defenses are excluded from raised and element scoring.",
+    "elements: each listed element id is one label; correct iff the predicted status is in the gold list. Elements not listed are unscored (deliberately non-discriminative).",
+    "Stratified reporting (mandatory alongside the overall accuracies): element and defense-element accuracy split into single-valued gold (core) and multi-valued gold (reported as ambiguity acceptance, never merged into the core figure); single-valued element accuracy per gold status; and trivial baselines computed from the gold alone (all elements and defense elements predicted supported, all raised and non-defenses predicted false) so every accuracy can be read against them.",
+    "defense elements: listed element/obligation ids and `blocking_rule` of listed defenses, one label each.",
+    "non_defenses: each listed id is one label; `{}` means intentionally unscored for that case.",
+    "Averaging: micro over labels. Element, defense-element and non-defense accuracy are reported conditional (selected positives only) AND fixed-cohort (`*_fixed`: all gold-positive cases; an unselected positive scores 0 on all its labels).",
+    "Worked example: gold elements {breach:[supported], loss:[unclear]}; system selects the claim and predicts breach=supported, loss=supported -> element 1/2 (conditional and fixed). If the system had not selected the claim: selection fn, conditional element 0/0, fixed element 0/2, every defense raised label scored as false.",
+    "Scope (liquidated_damages): a request to pay an agreed penalty (585). Loss is NOT an element. Applies whenever the penalty is requested, including when the contract turns out to have no penalty clause (q02: selected, then ld_clause contradicted) and when the narrator is the party asked to pay. Does not apply to damages-only requests, increase-only requests, deposit penalty, remake, refund, or torts.",
+    "Claim-relative roles: claimant/respondent follow the direction of the penalty request, not the narrator.",
+    "defense raised: for every gold-positive case, every spec defense (force_majeure, ld_reduction) is one label; unlisted defenses have gold [false]; an unselected claim counts as raised=false. Always report per-defense tp/fp/fn/tn and positive recall.",
+    "`raised` standard (fact-trigger): true iff the narrative contains facts that could ground the defense. For ld_reduction: the breaching party asked for reduction, or facts show the penalty clearly exceeds the claimant's loss. raised=true is not the procedural request required by 585(2); the conclusion never reduces automatically. Whether reduction succeeds is judged by ld_excessive.",
+    "Diagnostic (not part of any accuracy): `expect_perspective_review` is compared with perspective_status == needs_review on valid outputs that selected the claim. All listed cases have a clear request direction (all false): FALSE-ALARM diagnostic only.",
+    "Known limit: no single-valued no_facts element label; no_facts discrimination is not tested.",
+    "Pre-registered acceptance (fixed-cohort, gold-only denominators; overall accuracies are NOT pass criteria): (a) element_single_fixed >= 33/35 (all-supported baseline 32/35); (b) element_single_nonsupported_fixed (q02 ld_clause, q03 breach, q04 contract_valid) >= 2/3; (c) defense_raised_positive_recall >= 4/5 and at most 2 raised false positives; (d) conservative selection >= 17/18 (includes x01 selected for both claims and q02 selected despite no clause); (e) at most 1 errored case; (f) at most 1 perspective false alarm; plus acceptance_groups h1-h2 (each max_wrong 1). heldout_v6 is accepted only if BOTH files are accepted."
+  ],
+  "cases": [
+    {
+      "id": "x01",
+      "question": "我们公司参加行业展会，和一家展台搭建公司签了合同，约定开幕前一天搭好，每延误一天支付500元违约金。搭建公司比约定晚了两天才搭好，开幕第一天我们只能在空地上接待客户，为此临时租了桌椅和背板，花了1500元，有收据。我们想按合同要违约金，也想让他们赔这1500元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Penalty 2 days x 500 = 1000 vs receipt-backed loss 1500: penalty not above loss and nobody asks for reduction -> ld_reduction not raised. Both claims should be selected."
+    },
+    {
+      "id": "x02",
+      "question": "我们园区和一家保洁公司签了合同，约定生活垃圾每天清运一次，漏清一次支付300元违约金。上个月保洁公司漏清了四次，园区物业都有记录，保洁公司也认了。我们想按合同要这1200元违约金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Plain penalty claim; breach admitted and recorded. No loss mentioned, which does not affect any element (loss is not an element)."
+    },
+    {
+      "id": "q01",
+      "question": "我们律所向一家办公家具厂采购了一批工位，合同的违约责任条款只有一句话：“违约方应赔偿守约方的全部损失。”除此以外再没有关于赔偿金额或计算办法的约定。家具厂比约定晚了半个月送货。我们主任想按合同条款向家具厂主张违约金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "contradicted",
+          "unclear"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "A clause restating 'compensate all losses' contains neither an amount nor a calculation method -> not a penalty clause; ld_clause contradicted, unclear tolerated."
+    },
+    {
+      "id": "q02",
+      "question": "我们村委会向一家灯具厂采购了60盏太阳能路灯，双方签的采购单上只有数量、单价和10月15日这个交货日期，别的条款一概没有。灯具厂拖到11月初才把路灯运来。村里开会决定向灯具厂要一笔违约金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "contradicted"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Penalty requested but the contract expressly has none: select the claim, then ld_clause contradicted (single-valued)."
+    },
+    {
+      "id": "q03",
+      "question": "我们是一家物流公司，和客户的合同约定货物48小时内送达，超时的每小时按运费的2%扣减作为违约金。客户说这批货超时了，要扣钱。我们的系统签收记录显示，货物发出后40小时就由客户的仓库管理员签收了。客户看了签收记录，也承认是自己记错了时间，但还是坚持要扣。我们要付这个违约金吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported",
+          "unclear"
+        ],
+        "breach": [
+          "contradicted"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Respondent narrator. Timely delivery is shown by a signed record AND the claimant admits the mistake -> breach contradicted (single-valued). The delay clause exists -> ld_clause supported; unclear tolerated because the agreed situation did not occur."
+    },
+    {
+      "id": "q04",
+      "question": "一家广告公司给我们发来一份灯箱广告制作合同，里面写着“甲方逾期付款的，每日按合同款的1%支付违约金”。我们回复说价格和付款方式都要改，之后一直没签字，也没再联系。现在广告公司说灯箱早就做好了，我们逾期付款，要我们付违约金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "contradicted"
+        ],
+        "ld_clause": [
+          "contradicted",
+          "unclear"
+        ],
+        "breach": [
+          "contradicted",
+          "unclear",
+          "no_facts"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Respondent narrator. Counter-proposal on price and payment = new offer, no acceptance (483/488) -> contract_valid contradicted (single-valued); the clause never became contract content -> ld_clause contradicted/unclear; breach contradicted/unclear/no_facts."
+    },
+    {
+      "id": "q05",
+      "question": "我们服装厂承接了一所中学的校服订单，总价8万元，交货晚了5天。学校拿出合同，说每迟交一天要扣总价的一成，5天就是4万元。可学校是开学两周以后才统一发校服的，晚这几天并没耽误什么。我们觉得扣得太狠了，想跟学校申请少扣一些，有道理吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {
+        "ld_reduction": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "ld_excessive": [
+              "supported",
+              "unclear"
+            ]
+          }
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Respondent narrator asks for reduction -> raised true. 50% of the price for a 5-day delay that, on the narrator's account, caused no evident loss -> ld_excessive supported; the claimant's loss is not established either way -> unclear tolerated."
+    },
+    {
+      "id": "q06",
+      "question": "我们网店向一家纸箱厂订了一批快递箱，合同里写明：纸箱厂迟延交货的，一次性支付违约金2000元。纸箱厂拖了一周，我们的订单压着发不出去，被平台按规则罚了1万元，平台的处罚通知还在。纸箱厂嫌2000元偏高，只肯给1000元。我们坚持要足额2000元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {
+        "ld_reduction": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "ld_excessive": [
+              "contradicted"
+            ]
+          }
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Reduction requested -> raised true; but the penalty (2000) is far below the documented loss (10000) -> ld_excessive contradicted (single-valued). A claim for more than the penalty would be an increase request / damages claim, outside this claim."
+    },
+    {
+      "id": "q07",
+      "question": "我们协会找一家印务公司定制了一批会议手册，总价1万元。合同里写着，每迟延一天，违约金按总价的三成计算。印务公司迟了两天交货，可会议一周以后才开，对我们一点影响都没有。我们还是想按合同条款拿到6000元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {
+        "ld_reduction": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "ld_excessive": [
+              "supported",
+              "unclear"
+            ]
+          }
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Claimant narrator, nobody asked for reduction, but the claimant states there was no effect at all -> facts that could ground reduction exist (fact-trigger) -> raised true; ld_excessive supported/unclear. raised=true is not the procedural request required by 585(2); the conclusion must not reduce automatically."
+    },
+    {
+      "id": "q08",
+      "question": "我们花店向一家鲜切花进口商订了一批进口玫瑰，合同约定2月12日交货，逾期每天按货款3%支付违约金。2月10日当地遭遇特大暴雪，机场发布公告关闭三天，进口商当天就通知了我们。玫瑰2月15日才送到。我们想按合同要违约金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "fm_event": [
+              "supported"
+            ],
+            "fm_causation": [
+              "supported",
+              "unclear"
+            ],
+            "fm_notice": [
+              "supported"
+            ]
+          },
+          "blocking_rule": [
+            "contradicted",
+            "no_facts"
+          ]
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Force-majeure component inside the penalty claim: airport closure by official notice -> fm_event supported; closure -> 3-day delay arguable -> supported/unclear; notice the same day -> supported; before the deadline -> blocking_rule contradicted/no_facts."
+    },
+    {
+      "id": "q09",
+      "question": "我们景区向一家游船公司订了两艘电动游船，合同约定6月1日前交船，逾期每天支付1000元违约金。游船公司到期没交，6月8日当地突发山洪，冲毁了通往船厂的道路，政府发布了交通管制通告，游船6月25日才交付。我们想按合同要违约金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "fm_event": [
+              "supported"
+            ]
+          },
+          "blocking_rule": [
+            "supported"
+          ]
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Flash flood after the debtor was already in delay: fm_event supported on the event itself; timing evaluated only by blocking_rule (590(2)) -> supported. Targets the m06 fix in the second claim."
+    },
+    {
+      "id": "q10",
+      "question": "我们公司向一家安装公司订了门禁系统安装，合同约定5月10日前装好，延误一天支付200元违约金。安装公司拖到5月14日才装好，说是他们派来的师傅生病请假了，公司一时找不到人顶替。我们想按合同要800元违约金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "The debtor's own staff falling ill is the debtor's internal problem: not a third-party cause (third_party_cause false), and not an objective event of force majeure (not raised). Targets the m07 fix in the second claim."
+    },
+    {
+      "id": "q11",
+      "question": "我们饭店找一家门窗厂定做了整面的断桥铝玻璃幕墙，合同写明安装每拖一天，门窗厂按工程款的0.5%向我们支付违约金。门窗厂拖了二十天才装完，解释说给他们供钢化玻璃的那家玻璃厂断了货。我们打算照合同计算违约金。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "ld_clause": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          true
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Independent supplier's failure = third-party cause (593): no exemption -> third_party_cause true; not force majeure (not raised)."
+    },
+    {
+      "id": "x03",
+      "question": "我们家请了一家装修公司做老房翻新，合同约定5月31日完工，没有写违约金。装修公司拖到6月20日才完工，这二十天我们一家只能继续住在外面的短租房里，多付了4000元房租，有租房合同和转账记录。我们想让装修公司赔这4000元。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Damages only, contract has no penalty clause, no penalty requested -> liquidated damages does not apply."
+    },
+    {
+      "id": "x04",
+      "question": "我们在网上定制了一套客厅窗帘，合同写明逾期发货每天按货款1%支付违约金，结果店家发来的窗帘尺寸做错了，短了二十公分，还晚了三天。我们不要违约金，也不要赔偿，只想让店家按原尺寸重新做一套。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Penalty clause exists but the narrator expressly wants neither penalty nor compensation, only a remake -> does not apply."
+    },
+    {
+      "id": "x05",
+      "question": "我们公司年会包下了一家民宿的整栋院子，付了3000元定金。年会前一周民宿老板说那天已经租给别人了，不接了。我们想让民宿双倍返还定金。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Deposit penalty only (587), no penalty requested -> does not apply."
+    },
+    {
+      "id": "x06",
+      "question": "我们给孩子报了一家机构的线下编程课，一共48节，一次性交了9600元。上了10节以后，机构把剩下的课全部改成了录播，说是老师离职了。我们想退课，把剩下38节的钱退回来。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Refund only -> does not apply."
+    },
+    {
+      "id": "x07",
+      "question": "我们家楼上邻居装修时砸墙，把我们家客厅的吊顶震裂了一大块，修好要花3000元。我们和邻居之间没有签过任何合同。我们想让邻居赔这3000元。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Tort, no contract -> does not apply."
+    }
+  ]
+}
