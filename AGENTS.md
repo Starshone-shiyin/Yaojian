@@ -78,8 +78,9 @@ automatically before eval — a suspect index aborts the run.
 
 Gold files are self-contained (inline questions); `run_graph_eval` reads a
 separate `heldout_file` only when passed explicitly. Run `doctor` first (graph
-eval does not). Reports include two unscored diagnostics:
-`subsumption_coverage` and `perspective_review_rate`.
+eval does not). Reports include three unscored diagnostics:
+`subsumption_coverage`, `perspective_review_rate`, and `instance_split`
+(gold `expect_min_instances`: did enough instances of the claim get selected).
 
 ## MCP
 

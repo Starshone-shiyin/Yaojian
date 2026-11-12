@@ -1484,3 +1484,70 @@ def test_missing_items_reports_and_misplaced_ids():
     m["defenses"][0]["blocking_rule"] = None
     problems = _missing_items(ElementMapping.model_validate(m), SPEC)
     assert "force_majeure.blocking_rule" in problems
+
+def _split_ca(status):
+    return SimpleNamespace(
+        claim_id="contract_damages", selection_reason="r",
+        elements=[SimpleNamespace(element_id="loss", status=status, rationale="")],
+        quantum_constraints=[], defenses=[], non_defenses=[])
+
+
+def test_graph_eval_instance_split_diagnostic(tmp_path, monkeypatch):
+    gold = {"claim_id": "contract_damages", "cases": [
+        {"id": "i2", "question": "q2i", "applies": True, "expect_min_instances": 2,
+         "elements": {"loss": ["supported"]}, "defenses": {}},
+        {"id": "i1", "question": "q1i", "applies": True, "expect_min_instances": 2,
+         "elements": {}, "defenses": {}},
+        {"id": "nf", "question": "q0", "applies": True,  # no expect_min_instances
+         "elements": {}, "defenses": {}},
+    ]}
+    gpath = tmp_path / "gold.json"
+    gpath.write_text(json.dumps(gold, ensure_ascii=False), encoding="utf-8")
+
+    def fake_analyze(question, **kw):
+        if question == "q2i":  # two instances; FIRST carries a wrong status
+            return SimpleNamespace(
+                selected_claims=[_split_ca("contradicted"), _split_ca("supported")],
+                facts=[], warnings=[])
+        return SimpleNamespace(selected_claims=[_split_ca("supported")],
+                               facts=[], warnings=[])
+
+    monkeypatch.setattr(ge, "analyze", fake_analyze)
+    out = ge.run_graph_eval(gpath, reports_dir=tmp_path / "r")
+    report = json.loads(out.read_text(encoding="utf-8"))
+    m = report["metrics"]
+    # scoring uses the FIRST instance of the claim (contradicted != supported)
+    assert m["counts"]["element"] == "0/1"
+    assert m["instance_split_diagnostic"] == {"hit": 1, "n": 2}
+    assert m["counts"]["instance_split"] == "1/2"
+    mm = {c["id"]: c["mismatches"] for c in report["cases"]}
+    assert not any(x["kind"] == "instance_count" for x in mm["i2"])
+    assert [x for x in mm["i1"] if x["kind"] == "instance_count"] == [
+        {"kind": "instance_count", "gold": ">=2", "pred": 1, "rationale": ""}]
+    assert not any(x["kind"] == "instance_count" for x in mm["nf"])  # field absent
+
+    # first-instance contract holds in the other direction too
+    def fake_analyze2(question, **kw):
+        if question == "q2i":
+            return SimpleNamespace(
+                selected_claims=[_split_ca("supported"), _split_ca("contradicted")],
+                facts=[], warnings=[])
+        return SimpleNamespace(selected_claims=[], facts=[], warnings=[])
+
+    monkeypatch.setattr(ge, "analyze", fake_analyze2)
+    m2 = json.loads(ge.run_graph_eval(gpath, reports_dir=tmp_path / "r2")
+                    .read_text(encoding="utf-8"))["metrics"]
+    assert m2["counts"]["element"] == "1/1"
+    # unselected case with expect_min_instances is skipped (not counted)
+    assert m2["instance_split_diagnostic"] == {"hit": 1, "n": 1}
+
+    # field absent everywhere -> diagnostic stays empty
+    gold2 = {"claim_id": "contract_damages", "cases": [
+        {"id": "p", "question": "q", "applies": True,
+         "elements": {}, "defenses": {}}]}
+    g2 = tmp_path / "gold2.json"
+    g2.write_text(json.dumps(gold2, ensure_ascii=False), encoding="utf-8")
+    m3 = json.loads(ge.run_graph_eval(g2, reports_dir=tmp_path / "r3")
+                    .read_text(encoding="utf-8"))["metrics"]
+    assert m3["instance_split_diagnostic"] == {"hit": 0, "n": 0}
+    assert m3["counts"]["instance_split"] == "0/0"

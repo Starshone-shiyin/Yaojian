@@ -24,6 +24,11 @@ judgments of a defense with an explicit raised=false are derived no_facts and
 score normally. Per-case `unscored_defenses` are excluded entirely. Raised
 labels with a single-valued gold also feed a per-defense confusion matrix and
 the positive-defense recall.
+
+Unscored diagnostics: subsumption_coverage, perspective_review (rate and
+confusion vs per-case gold `expect_perspective_review`), and instance_split
+(per-case gold `expect_min_instances`: a selected, non-errored applies=true
+case hits when at least that many selected_claims carry the file's claim_id).
 """
 
 from __future__ import annotations
@@ -208,6 +213,8 @@ def run_graph_eval(
     n_claims = n_review = 0
     # per-case gold `expect_perspective_review` (selected, non-errored cases only)
     pr_conf = {"tp": 0, "fp": 0, "fn": 0, "tn": 0}
+    # per-case gold `expect_min_instances` (applies=true, selected, non-errored)
+    n_inst = hit_inst = 0
     # per-label scoring outcome for acceptance_groups; absent key = wrong
     # (unselected / errored cases never record element/non_defense/defense_element/
     # blocking_rule labels, so they count as wrong)
@@ -430,6 +437,18 @@ def run_graph_eval(
                 detail["mismatches"].append({
                     "kind": "perspective_review", "gold": want, "pred": got,
                     "rationale": "; ".join(getattr(pred, "perspective_issues", []))})
+        if ("expect_min_instances" in gc and gc.get("applies") is True
+                and selected and not error):
+            k = gc["expect_min_instances"]
+            n_same = sum(1 for c in analysis.selected_claims
+                         if c.claim_id == claim_id)
+            n_inst += 1
+            if n_same >= k:
+                hit_inst += 1
+            else:
+                detail["mismatches"].append({
+                    "kind": "instance_count", "gold": f">={k}", "pred": n_same,
+                    "rationale": ""})
         for ca in analysis.selected_claims:
             n_claims += 1
             n_review += getattr(ca, "perspective_status", None) == "needs_review"
@@ -486,6 +505,7 @@ def run_graph_eval(
         "subsumption_coverage": _r(n_subsumed, n_judged),
         "perspective_review_rate": _r(n_review, n_claims),
         "perspective_review_confusion": pr_conf,
+        "instance_split_diagnostic": {"hit": hit_inst, "n": n_inst},
         "counts": {"claim_selection": f"{hit_sel}/{n_sel}", "element": f"{hit_el}/{n_el}",
                    "defense_raised": f"{hit_dr}/{n_dr}", "defense_element": f"{hit_de}/{n_de}",
                    "non_defense": f"{hit_nd}/{n_nd}",
@@ -496,6 +516,7 @@ def run_graph_eval(
                    "defense_raised_positive": f"{tp_pos}/{tp_pos + fn_pos}",
                    "subsumption_coverage": f"{n_subsumed}/{n_judged}",
                    "perspective_review": f"{n_review}/{n_claims}",
+                   "instance_split": f"{hit_inst}/{n_inst}",
                    "element_single": f"{hit_el_s}/{n_el_s}",
                    "element_multi": f"{hit_el_m}/{n_el_m}",
                    "element_single_fixed": f"{hit_el_s}/{n_el_s_fx}",
@@ -589,6 +610,7 @@ def run_graph_eval(
         f"| subsumption_coverage (diagnostic) | {metrics['subsumption_coverage']} | {n_subsumed}/{n_judged} |",
         f"| perspective_review_rate (diagnostic) | {metrics['perspective_review_rate']} | {n_review}/{n_claims} |",
         f"| perspective_review vs gold tp/fp/fn/tn (diagnostic) | {pr_conf['tp']}/{pr_conf['fp']}/{pr_conf['fn']}/{pr_conf['tn']} | - |",
+        f"| instance_split (diagnostic) | {_r(hit_inst, n_inst)} | {hit_inst}/{n_inst} |",
         "", "## Mismatches", "",
     ]
     for c in per_case:

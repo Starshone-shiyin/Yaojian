@@ -1,7 +1,13 @@
 {
  "version": "graph_dev_v4",
+ "revision": 3,
  "status": "tunable",
  "claim_id": "contract_damages",
+ "revision_log": [
+  "r1 2026-11-12 initial targeted cases",
+  "r2 2026-11-12 first external audit: contract text, coverage cases",
+  "r3 2026-11-12 second audit: revision field, expect_min_instances on split cases"
+ ],
  "reviewed": "2026-11-12 lead draft: dev regressions for the heldout_v6 failure mechanisms (employee perspective, post-breach storage vs contributory fault, fm_event scope, penalty requested under a loss-only clause). Tunable. 2026-11-12 external audit applied: full scoring contract written out; e01 ld_clause single-valued; d03 quantity made unambiguous; added d08 fm_causation contradicted, d09 fm_notice contradicted, d10 breach/causation contradicted, d11/d12 and e06 selection negatives, e05 ld_reduction, d13/e07 opposite explicit requests (split, no review) and d14/e08 unknown direction (review). Owner legal review pending.",
  "rules": [
   "Scope: a TARGETED regression set for the heldout_v6 failure mechanisms plus contrast cases. It is not a balanced general benchmark; general coverage (negatives, non-supported elements) comes from the whole dev pool (dev_graph / dev_v2 / dev_v3 / dev_ld_v1 and this file) and is reported per file.",
@@ -10,13 +16,13 @@
   "Scoring is inherited from src/yaojian/eval/graph_eval.py, the same contract as every other graph gold file.",
   "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim (conditional metrics); fixed-cohort metrics also count an unselected positive's labels as wrong.",
   "A label the LLM did not emit (missing_from_llm) or an absent element / defense / non_defense is scored as `missing`, i.e. wrong, never as the default no_facts / false.",
-  "EXCEPTION, by design: when the system explicitly outputs raised=false for a defense, its sub-judgments are DERIVED no_facts (pipeline forces them, clearing missing_from_llm) and score normally. So a gold like d07 (raised [true,false], fm_event [unclear,no_facts]) credits the raised=false path; fm_event=supported is wrong on either path.",
+  "EXCEPTION, by design: when the system explicitly outputs raised=false for a defense, its sub-judgments are DERIVED no_facts (pipeline forces them, clearing missing_from_llm) and score normally. So a gold like dev_v4 d07 (raised [true,false], fm_event [unclear,no_facts]) credits the raised=false path; fm_event=supported is wrong on either path.",
   "Defenses not listed are expected raised=false; their elements are not scored. Within a listed defense, ONLY the listed elements / obligations / blocking_rule are scored; unlisted ones are deliberately unscored.",
-  "`unscored_defenses` (direction diagnostics d13 / d14 / e07 / e08) excludes those defenses entirely, raised included.",
+  "`unscored_defenses` (direction diagnostics: dev_v4 d13 / d14, dev_ld_v2 e07 / e08) excludes those defenses entirely, raised included.",
   "An errored case (malformed JSON after the single repair attempt, API / network failure) is counted in `errors`, earns no selection tp/fp/fn/tn credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric.",
   "`raised` uses the fact-trigger standard: true when the narrative contains facts that could ground the defense; it does not mean a party has invoked it.",
   "Claimant / respondent follow the direction of the request (who demands what from whom), not the narrator.",
-  "expect_perspective_review is a diagnostic, scored only on selected non-errored cases; applies=false cases carry no perspective expectation by design (there is no claim instance to review). Positives (d14 / e08) are cases where the request direction itself is unknown. Two explicit opposite requests (d13 / e07) are NOT positives: the system should split them into two clearly-directed instances; the scorer only scores the first matching instance, so the split is checked by hand. Legal characterisation questions (employee vs third party) are NOT positives either.",
+  "expect_perspective_review is a diagnostic, scored only on selected non-errored cases; applies=false cases carry no perspective expectation by design (there is no claim instance to review). Positives (dev_v4 d14, dev_ld_v2 e08) are cases where the request direction itself is unknown; applies=true is intended there: the only correct path is to select the claim and gate it for review. Two explicit opposite requests (dev_v4 d13, dev_ld_v2 e07) are NOT positives: the system should split them into two clearly-directed instances. The scorer scores only the FIRST matching instance; the split is checked by the unscored `expect_min_instances` diagnostic (instance_split). Legal characterisation questions (employee vs third party) are NOT positives either.",
   "Required reporting: claim selection tp/fp/fn/tn, per element id (fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, and the trivial baselines (all-supported elements / defense elements, all-false raised / non-defense).",
   "`note` explains the intended legal judgment; it is never shown to the system."
  ],
@@ -439,7 +445,8 @@
     "contributory_fault"
    ],
    "expect_perspective_review": false,
-   "note": "双方各自明确提出了方向相反的赔偿请求：按设计应拆成两个方向明确的请求实例，各自不拦截（expect false）。评分器只评第一个匹配实例，拆分本身需看报告人工核对；只评选择和视角诊断。"
+   "note": "双方各自明确提出了方向相反的赔偿请求：按设计应拆成两个方向明确的请求实例，各自不拦截（expect false）。评分器只评第一个匹配实例，拆分本身需看报告人工核对；只评选择和视角诊断。",
+   "expect_min_instances": 2
   },
   {
    "id": "d14_unclear_who_owes_whom",
