@@ -871,6 +871,18 @@ def test_llm_retry_once_then_raise():
     assert len(calls) == 2
 
 
+def test_llm_endpoint_override_and_fallback():
+    base = dict(siliconflow_base_url="https://sf/v1/", siliconflow_api_key="sf",
+                llm_model="m", llm_temperature=0.0)
+    over = LLMClient(settings=SimpleNamespace(**base, llm_base_url="https://api.deepseek.com/",
+                                              llm_api_key="ds"))
+    assert str(over._client.base_url) == "https://api.deepseek.com"
+    assert over._client.headers["Authorization"] == "Bearer ds"
+    fall = LLMClient(settings=SimpleNamespace(**base, llm_base_url="", llm_api_key=""))
+    assert str(fall._client.base_url) == "https://sf/v1/"
+    assert fall._client.headers["Authorization"] == "Bearer sf"
+
+
 def test_llm_cache_hit_avoids_http(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     calls = []

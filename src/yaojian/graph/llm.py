@@ -35,11 +35,13 @@ class LLMClient:
     def __init__(self, settings: Settings | None = None,
                  client: httpx.Client | None = None) -> None:
         self.settings = settings or get_settings()
-        self._client = client or httpx.Client(
-            base_url=self.settings.siliconflow_base_url.rstrip("/"),
-            headers={"Authorization": f"Bearer {self.settings.siliconflow_api_key}"},
-            timeout=_TIMEOUT,
-        )
+        if client is None:
+            s = self.settings
+            base = (getattr(s, "llm_base_url", "") or s.siliconflow_base_url).rstrip("/")
+            key = getattr(s, "llm_api_key", "") or s.siliconflow_api_key
+            client = httpx.Client(base_url=base, headers={"Authorization": f"Bearer {key}"},
+                                  timeout=_TIMEOUT)
+        self._client = client
 
     def _post(self, messages: list[dict]) -> str:
         payload = {
