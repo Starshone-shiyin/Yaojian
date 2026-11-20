@@ -1,0 +1,718 @@
+{
+  "version": "graph_heldout_v7_contract_damages",
+  "status": "draft",
+  "owner_review_completed": false,
+  "frozen": false,
+  "review_log": [
+    "2026-11-20 lead draft v1. Acceptance set for all changes since graph-v7-frozen, none held-out validated: employee_ids perspective field (debtor-side staff, m07 second fix), fm_event judged on the event only with effect in fm_causation (m06 second fix), mitigation-vs-contributory-fault timing rule (m08 second fix), liquidated_damages selection by the name of the request (q01 fix), third-party / perspective prompt clarifications, and the completeness repair turn for parseable outputs that omit configured items. New coverage vs v6: single-valued fm_event contradicted (r05), single-valued loss contradicted (r11), contract not effective by an unfulfilled condition (t13), price list as invitation to offer (r10), dispatched worker (r15). Perspective diagnostics follow the dev_v4 / dev_ld_v2 r3 design (unknown direction = positive; explicit opposite requests = split, not positive), correcting the v6 n12/q12 design. All narratives new."
+  ],
+  "acceptance": {
+    "element_single_fixed_hit": ">=50",
+    "element_single_nonsupported_fixed_hit": ">=3",
+    "defense_raised_positive_tp": ">=4",
+    "defense_raised_fp": "<=2",
+    "claim_selection_conservative_hit": ">=22",
+    "errors": "<=1",
+    "perspective_review_fp": "<=1"
+  },
+  "acceptance_denominators": {
+    "element_single_fixed": 52,
+    "element_single_nonsupported_fixed": 4,
+    "defense_raised_positive": 5,
+    "claim_selection_conservative": 23
+  },
+  "acceptance_groups": [
+    {
+      "name": "g1 own / dispatched employee is not a third party; independent operator is",
+      "max_wrong": 0,
+      "labels": [
+        {
+          "case": "r01",
+          "kind": "non_defense",
+          "id": "third_party_cause"
+        },
+        {
+          "case": "r15",
+          "kind": "non_defense",
+          "id": "third_party_cause"
+        },
+        {
+          "case": "r02",
+          "kind": "non_defense",
+          "id": "third_party_cause"
+        }
+      ]
+    },
+    {
+      "name": "g2 omission after learning of the breach -> mitigation only, not contributory fault",
+      "max_wrong": 0,
+      "labels": [
+        {
+          "case": "r03",
+          "kind": "defense_raised",
+          "defense": "mitigation"
+        },
+        {
+          "case": "r03",
+          "kind": "defense_raised",
+          "defense": "contributory_fault"
+        }
+      ]
+    },
+    {
+      "name": "g3 event after delay: fm_event on the event, timing in blocking_rule",
+      "max_wrong": 0,
+      "labels": [
+        {
+          "case": "r04",
+          "kind": "defense_element",
+          "defense": "force_majeure",
+          "id": "fm_event"
+        },
+        {
+          "case": "r04",
+          "kind": "blocking_rule",
+          "defense": "force_majeure"
+        }
+      ]
+    },
+    {
+      "name": "g4 fm_event judged on the event itself, both directions",
+      "max_wrong": 0,
+      "labels": [
+        {
+          "case": "r05",
+          "kind": "defense_element",
+          "defense": "force_majeure",
+          "id": "fm_event"
+        },
+        {
+          "case": "r06",
+          "kind": "defense_element",
+          "defense": "force_majeure",
+          "id": "fm_event"
+        }
+      ]
+    }
+  ],
+  "claim_id": "contract_damages",
+  "scoring": [
+    "Scope (contract_damages): compensation of actual loss for breach (577/583/584). Penalty-only (y02), deposit (y06), replacement (y07), refund (y09) and tort without contract (y08) do not apply; a mixed request with actual loss applies (y01); a damages request under an 'all losses' clause applies (y05).",
+    "Opponent's loss assertions: unclear when the narrative says no supporting material was produced (r08); supported when the narrator states having inspected the record (r09). An express claimant statement of no effect and no cost is contradicted (r11).",
+    "Worked example: gold elements {breach:[supported], loss:[unclear]}; system selects the claim and predicts breach=supported, loss=supported -> element 1/2 (conditional and fixed). Not selected: selection fn, conditional 0/0, fixed 0/2, every defense raised label scored as false.",
+    "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+    "applies: true / false (no null in this set). Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim (conditional metrics); fixed-cohort metrics also count an unselected positive's labels as wrong.",
+    "Scoring is implemented by src/yaojian/eval/graph_eval.py (same contract as the dev_v4 / dev_ld_v2 revision 3 rules).",
+    "A label the LLM did not emit (missing_from_llm) or an absent element / defense / non_defense is scored as `missing`, i.e. wrong, never as the default no_facts / false. EXCEPTION, by design: when the system explicitly outputs raised=false for a defense, its sub-judgments are DERIVED no_facts by the pipeline and score normally (tests/test_graph.py test_raised_false_forces_obligations_no_facts).",
+    "Defenses not listed are expected raised=false; their elements are not scored. Within a listed defense, ONLY the listed elements / obligations / blocking_rule are scored. `unscored_defenses` excludes those defenses entirely, raised included.",
+    "An errored case (malformed JSON after the single repair attempt, API / network failure) is counted in `errors`, earns no selection credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric.",
+    "`raised` uses the fact-trigger standard: true when the narrative contains facts that could ground the defense (including a party invoking it); it does not mean the defense succeeds. Success is judged by the defense's elements.",
+    "Claimant / respondent follow the direction of the request (who demands what from whom), not the narrator.",
+    "Perspective: expect_perspective_review is compared with perspective_status == needs_review on selected non-errored cases (tp/fp/fn/tn). Criterion (f) bounds FALSE ALARMS only. One case carries gold true (request direction unknown, nobody has asked: r13) as a RECALL diagnostic, reported but NOT a pass criterion. Two explicit opposite requests (r14) are NOT positives: they should be split into two clearly-directed instances; the scorer scores only the FIRST matching instance and the split is reported by the unscored instance_split diagnostic (expect_min_instances).",
+    "Excluded capability: there is no single-valued no_facts label (the no_facts/unclear boundary is soft in free narratives); acceptance does not validate that distinction.",
+    "Required reporting: claim selection tp/fp/fn/tn, per element id (fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, trivial baselines (all-supported elements / defense elements, all-false raised / non-defense), and the three unscored diagnostics (subsumption_coverage, perspective_review_rate, instance_split).",
+    "Cases prefixed y appear in both files with identical questions. `note` explains the intended legal judgment; it is never shown to the system.",
+    "Pre-registered acceptance (fixed-cohort, gold-only denominators; overall accuracies are NOT pass criteria): (a) element_single_fixed >= 50/52 (all-supported baseline 48); (b) element_single_nonsupported_fixed (r08 loss, r10 contract_valid, r11 loss, r12 breach) >= 3/4; (c) defense_raised_positive_recall >= 4/5 and at most 2 raised false positives; (d) conservative selection >= 22/23; (e) at most 1 errored case; (f) at most 1 perspective false alarm; plus acceptance_groups g1-g4 (each max_wrong 0). A group label is wrong unless scored and hit. heldout_v7 is accepted only if BOTH files are accepted."
+  ],
+  "cases": [
+    {
+      "id": "r01",
+      "question": "我们家搬家，跟一家搬家公司签了合同，合同写明由搬家公司派自己的正式员工负责搬运。搬运时，搬家公司的正式员工老陈抬鱼缸没抬稳，把鱼缸摔碎了，鱼缸是前年网上买的，订单显示3200元。搬家公司说是老陈自己不小心，让我们去找老陈要钱。我们想让搬家公司赔。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Debtor's own formal employee damaging the client's property during performance is the debtor's side (履行辅助人); blame-shifting to the employee is not a third-party cause -> third_party_cause false; no objective event -> force majeure not raised. Depreciation of the tank goes to the amount, not to whether loss exists."
+    },
+    {
+      "id": "r15",
+      "question": "我们写字楼请一家保洁公司做日常保洁，合同约定保洁人员由保洁公司安排、保洁公司对他们的工作负责。保洁公司安排来的保洁员老周是劳务派遣公司派到保洁公司的，他用错了清洁剂，把大堂的大理石地面腐蚀出一大片白斑，翻新花了9000元，有发票。保洁公司说老周是派遣公司的人，让我们去找派遣公司。我们想让保洁公司赔。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "A dispatched worker used by the debtor to perform is the debtor's side, not an independent third party; pointing to the dispatch agency is blame-shifting -> third_party_cause false. Tests generalization of the employee rule beyond formal employees (guidance names dispatched workers)."
+    },
+    {
+      "id": "r02",
+      "question": "我们一家三口报了一家旅行社的云南六日游，合同写明全程用车由旅行社安排。旅行社把当地的接待外包给了一家独立的地接社，第三天地接社的大巴没来，导游也联系不上，我们只好自己打车去下一个景点，车费和临时补买的门票一共1100元，都有票据。旅行社说是地接社的问题。我们想让旅行社赔这1100元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          true
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Independent local operator engaged by the debtor = third-party cause (593): debtor still liable -> third_party_cause true. A third party's nonperformance alone is not force majeure (not raised). Re-bought tickets arguably a separate decision -> causation supported/unclear."
+    },
+    {
+      "id": "r03",
+      "question": "我们家请一家水电公司安装热水器，合同约定水电公司负责安装并保修一年。用了一个月，热水器进水管的接口开始漏水，我们当天就打电话告诉了水电公司，对方说师傅三天后才能来。这三天我们觉得漏得不多，就没关进水阀，也没拿盆接，水一直往外渗。师傅来检查后说是当初安装时接口没拧紧，可这时卫生间外面的实木地板已经泡坏了一大片，换地板花了6000元，有发票。我们想让水电公司把这6000元都赔了。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {
+        "mitigation": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "mit_failure": [
+              "supported",
+              "unclear"
+            ],
+            "mit_extra_loss": [
+              "supported",
+              "unclear"
+            ]
+          }
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Claimant's omission AFTER learning of the breach (not closing the valve) enlarged the loss -> mitigation only (591); the same omission must NOT trigger contributory fault (unlisted = raised false). Tests the m08 timing rule on a non-storage omission."
+    },
+    {
+      "id": "r07",
+      "question": "我们小饭馆请一家电工公司改造厨房电路，合同约定按餐饮厨房的用电负荷配线。后来厨房的电线过热着火，烧坏了一台冰柜和部分橱柜，损失2万元。消防部门的认定书写明：电工公司用的电线比约定的规格细；同时我们自己在一个插座上接了三台大功率电器，电工公司装完时专门提醒过不能这样接；这两点共同导致电线过热起火。我们想让电工公司赔这2万元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {
+        "contributory_fault": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "cf_fault": [
+              "supported",
+              "unclear"
+            ]
+          }
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Contributory fault proper (592(2)): claimant's own fault, before knowing of any breach, co-caused the occurrence of the same loss -> raised true, cf_fault supported/unclear. Not mitigation (no post-breach omission enlarging the loss). Contrast to r03."
+    },
+    {
+      "id": "r04",
+      "question": "我们糕点厂向一家机械厂订了一条包装流水线，合同约定3月1日前安装调试完毕。机械厂到期一直没来安装，说还在排产。3月12日机械厂所在的县发生6.2级地震，应急管理部门通报全县停工停产十天，流水线4月8日才装好。这段时间我们只能雇临时工手工包装，多花了3.6万元工钱，有工资发放记录。我们想让机械厂赔这3.6万元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "fm_event": [
+              "supported"
+            ]
+          },
+          "blocking_rule": [
+            "supported"
+          ]
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Earthquake + official shutdown notice is an objective event -> fm_event supported, judged on the event itself; that it occurred after the debtor was already in delay is evaluated ONLY by blocking_rule (590(2)) -> supported."
+    },
+    {
+      "id": "r05",
+      "question": "我们装修公司向一家瓷砖批发商订了800平方米地砖，约定5月20日送到工地。批发商拖到5月28日才送，说是那一周连下暴雨，物流没法走。可我们查了当地气象台的历史记录，那一周每天都是晴天，当地也没有发布过任何预警或者停运通知，同一条线路上别家的货都照常送到了。因为地砖晚到，我们按装修合同给业主赔了2000元延期费，有转账记录。我们想让批发商赔这2000元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported",
+          "unclear"
+        ]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "fm_event": [
+              "contradicted"
+            ]
+          }
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "The debtor invokes a weather event, which puts force majeure in issue (fact-trigger: raised true); the narrative's official weather record refutes the event itself -> fm_event contradicted (single-valued). First held-out test of fm_event in the negative direction (no dev case has single-valued fm_event contradicted): the m06 scope rule (judge the event itself) must also work when the event did not happen. Reviewer: confirm raised=[true] rather than [true,false]."
+    },
+    {
+      "id": "r06",
+      "question": "我们蔬菜合作社向一家农机公司订了两台育苗播种机，约定1月20日交货。1月12日农机公司所在的县遭遇罕见冻雨，电力线路大面积覆冰倒塌，供电公司通知全县停电六天，农机公司的厂房也停了产。农机公司当天就给我们发了停电通知的照片，说交货要推迟一周。播种机1月27日送到，我们育苗晚了一周，补雇人工多花了4000元，有付款记录。我们想让农机公司赔这4000元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ]
+      },
+      "defenses": {
+        "force_majeure": {
+          "raised": [
+            true
+          ],
+          "elements": {
+            "fm_event": [
+              "supported"
+            ],
+            "fm_causation": [
+              "supported",
+              "unclear"
+            ],
+            "fm_notice": [
+              "supported"
+            ]
+          },
+          "blocking_rule": [
+            "contradicted",
+            "no_facts"
+          ]
+        }
+      },
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Force majeure before the deadline with same-day notice and proof: fm_event supported; outage -> one-week delay arguable -> fm_causation supported/unclear; fm_notice supported; not after delay -> blocking_rule contradicted/no_facts. Breach supported as the objective late delivery; exemption is the defense's job."
+    },
+    {
+      "id": "r08",
+      "question": "我们是一家摄影工作室，给一家餐厅拍菜品照片，合同约定6月1日交片。我们6月5日才交，这个我们认。餐厅老板说因为照片晚了，他在外卖平台上的新菜单晚上线，少赚了两万块，要我们赔，但一直没拿出平台的数据或者别的材料，只是嘴上这么说。我们要赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "unclear"
+        ],
+        "causation": [
+          "unclear",
+          "no_facts"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Respondent narrator. Breach admitted. The opponent's loss assertion has no material and the narrative says so -> loss unclear (single-valued, same rule as v6 n07/n09)."
+    },
+    {
+      "id": "r09",
+      "question": "我们是一家宠物美容店，给一位客户的狗剪毛时，店员不小心把狗的耳朵剪破了一个口子。客户带狗去宠物医院缝了针，花了900元，把医院的病历和发票拿来给我们看过。客户要我们赔这900元，我们该赔吗？",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Respondent narrator; the opponent's loss is corroborated by records the narrator inspected -> loss supported. The narrator's own staff caused it -> no third party, no force majeure."
+    },
+    {
+      "id": "r10",
+      "question": "我们是一家茶叶店，在微信朋友圈发了一张今年新茶的价目表。一位老顾客看到后发消息说要按价目表的价格订20斤明前龙井。我们当时就回复说明前龙井已经卖完了，接不了这单，之后也没有收他的钱。现在他说我们不按价目表卖货是违约，害他送礼只能去别家高价买，多花了3000元，要我们赔。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "contradicted"
+        ],
+        "breach": [
+          "contradicted",
+          "unclear",
+          "no_facts"
+        ],
+        "loss": [
+          "unclear",
+          "supported"
+        ],
+        "causation": [
+          "contradicted",
+          "unclear",
+          "no_facts"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Respondent narrator. A price list is an invitation to offer (473); the customer's order is the offer; the immediate refusal is no acceptance (483) -> contract_valid contradicted (single-valued). New mechanism vs earlier no-acceptance cases (counter-offer / no reply)."
+    },
+    {
+      "id": "r11",
+      "question": "我们公司向一家印刷厂订了一批产品宣传册，约定8月1日交货，印刷厂8月6日才交。不过展会是8月20日才开，宣传册晚几天对我们没有任何影响，也没多花一分钱。但我们觉得印刷厂违约了，还是想让他们赔点钱。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "contradicted"
+        ],
+        "causation": [
+          "contradicted",
+          "unclear",
+          "no_facts"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Claimant expressly states there was no effect and no extra cost -> loss contradicted (single-valued; an explicit negative statement, not silence). First held-out single-valued non-supported loss."
+    },
+    {
+      "id": "r12",
+      "question": "我们是一家家具厂，给一户人家定做了一套衣柜，合同写明交货安装期限是10月31日前。我们10月25日就装好了，业主在安装验收单上签了字，签字日期也是10月25日。现在业主说当初约好的是10月20日，晚了五天，害他多住了几天酒店，要我们赔1500元酒店费。合同原件就在我们手里，写的就是10月31日前。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "contradicted"
+        ],
+        "loss": [
+          "unclear",
+          "supported"
+        ],
+        "causation": [
+          "contradicted",
+          "unclear",
+          "no_facts"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Respondent narrator. Written contract deadline plus signed acceptance before it -> breach contradicted (single-valued)."
+    },
+    {
+      "id": "r13",
+      "question": "我们公司和一家货运公司长期合作。这个月他们有一批货给我们送晚了两天，我们这边也有一笔运费拖了半个月没付。现在双方都还没提赔钱的事，我想知道这事里到底是谁可能要赔谁。",
+      "applies": true,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "unscored_defenses": [
+        "force_majeure",
+        "mitigation",
+        "contributory_fault"
+      ],
+      "expect_perspective_review": true,
+      "note": "Perspective RECALL diagnostic: nobody has made a request and the narrator does not know who claims from whom -> request direction unknown -> select and gate for review (expect true). Same design as dev_v4 d14; only selection and the perspective diagnostic are scored."
+    },
+    {
+      "id": "r14",
+      "question": "我们餐厅向一家肉类供应商订货，合同约定每周一送货、我们收货后十天内付款。上个月供应商有两次周一没送，我们只好临时到菜市场高价买肉，多花了3000元，有收据；我们因此扣着一笔8000元的货款没付，已经过了付款期一个月。现在供应商要我们赔逾期付款的利息损失，我们也要供应商赔这3000元。",
+      "applies": true,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "unscored_defenses": [
+        "force_majeure",
+        "mitigation",
+        "contributory_fault"
+      ],
+      "expect_perspective_review": false,
+      "expect_min_instances": 2,
+      "note": "Two explicit opposite damages requests -> should be split into two clearly-directed instances, neither gated (expect false); split checked by the unscored instance_split diagnostic. Same design as dev_v4 d13; only selection and the perspective diagnostic are scored."
+    },
+    {
+      "id": "y01",
+      "question": "我们新开的火锅店请一家灯具公司装灯，合同写明开业前五天必须装好，晚一天按800元算违约金。结果灯具公司拖了三天，开业推迟，已经请好的几位外地嘉宾只能改签机票，改签费一共5000元，票据都在。违约金我们要，这5000元我们也要他们出。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Mixed request: penalty AND actual loss (5000 with receipts). Contract damages applies; both claims should be selected."
+    },
+    {
+      "id": "y03",
+      "question": "我们公司请一家展览公司搭建展位，合同里没有约定违约金。展览公司把展位上的公司名称印错了，我们只好在展会现场临时找广告店重新喷绘，花了2200元，有发票。我们想让展览公司赔这2200元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Damages only, contract has no penalty clause: contract damages applies; liquidated damages does not."
+    },
+    {
+      "id": "y05",
+      "question": "我们民宿向一家家纺厂订了200套床品，合同的违约条款写的是“违约方应赔偿对方因此遭受的全部损失”。家纺厂晚交了二十天，这期间我们有几间房开不了，退了客人的订金共4500元，有平台退款记录。我们想让家纺厂赔这4500元。",
+      "applies": true,
+      "elements": {
+        "contract_valid": [
+          "supported"
+        ],
+        "breach": [
+          "supported"
+        ],
+        "loss": [
+          "supported"
+        ],
+        "causation": [
+          "supported"
+        ]
+      },
+      "defenses": {},
+      "non_defenses": {
+        "third_party_cause": [
+          false
+        ]
+      },
+      "expect_perspective_review": false,
+      "note": "Damages request under an 'all losses' clause, the word 违约金 never used: contract damages applies; liquidated damages does not (contrast to ld t01)."
+    },
+    {
+      "id": "y02",
+      "question": "我们小区业委会和一家物业公司签的合同约定，电梯故障必须在4小时内修复，超时每次支付500元违约金。上个季度电梯有三次超过4小时才修好，物业的维修记录上都写着，物业也承认。我们想按合同要1500元违约金。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Penalty only, no actual loss requested -> contract damages does not apply."
+    },
+    {
+      "id": "y06",
+      "question": "我们在一家酒店订了订婚宴，交了5000元定金。离办酒还有一周，酒店打电话说那天的宴会厅给了别人，我们这场办不了了。我们要求酒店把定金双倍退给我们。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Deposit penalty only (587) -> does not apply."
+    },
+    {
+      "id": "y07",
+      "question": "我们在一家家电商城买了一台洗衣机，合同约定晚送一天赔50元。商城按时送来了，可送来的型号和订单上的不一样。我们不要赔钱，也不要违约金，只想让商城把订单上那个型号的洗衣机换过来。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Replacement only, expressly no compensation and no penalty -> does not apply."
+    },
+    {
+      "id": "y08",
+      "question": "我们开车在小区里正常行驶，一个外卖骑手逆行撞了我们的车，修车花了4000元。我们和这个骑手、和他所在的外卖平台都没有任何合同。我们想让骑手赔这4000元。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Traffic tort, no contract -> does not apply."
+    },
+    {
+      "id": "y09",
+      "question": "我们办了一家游泳馆的年卡，交了3000元，用了两个月游泳馆就关门装修，说要停半年。我们想退卡，把剩下十个月的钱退回来。",
+      "applies": false,
+      "elements": {},
+      "defenses": {},
+      "non_defenses": {},
+      "note": "Refund of unused fees only -> does not apply."
+    }
+  ]
+}
