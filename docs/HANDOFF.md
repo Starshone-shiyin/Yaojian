@@ -348,7 +348,22 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
   - Dev after both changes (20261120_2257xx-2314xx cd sets, 2237xx/2252xx ld
     sets): all scored labels correct except dev_v2 v16 causation unclear
     (sampling); dev_v4 d13 perspective FP (diagnostic). Offline 202 passed.
-  - Pending: owner legal review of the v7 drafts, then freeze.
+  - Owner legal review approved (wording cleanup only); frozen as
+    `heldout_v7_{cd,ld}_cases.json`, tag `graph-v8-frozen` = a9b9fc2, doctor OK.
+  - Single run (deepseek-flash, 20261120_234808_heldout_v7_{cd,ld}_cases.*):
+    **heldout_v7 NOT accepted** (both files required).
+    - contract_damages: every numeric criterion passed (a 54/54, b 6/6, c 5/5
+      with 0 FP, d 23/23, e 0, f 0); g2/g3/g4 passed; **g1 failed**: r15
+      (worker dispatched to the debtor by a labour-dispatch agency) predicted
+      third_party_cause=true, treating the agency as the third party (model
+      still said 593 does not exempt). The only mismatch in the file.
+    - liquidated_damages: ACCEPTED (a 37/37, b 4/4, c 5/5 / 0 FP, d 21/21,
+      e 0, f 0, h1-h3 0 wrong). Unscored-by-acceptance multi-valued misses:
+      t13 ld_clause and breach = supported (mapper judged clause / breach as if
+      the contract were effective, deferring effectiveness to contract_valid).
+    - Diagnosis only, no tuning on v7. Next: dev reproductions for
+      dispatched-worker attribution and for element layering when the contract
+      is not effective; acceptance of those needs a fresh heldout_v8.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 
