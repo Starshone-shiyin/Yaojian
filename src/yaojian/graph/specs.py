@@ -69,8 +69,8 @@ class DefenseSpec(BaseModel):
     obligations: list[ObligationSpec] = []
     blocking_rule: BlockingRuleSpec | None = None
     effect: str | None = None
-    # Element whose explicit `contradicted` means no fact in the narrative can
-    # trigger the defense: post-validation then sets raised=false.
+    # Trigger element: when its status is one of this defense's
+    # `trigger_reset_statuses`, post-validation sets raised=false.
     trigger_element: str | None = None
     # Trigger-element statuses that reset raised -> false. Per-defense:
     # force_majeure resets only on no_facts, so an invoked-but-refuted event

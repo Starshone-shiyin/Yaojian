@@ -103,7 +103,7 @@
     "Worked example: gold elements {breach:[supported], loss:[unclear]}; system selects the claim and predicts breach=supported, loss=supported -> element 1/2 (conditional and fixed). Not selected: selection fn, conditional 0/0, fixed 0/2, every defense raised label scored as false.",
     "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
     "applies: true / false (no null in this set). Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim (conditional metrics); fixed-cohort metrics also count an unselected positive's labels as wrong.",
-    "Scoring is implemented by src/yaojian/eval/graph_eval.py (same contract as the dev_v4 / dev_ld_v2 revision 3 rules).",
+    "Scoring is implemented by src/yaojian/eval/graph_eval.py (same scoring contract as the current dev_v4 revision 4 / dev_ld_v2 revision 3 files).",
     "A label the LLM did not emit (missing_from_llm) or an absent element / defense / non_defense is scored as `missing`, i.e. wrong, never as the default no_facts / false. EXCEPTION, by design: when the system explicitly outputs raised=false for a defense, its sub-judgments are DERIVED no_facts by the pipeline and score normally (tests/test_graph.py test_raised_false_forces_obligations_no_facts).",
     "Defenses not listed are expected raised=false; their elements are not scored. Within a listed defense, ONLY the listed elements / obligations / blocking_rule are scored. `unscored_defenses` excludes those defenses entirely, raised included.",
     "An errored case (malformed JSON after the single repair attempt, API / network failure) is counted in `errors`, earns no selection credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric.",
@@ -361,7 +361,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "The debtor invokes a weather event, which puts force majeure in issue (fact-trigger: raised true); the narrative's official weather record refutes the event itself -> fm_event contradicted (single-valued). First held-out test of fm_event in the negative direction (no dev case has single-valued fm_event contradicted): the m06 scope rule (judge the event itself) must also work when the event did not happen. Requires the per-defense trigger reset (force_majeure resets raised only on fm_event=no_facts, not on contradicted), added after external review; dev regression dev_v4 d15."
+      "note": "The debtor invokes a weather event, which puts force majeure in issue (fact-trigger: raised true); the narrative's official weather record refutes the event itself -> fm_event contradicted (single-valued). First held-out test of fm_event in the negative direction; dev_v4 d15 covers the same legal mechanism, and this case tests generalization to a new weather-evidence narrative. The m06 scope rule (judge the event itself) must also work when the event did not happen. Requires the per-defense trigger reset (force_majeure resets raised only on fm_event=no_facts, not on contradicted), added after external review; dev regression dev_v4 d15."
     },
     {
       "id": "r06",
