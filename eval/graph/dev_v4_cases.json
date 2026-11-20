@@ -1,13 +1,14 @@
 {
  "version": "graph_dev_v4",
- "revision": 4,
+ "revision": 5,
  "status": "tunable",
  "claim_id": "contract_damages",
  "revision_log": [
   "r1 2026-11-12 initial targeted cases",
   "r2 2026-11-12 first external audit: contract text, coverage cases",
   "r3 2026-11-12 second audit: revision field, expect_min_instances on split cases",
-  "r4 (2026-11-20): add d15 (invoked force-majeure event refuted by evidence -> raised true, fm_event contradicted) after the pipeline trigger reset became per-defense (force_majeure resets only on no_facts)."
+  "r4 (2026-11-20): add d15 (invoked force-majeure event refuted by evidence -> raised true, fm_event contradicted) after the pipeline trigger reset became per-defense (force_majeure resets only on no_facts).",
+  "r5 (2026-11-21): add d16-d18 (dispatched worker / casual helpers are the debtor's side; independent supplier contrast) and d19 (contract not effective: breach must not be supported), after heldout_v7 r15 / t13 diagnostics."
  ],
  "reviewed": "2026-11-12 lead draft: dev regressions for the heldout_v6 failure mechanisms (employee perspective, post-breach storage vs contributory fault, fm_event scope, penalty requested under a loss-only clause). Tunable. 2026-11-12 external audit applied: full scoring contract written out; e01 ld_clause single-valued; d03 quantity made unambiguous; added d08 fm_causation contradicted, d09 fm_notice contradicted, d10 breach/causation contradicted, d11/d12 and e06 selection negatives, e05 ld_reduction, d13/e07 opposite explicit requests (split, no review) and d14/e08 unknown direction (review). Owner legal review pending.",
  "rules": [
@@ -502,6 +503,119 @@
    },
    "expect_perspective_review": false,
    "note": "违约方主张了交通管制这一事件，但交警部门答复从未发布通告、叙述者的车辆照常进城，证据否定事件发生：不可抗力抗辩已被提出（raised true），fm_event 单值 contradicted。对应 heldout_v7 草案 r05 暴露的复位规则冲突（不可抗力只在 no_facts 时复位）。"
+  },
+  {
+   "id": "d16_dispatched_painter_splashes",
+   "question": "我们餐厅请一家装修公司翻新包间，装修公司在现场干活的油漆工小刘是劳务派遣公司派到装修公司的。他刷漆时没有做遮挡，把包间里一套红木桌椅溅满了油漆，清理翻新花了5000元，有发票。装修公司说小刘是派遣公司的人，要我们去找派遣公司。我们想让装修公司赔。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "劳务派遣工由债务人安排实际履行，属于债务人一方（履行辅助人）；债务人把责任推给派遣公司不构成第三人原因（third_party_cause false）。对应 heldout_v7 r15 的失败机制（新情节）。"
+  },
+  {
+   "id": "d17_casual_helpers_drop_printer",
+   "question": "我们公司搬办公室，找了一家搬家公司。搬家公司当天人手不够，临时在路边雇了两个零工一起搬，零工把我们一台打印机摔坏了，修理花了1800元，有维修单。搬家公司说零工不是他们的员工，和他们无关。我们想让搬家公司赔。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "债务人临时雇来帮忙履行的人同样是债务人一方，不论是否与债务人有正式劳动关系；third_party_cause false。"
+  },
+  {
+   "id": "d18_mislabeled_cleaner_supplier",
+   "question": "我们公司请一家保洁公司做办公室保洁。保洁公司用的清洁剂是从一家化工厂买的，化工厂把标签贴错了，把强碱性的清洁剂标成了中性的。保洁员照着标签用，把会议室的实木地板泡得发白起翘，翻新花了6000元，有发票。保洁公司说是化工厂的问题。我们想让保洁公司赔。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     true
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "对照题：独立供应商（化工厂）贴错标签导致债务人履行不合格，属于第三人原因（593），债务人仍承担责任（third_party_cause true）；保洁员按标签使用，不是债务人一方的过错转移。"
+  },
+  {
+   "id": "d19_lease_effective_on_first_rent",
+   "question": "我们公司和一家设备公司签了设备租赁合同，合同写明“本合同自承租方支付首期租金之日起生效”。后来我们资金没到位，首期租金一直没付，设备公司也就没有送设备。现在我们想让设备公司赔偿没有设备导致我们停工的损失2万元。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "contradicted"
+    ],
+    "breach": [
+     "contradicted",
+     "unclear",
+     "no_facts"
+    ],
+    "loss": [
+     "supported",
+     "unclear"
+    ],
+    "causation": [
+     "contradicted",
+     "unclear",
+     "no_facts"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "合同附生效条件（支付首期租金），条件未成就，合同未生效（158）：contract_valid 单值 contradicted。合同未生效时不存在应履行的合同义务，breach 不得判 supported。对应 heldout_v7 t13 的要件分层问题（损害赔偿侧）。"
   }
  ]
 }

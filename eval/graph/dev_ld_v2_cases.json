@@ -1,12 +1,13 @@
 {
  "version": "graph_dev_ld_v2",
- "revision": 3,
+ "revision": 4,
  "status": "tunable",
  "claim_id": "liquidated_damages",
  "revision_log": [
   "r1 2026-11-12 initial targeted cases",
   "r2 2026-11-12 first external audit: contract text, coverage cases",
-  "r3 2026-11-12 second audit: revision field, expect_min_instances on split cases"
+  "r3 2026-11-12 second audit: revision field, expect_min_instances on split cases",
+  "r4 (2026-11-21): add e09 (condition precedent unfulfilled: ld_clause / breach must not be supported), e10 (condition fulfilled contrast), e11 (dispatched guards), after heldout_v7 t13 / r15 diagnostics."
  ],
  "reviewed": "2026-11-12 lead draft: dev regressions for the heldout_v6 failure mechanisms (employee perspective, post-breach storage vs contributory fault, fm_event scope, penalty requested under a loss-only clause). Tunable. 2026-11-12 external audit applied: full scoring contract written out; e01 ld_clause single-valued; d03 quantity made unambiguous; added d08 fm_causation contradicted, d09 fm_notice contradicted, d10 breach/causation contradicted, d11/d12 and e06 selection negatives, e05 ld_reduction, d13/e07 opposite explicit requests (split, no review) and d14/e08 unknown direction (review). Owner legal review pending.",
  "rules": [
@@ -191,6 +192,81 @@
    ],
    "expect_perspective_review": true,
    "note": "主体视角召回诊断：没有人提出请求，叙述者也不清楚谁能向谁主张违约金，方向不明，应拦截复核（expect true）。"
+  },
+  {
+   "id": "e09_board_approval_never_given",
+   "question": "我们公司和一家物流公司签了仓储合同，合同写明“本合同经双方董事会决议通过后生效”，里面约定物流公司延迟入库的，每天支付500元违约金。物流公司的董事会到现在也没有开会表决，物流公司也一直没有开始接收我们的货。我们想按合同要违约金。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "contradicted"
+    ],
+    "ld_clause": [
+     "contradicted",
+     "unclear"
+    ],
+    "breach": [
+     "contradicted",
+     "unclear",
+     "no_facts"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "生效条件未成就，合同未生效（158），无恶意阻止条件成就的事实（159）：contract_valid 单值 contradicted；违约金条款随合同未生效而不能适用，ld_clause contradicted/unclear，不得判 supported；不存在应履行的义务，breach 不得判 supported。对应 heldout_v7 t13。"
+  },
+  {
+   "id": "e10_approval_given_then_late",
+   "question": "我们公司和一家配件厂签了供货合同，合同写明“本合同经甲方总部盖章后生效”，约定配件厂逾期交货的，每天按货款的1%支付违约金。总部上个月已经在合同上盖了章。之后配件厂比约定晚了十天才交货。我们想按合同要违约金。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "ld_clause": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "对照题：生效条件已经成就，合同生效，违约金条款适用，三个要件都 supported；防止把“附生效条件”一律当作未生效。"
+  },
+  {
+   "id": "e11_dispatched_guards_off_post",
+   "question": "我们商场和一家安保公司签了合同，约定安保公司在每个出入口安排保安值守，每发现一次脱岗，安保公司支付800元违约金。安保公司安排的保安里有两个是劳务派遣公司派来的，他们上周脱岗了两次，监控都拍到了。安保公司说这两个人是派遣公司的人。我们想按合同要1600元违约金。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "ld_clause": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "违约金请求权中的派遣工：债务人安排实际履行的派遣保安属于债务人一方，third_party_cause false。"
   }
  ]
 }

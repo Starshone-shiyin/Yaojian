@@ -3,3 +3,4 @@
 - 调减抗辩 `ld_reduction` 的 `raised`：违约方已经请求减少违约金，或者叙述中有事实表明约定的违约金明显超过守约方的实际损失（如守约方几乎没有损失）时为 true；叙述没有涉及损失多少、也没有人请求减少的，为 false。`raised` 为 true 不表示违约方已经提出调减请求；调减须由违约方请求，不会主动调减。违约方尚未请求的，写进 `open_questions`。
 - `ld_excessive`：以违约造成的损失为基础比较。约定违约金远超已知损失的，判 `supported`；损失数额不明或存在争议的，判 `unclear`；违约金不高于或接近损失的，判 `contradicted`。是否“过分高于”还要结合履行情况、过错程度等综合判断，写进 `open_questions`。
 - 请求增加违约金（违约金低于损失）不在本请求权范围内，写进 `open_questions`，不据此改变任何要件。
+- 合同未成立、未生效或无效（`contract_valid` 为 `contradicted`）时，违约金条款随合同一起不能适用，也不存在应当履行的合同义务：`ld_clause` 和 `breach` 都不得判 `supported`，判 `contradicted`，事实不清时判 `unclear`。条款文字本身写得再清楚，也只说明约定过，不说明它已经生效。
