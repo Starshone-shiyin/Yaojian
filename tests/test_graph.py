@@ -629,12 +629,42 @@ def test_trigger_element_force_majeure_event():
             "defense_id": "force_majeure", "raised": True,
             "elements": [{"element_id": "fm_event", "status": status, "fact_ids": fids},
                          {"element_id": "fm_causation", "status": "unclear", "fact_ids": ["F1"]}]}]})
-        _validate_mapping(m, SPEC, {"F1"}, [], "contract_damages")
-        return next(d for d in m.defenses if d.defense_id == "force_majeure").raised
+        w = []
+        _validate_mapping(m, SPEC, {"F1"}, w, "contract_damages")
+        return next(d for d in m.defenses if d.defense_id == "force_majeure"), w
 
-    assert run("no_facts", []) is False       # only a third-party act, no event
-    assert run("unclear", ["F1"]) is True     # an event vaguely stated: keep
-    assert run("supported", ["F1"]) is True   # e.g. earthquake at the supplier
+    # fm_event contradicted: the party invoked an event the evidence refutes ->
+    # force_majeure resets only on no_facts, so raised stays true and
+    # sub-judgments are untouched (no reset warning)
+    d, w = run("contradicted", ["F1"])
+    assert d.raised is True
+    assert d.elements[0].status == "contradicted" and d.elements[0].fact_ids == ["F1"]
+    assert d.elements[1].status == "unclear"
+    assert not any("trigger element" in x for x in w)
+    # fm_event no_facts: no event at all -> reset, all sub-judgments no_facts
+    d, w = run("no_facts", [])
+    assert d.raised is False
+    assert all(e.status == "no_facts" and e.fact_ids == [] for e in d.elements)
+    assert any("trigger element fm_event no_facts" in x for x in w)
+    for s in ("supported", "unclear"):
+        d, _ = run(s, ["F1"])
+        assert d.raised is True              # vague or present event: keep
+
+
+def test_trigger_reset_statuses_validation():
+    import yaojian.graph.specs as sp
+    base = {"id": "d", "label": "x", "trigger_element": "e",
+            "elements": [{"id": "e", "label": "l", "burden": "r"}]}
+    with pytest.raises(Exception):  # empty reset list
+        sp.DefenseSpec.model_validate({**base, "trigger_reset_statuses": []})
+    with pytest.raises(Exception):  # duplicates
+        sp.DefenseSpec.model_validate(
+            {**base, "trigger_reset_statuses": ["no_facts", "no_facts"]})
+    with pytest.raises(Exception):  # non-default without trigger_element
+        sp.DefenseSpec.model_validate(
+            {"id": "d", "label": "x", "trigger_reset_statuses": ["no_facts"]})
+    with pytest.raises(Exception):  # unsupported status literal
+        sp.DefenseSpec.model_validate({**base, "trigger_reset_statuses": ["unclear"]})
 
 
 def test_trigger_element_must_be_defense_element(tmp_path):

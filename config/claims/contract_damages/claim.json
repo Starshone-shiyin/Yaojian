@@ -179,7 +179,7 @@
   "notes": [
     "raised_by 只表示由哪一方主张该抗辩；举证责任以各要件的 burden 为准，不从 raised_by 继承。",
     "图谱里的 raised 指叙述中出现了可能触发该抗辩的事实，不等于对方已经正式提出。",
-    "trigger_element：该要件被判为 contradicted（如守约方已采取适当措施）或 no_facts（如除第三人行为外没有任何客观事件）时，说明叙述中没有可能触发该抗辩的事实，程序将 raised 改为 false 并记录警告。unclear 不触发改判。"
+    "trigger_element：该要件被判为配置中的复位状态时（默认 contradicted 或 no_facts，如守约方已采取适当措施、除第三人行为外没有任何客观事件），说明叙述中没有可能触发该抗辩的事实，程序将 raised 改为 false 并记录警告。不可抗力只在 no_facts 时复位：当事人主张了某一事件但证据否定其发生的，抗辩已被提出，保留 raised=true 与 fm_event=contradicted。unclear 不触发改判。"
   ],
   "out_of_corpus_authorities": [
     {

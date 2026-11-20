@@ -1,12 +1,13 @@
 {
  "version": "graph_dev_v4",
- "revision": 3,
+ "revision": 4,
  "status": "tunable",
  "claim_id": "contract_damages",
  "revision_log": [
   "r1 2026-11-12 initial targeted cases",
   "r2 2026-11-12 first external audit: contract text, coverage cases",
-  "r3 2026-11-12 second audit: revision field, expect_min_instances on split cases"
+  "r3 2026-11-12 second audit: revision field, expect_min_instances on split cases",
+  "r4 (2026-11-20): add d15 (invoked force-majeure event refuted by evidence -> raised true, fm_event contradicted) after the pipeline trigger reset became per-defense (force_majeure resets only on no_facts)."
  ],
  "reviewed": "2026-11-12 lead draft: dev regressions for the heldout_v6 failure mechanisms (employee perspective, post-breach storage vs contributory fault, fm_event scope, penalty requested under a loss-only clause). Tunable. 2026-11-12 external audit applied: full scoring contract written out; e01 ld_clause single-valued; d03 quantity made unambiguous; added d08 fm_causation contradicted, d09 fm_notice contradicted, d10 breach/causation contradicted, d11/d12 and e06 selection negatives, e05 ld_reduction, d13/e07 opposite explicit requests (split, no review) and d14/e08 unknown direction (review). Owner legal review pending.",
  "rules": [
@@ -462,6 +463,45 @@
    ],
    "expect_perspective_review": true,
    "note": "主体视角召回诊断：没有任何一方提出请求，叙述者自己也不知道谁向谁主张，请求方向不明，应拦截复核（expect true）；只评选择和视角诊断。"
+  },
+  {
+   "id": "d15_invoked_traffic_control_refuted",
+   "question": "我们超市向一家饮料批发商订了300箱矿泉水，约定7月1日送到。批发商7月6日才送来，说是那几天市里因为举办活动实行交通管制，货车进不了城。可我们问了交警部门，那几天根本没有发布过任何交通管制的通告，我们自己的送货车也天天照常进城。因为断货，我们只好从附近另一家批发商临时调了100箱，多花了600元，有收据。我们想让批发商赔这600元。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "breach": [
+     "supported"
+    ],
+    "loss": [
+     "supported"
+    ],
+    "causation": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {
+    "force_majeure": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "fm_event": [
+       "contradicted"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "expect_perspective_review": false,
+   "note": "违约方主张了交通管制这一事件，但交警部门答复从未发布通告、叙述者的车辆照常进城，证据否定事件发生：不可抗力抗辩已被提出（raised true），fm_event 单值 contradicted。对应 heldout_v7 草案 r05 暴露的复位规则冲突（不可抗力只在 no_facts 时复位）。"
   }
  ]
 }

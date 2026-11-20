@@ -7,6 +7,7 @@
     "kind": "责任免除",
     "raised_by": "respondent",
     "trigger_element": "fm_event",
+    "trigger_reset_statuses": ["no_facts"],
     "basis": [
       {
         "law_name": "中华人民共和国民法典",

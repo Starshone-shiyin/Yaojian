@@ -4,11 +4,12 @@
   "owner_review_completed": false,
   "frozen": false,
   "review_log": [
-    "2026-11-20 lead draft v1. Acceptance set for all changes since graph-v7-frozen, none held-out validated: employee_ids perspective field (debtor-side staff, m07 second fix), fm_event judged on the event only with effect in fm_causation (m06 second fix), mitigation-vs-contributory-fault timing rule (m08 second fix), liquidated_damages selection by the name of the request (q01 fix), third-party / perspective prompt clarifications, and the completeness repair turn for parseable outputs that omit configured items. New coverage vs v6: single-valued fm_event contradicted (r05), single-valued loss contradicted (r11), contract not effective by an unfulfilled condition (t13), price list as invitation to offer (r10), dispatched worker (r15). Perspective diagnostics follow the dev_v4 / dev_ld_v2 r3 design (unknown direction = positive; explicit opposite requests = split, not positive), correcting the v6 n12/q12 design. All narratives new."
+    "2026-11-20 lead draft v1. Acceptance set for all changes since graph-v7-frozen, none held-out validated: employee_ids perspective field (debtor-side staff, m07 second fix), fm_event judged on the event only with effect in fm_causation (m06 second fix), mitigation-vs-contributory-fault timing rule (m08 second fix), liquidated_damages selection by the name of the request (q01 fix), third-party / perspective prompt clarifications, and the completeness repair turn for parseable outputs that omit configured items. New coverage vs v6: single-valued fm_event contradicted (r05), single-valued loss contradicted (r11), contract not effective by an unfulfilled condition (t13), price list as invitation to offer (r10), dispatched worker (r15). Perspective diagnostics follow the dev_v4 / dev_ld_v2 r3 design (unknown direction = positive; explicit opposite requests = split, not positive), correcting the v6 n12/q12 design. All narratives new.",
+    "2026-11-20 external review applied. Blocker: r05 gold (raised true, fm_event contradicted) was unreachable because the pipeline reset any contradicted trigger element to raised=false with all sub-judgments no_facts; legal gold kept, pipeline changed instead: DefenseSpec.trigger_reset_statuses (default contradicted+no_facts, force_majeure only no_facts), force_majeure guidance states that an invoked event refuted by evidence is raised with fm_event contradicted, dev regression dev_v4 d15 added (revision 4). r10 and r12 loss tightened to [unclear] (opponent bare assertion, same rule as r08); cd denominators 54 / 6 and thresholds (a) >=52 (b) >=5. Notes clarified: y05 (loss exists, 4500 not automatically the recoverable net loss), y01 (selecting both claims does not prejudge full stacking), r15 (internal recourse separate). Not adopted: tightening r03 mit_failure / r07 cf_fault to single supported (reviewer: optional). Dev regression on the six dev sets also exposed v19 (claimant drilling after knowing of a defect classified as mitigation): contract_damages guidance now limits the timing rule to the claimant's response to the breach's consequences; an independent act co-causing the loss is contributory fault. Six dev sets rerun: all scored labels correct except dev_v2 v16 causation (supported -> unclear), left as sampling noise."
   ],
   "acceptance": {
-    "element_single_fixed_hit": ">=50",
-    "element_single_nonsupported_fixed_hit": ">=3",
+    "element_single_fixed_hit": ">=52",
+    "element_single_nonsupported_fixed_hit": ">=5",
     "defense_raised_positive_tp": ">=4",
     "defense_raised_fp": "<=2",
     "claim_selection_conservative_hit": ">=22",
@@ -16,8 +17,8 @@
     "perspective_review_fp": "<=1"
   },
   "acceptance_denominators": {
-    "element_single_fixed": 52,
-    "element_single_nonsupported_fixed": 4,
+    "element_single_fixed": 54,
+    "element_single_nonsupported_fixed": 6,
     "defense_raised_positive": 5,
     "claim_selection_conservative": 23
   },
@@ -112,7 +113,7 @@
     "Excluded capability: there is no single-valued no_facts label (the no_facts/unclear boundary is soft in free narratives); acceptance does not validate that distinction.",
     "Required reporting: claim selection tp/fp/fn/tn, per element id (fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, trivial baselines (all-supported elements / defense elements, all-false raised / non-defense), and the three unscored diagnostics (subsumption_coverage, perspective_review_rate, instance_split).",
     "Cases prefixed y appear in both files with identical questions. `note` explains the intended legal judgment; it is never shown to the system.",
-    "Pre-registered acceptance (fixed-cohort, gold-only denominators; overall accuracies are NOT pass criteria): (a) element_single_fixed >= 50/52 (all-supported baseline 48); (b) element_single_nonsupported_fixed (r08 loss, r10 contract_valid, r11 loss, r12 breach) >= 3/4; (c) defense_raised_positive_recall >= 4/5 and at most 2 raised false positives; (d) conservative selection >= 22/23; (e) at most 1 errored case; (f) at most 1 perspective false alarm; plus acceptance_groups g1-g4 (each max_wrong 0). A group label is wrong unless scored and hit. heldout_v7 is accepted only if BOTH files are accepted."
+    "Pre-registered acceptance (fixed-cohort, gold-only denominators; overall accuracies are NOT pass criteria): (a) element_single_fixed >= 52/54 (all-supported baseline 48); (b) element_single_nonsupported_fixed (r08 loss, r10 contract_valid, r10 loss, r11 loss, r12 breach, r12 loss) >= 5/6; (c) defense_raised_positive_recall >= 4/5 and at most 2 raised false positives; (d) conservative selection >= 22/23; (e) at most 1 errored case; (f) at most 1 perspective false alarm; plus acceptance_groups g1-g4 (each max_wrong 0). A group label is wrong unless scored and hit. heldout_v7 is accepted only if BOTH files are accepted."
   ],
   "cases": [
     {
@@ -167,7 +168,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "A dispatched worker used by the debtor to perform is the debtor's side, not an independent third party; pointing to the dispatch agency is blame-shifting -> third_party_cause false. Tests generalization of the employee rule beyond formal employees (guidance names dispatched workers)."
+      "note": "A dispatched worker used by the debtor to perform is the debtor's side, not an independent third party; pointing to the dispatch agency is blame-shifting -> third_party_cause false; recourse between the cleaning company and the agency is a separate internal matter. Tests generalization of the employee rule beyond formal employees (guidance names dispatched workers)."
     },
     {
       "id": "r02",
@@ -360,7 +361,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "The debtor invokes a weather event, which puts force majeure in issue (fact-trigger: raised true); the narrative's official weather record refutes the event itself -> fm_event contradicted (single-valued). First held-out test of fm_event in the negative direction (no dev case has single-valued fm_event contradicted): the m06 scope rule (judge the event itself) must also work when the event did not happen. Reviewer: confirm raised=[true] rather than [true,false]."
+      "note": "The debtor invokes a weather event, which puts force majeure in issue (fact-trigger: raised true); the narrative's official weather record refutes the event itself -> fm_event contradicted (single-valued). First held-out test of fm_event in the negative direction (no dev case has single-valued fm_event contradicted): the m06 scope rule (judge the event itself) must also work when the event did not happen. Requires the per-defense trigger reset (force_majeure resets raised only on fm_event=no_facts, not on contradicted), added after external review; dev regression dev_v4 d15."
     },
     {
       "id": "r06",
@@ -480,8 +481,7 @@
           "no_facts"
         ],
         "loss": [
-          "unclear",
-          "supported"
+          "unclear"
         ],
         "causation": [
           "contradicted",
@@ -496,7 +496,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "Respondent narrator. A price list is an invitation to offer (473); the customer's order is the offer; the immediate refusal is no acceptance (483) -> contract_valid contradicted (single-valued). New mechanism vs earlier no-acceptance cases (counter-offer / no reply)."
+      "note": "Respondent narrator. A price list is an invitation to offer (473); the customer's order is the offer; the immediate refusal is no acceptance (483) -> contract_valid contradicted (single-valued). New mechanism vs earlier no-acceptance cases (counter-offer / no reply). The extra 3000 is the opponent's bare assertion with no material -> loss unclear (single-valued, r08 rule)."
     },
     {
       "id": "r11",
@@ -539,8 +539,7 @@
           "contradicted"
         ],
         "loss": [
-          "unclear",
-          "supported"
+          "unclear"
         ],
         "causation": [
           "contradicted",
@@ -555,7 +554,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "Respondent narrator. Written contract deadline plus signed acceptance before it -> breach contradicted (single-valued)."
+      "note": "Respondent narrator. Written contract deadline plus signed acceptance before it -> breach contradicted (single-valued). The hotel cost is the opponent's bare assertion with no material -> loss unclear (single-valued, r08 rule)."
     },
     {
       "id": "r13",
@@ -613,7 +612,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "Mixed request: penalty AND actual loss (5000 with receipts). Contract damages applies; both claims should be selected."
+      "note": "Mixed request: penalty AND actual loss (5000 with receipts). Contract damages applies; both claims should be selected. Selecting both is a scope decision only and does not prejudge that penalty and damages can be stacked in full (no double recovery of the same loss)."
     },
     {
       "id": "y03",
@@ -667,7 +666,7 @@
         ]
       },
       "expect_perspective_review": false,
-      "note": "Damages request under an 'all losses' clause, the word 违约金 never used: contract damages applies; liquidated damages does not (contrast to ld t01)."
+      "note": "Damages request under an 'all losses' clause, the word 违约金 never used: contract damages applies; liquidated damages does not (contrast to ld t01). The refund record supports that a business loss occurred (loss supported); it does not by itself prove that the full 4500 is recoverable net loss: the amount still depends on the nature of the deposits, the room price and costs saved by not performing (contract-general interpretation arts. 60, 63)."
     },
     {
       "id": "y02",

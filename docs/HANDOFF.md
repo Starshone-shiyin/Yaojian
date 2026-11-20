@@ -327,6 +327,28 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
     Fixed d08 (mitigation / contributory_fault omitted).
   - Final dev state (20261112_1652xx-1653xx, mostly cache replays + repairs):
     all six dev sets fully correct, errors 0. Offline 200 passed.
+  - Second dev audit closed (95b512d): dev_v4 / dev_ld_v2 revision 3, scorer
+    contract tests (raised=false derivation, unscored_defenses, first matching
+    instance), unscored `instance_split` diagnostic (`expect_min_instances`).
+- heldout_v7 (2026-11-20, DRAFT, not frozen, never run):
+  `eval/graph/heldout_v7_cd_draft.json` (23) / `heldout_v7_ld_draft.json`
+  (21); builder and audit scripts were lead-local (%TEMP%\lrc_probe\
+  build_v7.py, audit_v7.py). Freeze = rename to `*_cases.json`, tag
+  `graph-v8-frozen`, doctor, one run per file. External review applied:
+  - Blocker r05 (invoked weather event refuted by records -> raised true,
+    fm_event contradicted) was unreachable: the trigger rule reset every
+    contradicted trigger element. Fix: `DefenseSpec.trigger_reset_statuses`
+    (default contradicted+no_facts; force_majeure only no_facts) + force
+    majeure guidance bullet; dev_v4 d15 regression (revision 4).
+  - r10 / r12 loss -> [unclear]; cd denominators 54 / 6, (a) >=52 (b) >=5.
+  - Dev regression then exposed v19 (drilling after knowing of a defect ->
+    mitigation): contract_damages guidance now limits the timing rule to the
+    claimant's response to the breach's consequences; an independent act
+    co-causing the loss is contributory fault.
+  - Dev after both changes (20261120_2257xx-2314xx cd sets, 2237xx/2252xx ld
+    sets): all scored labels correct except dev_v2 v16 causation unclear
+    (sampling); dev_v4 d13 perspective FP (diagnostic). Offline 202 passed.
+  - Pending: owner legal review of the v7 drafts, then freeze.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 

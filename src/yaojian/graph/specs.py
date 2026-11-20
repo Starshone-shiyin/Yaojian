@@ -15,6 +15,7 @@ import copy
 import json
 import re
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, model_validator
 
@@ -71,12 +72,24 @@ class DefenseSpec(BaseModel):
     # Element whose explicit `contradicted` means no fact in the narrative can
     # trigger the defense: post-validation then sets raised=false.
     trigger_element: str | None = None
+    # Trigger-element statuses that reset raised -> false. Per-defense:
+    # force_majeure resets only on no_facts, so an invoked-but-refuted event
+    # keeps raised=true with the trigger element contradicted.
+    trigger_reset_statuses: list[Literal["contradicted", "no_facts"]] = [
+        "contradicted", "no_facts"]
 
     @model_validator(mode="after")
     def _trigger_element_known(self) -> "DefenseSpec":
         if self.trigger_element and self.trigger_element not in {e.id for e in self.elements}:
             raise ValueError(f"{self.id}: trigger_element {self.trigger_element!r} "
                              "is not one of its elements")
+        if not self.trigger_reset_statuses:
+            raise ValueError(f"{self.id}: trigger_reset_statuses must not be empty")
+        if len(set(self.trigger_reset_statuses)) != len(self.trigger_reset_statuses):
+            raise ValueError(f"{self.id}: trigger_reset_statuses has duplicates")
+        if (self.trigger_element is None
+                and self.trigger_reset_statuses != ["contradicted", "no_facts"]):
+            raise ValueError(f"{self.id}: trigger_reset_statuses without trigger_element")
         return self
 
 
