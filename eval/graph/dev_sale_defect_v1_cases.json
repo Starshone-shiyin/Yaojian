@@ -1,0 +1,180 @@
+{
+ "version": "graph_dev_sale_defect_v1",
+ "revision": 1,
+ "status": "tunable",
+ "claim_id": "sale_defect",
+ "revision_log": [
+  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending"
+ ],
+ "reviewed": "2026-11-26 lead draft. Tunable. Owner legal review pending.",
+ "rules": [
+  "Scope: initial dev set for the sale_defect claim package (positives with non-supported labels plus selection negatives). Not a benchmark.",
+  "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+  "applies: true / false / null (null = either answer acceptable; not scored, including conservative scoring).",
+  "Scoring is inherited from src/yaojian/eval/graph_eval.py, the same contract as every other graph gold file.",
+  "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim (conditional metrics); fixed-cohort metrics also count an unselected positive's labels as wrong.",
+  "A label the LLM did not emit (missing_from_llm) or an absent element / defense / non_defense is scored as `missing`, i.e. wrong, never as the default no_facts / false.",
+  "Defenses not listed are expected raised=false; their elements are not scored. Within a listed defense, ONLY the listed elements / obligations / blocking_rule are scored; unlisted ones are deliberately unscored.",
+  "An errored case (malformed JSON after the single repair attempt, API / network failure) is counted in `errors`, earns no selection tp/fp/fn/tn credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric.",
+  "Claimant / respondent follow the direction of the request (who demands what from whom), not the narrator.",
+  "Required reporting: claim selection tp/fp/fn/tn, per element id (fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, and the trivial baselines (all-supported elements / defense elements, all-false raised / non-defense).",
+  "`note` explains the intended legal judgment; it is never shown to the system."
+ ],
+ "cases": [
+  {
+   "id": "s01_fridge_not_cooling",
+   "question": "我在家电商场买了一台冰箱，送到家第三天就不制冷了，我当天打电话给商场，商场派人看了，说是压缩机坏了。我要求商场给我换一台新的。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "quality_nonconforming": [
+     "supported"
+    ],
+    "timely_notice": [
+     "supported"
+    ],
+    "remedy_fit": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "质量不符经出卖人查验（第617条），收货三天内通知（第621条），压缩机故障请求更换相当（第582条）。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "s02_floor_cracks_three_years",
+   "question": "三年前我从建材店买了一批实木地板，合同没有约定质量保证期，也没约定检验期。最近地板大面积开裂，我才去找建材店，要求他们退货。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "quality_nonconforming": [
+     "supported",
+     "unclear"
+    ],
+    "timely_notice": [
+     "contradicted"
+    ],
+    "remedy_fit": [
+     "unclear",
+     "contradicted",
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "未约定检验期和质保期，自收货起已超两年未通知，视为质量符合约定（第621条第二款），timely_notice 单值 contradicted。开裂是否源于质量问题而非使用环境，允许 unclear。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "s03_small_scratch_whole_set",
+   "question": "我买了一套三件套真皮沙发，送到时发现其中一张单人沙发侧面有一道一厘米长的划痕，我当时就跟送货员说了，拍了照。我要求商家把整套沙发全部退货。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "quality_nonconforming": [
+     "supported"
+    ],
+    "timely_notice": [
+     "supported"
+    ],
+    "remedy_fit": [
+     "unclear",
+     "contradicted"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "轻微外观瑕疵即请求整套退货，与瑕疵程度不相当，未达不能实现合同目的（第582条、第610条）。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "s04_matches_sample_dislikes_color",
+   "question": "我在网上定做了窗帘，下单前商家寄了布样给我确认，我确认了。窗帘做好送来，颜色和布样一模一样，但挂上去我觉得颜色太暗不好看，当天就联系商家要求退货。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "quality_nonconforming": [
+     "contradicted"
+    ],
+    "timely_notice": [
+     "supported",
+     "no_facts"
+    ],
+    "remedy_fit": [
+     "contradicted",
+     "unclear",
+     "no_facts"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "按样品买卖，交付物与样品一致（第635条），质量符合约定，quality_nonconforming 单值 contradicted。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "s05_flood_car_concealed",
+   "question": "两年半前我从一家二手车行买了一辆车，车行说车况良好、没有事故。最近修车时师傅说这车明显泡过水，车行的收车记录也写着“水淹车”。我要求车行退车退款。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "quality_nonconforming": [
+     "supported"
+    ],
+    "timely_notice": [
+     "supported"
+    ],
+    "remedy_fit": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "出卖人知道标的物不符合约定却隐瞒，买受人不受两年通知期限限制（第621条第三款），timely_notice 单值 supported；泡水车属于重大瑕疵，请求退车相当。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "s06_only_damages_for_spoiled_food",
+   "question": "我家新买的冰柜坏了，商家已经给换了新的。但冰柜坏的时候里面的海鲜全坏了，我只想让商家赔这些海鲜的钱。",
+   "applies": false,
+   "note": "负例：补救已完成，只请求赔偿损失，属于违约损害赔偿。"
+  },
+  {
+   "id": "s07_seven_day_return",
+   "question": "我在网上买了一件外套，收到后没有任何质量问题，就是穿着不太合身，我想用七天无理由退货退回去。",
+   "applies": false,
+   "note": "负例：无质量问题，属于网购七天无理由退货，不是质量瑕疵请求权。"
+  }
+ ]
+}

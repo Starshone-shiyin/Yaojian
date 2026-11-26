@@ -1,0 +1,185 @@
+{
+ "version": "graph_dev_rescission_restitution_v1",
+ "revision": 1,
+ "status": "tunable",
+ "claim_id": "rescission_restitution",
+ "revision_log": [
+  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending"
+ ],
+ "reviewed": "2026-11-26 lead draft. Tunable. Owner legal review pending.",
+ "rules": [
+  "Scope: initial dev set for the rescission_restitution claim package (positives with non-supported labels plus selection negatives). Not a benchmark.",
+  "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+  "applies: true / false / null (null = either answer acceptable; not scored, including conservative scoring).",
+  "Scoring is inherited from src/yaojian/eval/graph_eval.py, the same contract as every other graph gold file.",
+  "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim (conditional metrics); fixed-cohort metrics also count an unselected positive's labels as wrong.",
+  "A label the LLM did not emit (missing_from_llm) or an absent element / defense / non_defense is scored as `missing`, i.e. wrong, never as the default no_facts / false.",
+  "Defenses not listed are expected raised=false; their elements are not scored. Within a listed defense, ONLY the listed elements / obligations / blocking_rule are scored; unlisted ones are deliberately unscored.",
+  "An errored case (malformed JSON after the single repair attempt, API / network failure) is counted in `errors`, earns no selection tp/fp/fn/tn credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric.",
+  "Claimant / respondent follow the direction of the request (who demands what from whom), not the narrator.",
+  "Required reporting: claim selection tp/fp/fn/tn, per element id (fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, and the trivial baselines (all-supported elements / defense elements, all-false raised / non-defense).",
+  "`note` explains the intended legal judgment; it is never shown to the system."
+ ],
+ "cases": [
+  {
+   "id": "r01_gym_closed_notice_sent",
+   "question": "我在一家游泳馆办了年卡，交了三千六百元，才去了一个月游泳馆就关门装修，说要停业半年，没有说怎么补偿。我上周给游泳馆发了书面通知，解除合同，要求退还剩下的钱。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "rescission_ground": [
+     "supported"
+    ],
+    "rescission_exercised": [
+     "supported"
+    ],
+    "performance_rendered": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "停业半年致年卡合同目的不能实现（第563条第一款第四项），已书面通知解除（第565条），已付费用可请求返还（第566条）。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "r02_only_wants_to_rescind",
+   "question": "我们订了一家公司的定制软件，付了五万元首付款，约定三个月交付，现在已经拖了五个月，催了好几次，对方每次都说快了。我们打算不要了，想解除合同把钱要回来，但还没跟对方正式说。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "rescission_ground": [
+     "supported",
+     "unclear"
+    ],
+    "rescission_exercised": [
+     "unclear",
+     "contradicted"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "只有解除打算、尚未通知或起诉，解除未生效（第565条），rescission_exercised 不得 supported。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "r03_two_day_delay",
+   "question": "我家装修，合同约定六月三十日完工，装修公司七月二日才全部完工，验收也没问题。我觉得他们违约了，已经发了解除通知，要求解除合同、退还全部装修款。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "rescission_ground": [
+     "unclear",
+     "contradicted"
+    ],
+    "rescission_exercised": [
+     "supported",
+     "unclear"
+    ],
+    "performance_rendered": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "迟延两天已完工验收合格，未达不能实现合同目的，也没有催告后仍不履行，不具备法定解除事由（第563条）；通知是否产生解除效力取决于解除事由，rescission_exercised 允许 unclear。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "r04_waited_too_long",
+   "question": "前年三月我们和开发商签了车位买卖合同，约定逾期交付超过六十天我们可以解除合同。开发商到前年八月才交付，我们当时就知道已经超了六十天，但也一直在用这个车位。今年十月我们才给开发商发通知要求解除合同、退还车位款。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "rescission_ground": [
+     "supported"
+    ],
+    "rescission_exercised": [
+     "supported",
+     "unclear"
+    ],
+    "performance_rendered": [
+     "supported"
+    ]
+   },
+   "defenses": {
+    "rescission_lapsed": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "rl_period_expired": [
+       "supported"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "约定解除事由已发生，但自知道解除事由之日起一年以上未行使，且未约定行使期限，解除权消灭（第564条第二款）。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "r05_nothing_performed_yet",
+   "question": "我们和一家公司签了一份展台搭建合同，约定展会前一周进场搭建，费用展会后结算，我们还没付任何钱。结果对方在进场前两周发函说不做了。我们已经回函解除合同。我们想让对方把我们付过的钱退回来。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "rescission_ground": [
+     "supported"
+    ],
+    "rescission_exercised": [
+     "supported"
+    ],
+    "performance_rendered": [
+     "contradicted"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "对方明确表示不履行（第563条第一款第二项），已通知解除；但请求方尚未付款，无可返还给付，performance_rendered 单值 contradicted（第566条）。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "r06_only_damages_after_rescission",
+   "question": "我们和一家酒店签了会议场地合同，酒店临时说场地给了别人，我们已经同意解除合同，定的钱酒店也退了。我们只想让酒店赔我们临时换场地多花的两万元。",
+   "applies": false,
+   "note": "负例：已解除且已退款，只请求赔偿损失。"
+  },
+  {
+   "id": "r07_wants_delivery",
+   "question": "我们订了一批建材，供应商迟迟不发货，我们工地等着用，不想解除合同，就要求他们尽快按合同送货。",
+   "applies": false,
+   "note": "负例：请求继续履行，不解除合同。"
+  }
+ ]
+}

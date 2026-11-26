@@ -1,0 +1,217 @@
+{
+ "version": "graph_dev_earnest_money_v1",
+ "revision": 1,
+ "status": "tunable",
+ "claim_id": "earnest_money",
+ "revision_log": [
+  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending"
+ ],
+ "reviewed": "2026-11-26 lead draft. Tunable. Owner legal review pending.",
+ "rules": [
+  "Scope: initial dev set for the earnest_money claim package (positives with non-supported labels plus selection negatives). Not a benchmark.",
+  "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+  "applies: true / false / null (null = either answer acceptable; not scored, including conservative scoring).",
+  "Scoring is inherited from src/yaojian/eval/graph_eval.py, the same contract as every other graph gold file.",
+  "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim (conditional metrics); fixed-cohort metrics also count an unselected positive's labels as wrong.",
+  "A label the LLM did not emit (missing_from_llm) or an absent element / defense / non_defense is scored as `missing`, i.e. wrong, never as the default no_facts / false.",
+  "Defenses not listed are expected raised=false; their elements are not scored. Within a listed defense, ONLY the listed elements / obligations / blocking_rule are scored; unlisted ones are deliberately unscored.",
+  "An errored case (malformed JSON after the single repair attempt, API / network failure) is counted in `errors`, earns no selection tp/fp/fn/tn credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric.",
+  "Claimant / respondent follow the direction of the request (who demands what from whom), not the narrator.",
+  "Required reporting: claim selection tp/fp/fn/tn, per element id (fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, and the trivial baselines (all-supported elements / defense elements, all-false raised / non-defense).",
+  "`note` explains the intended legal judgment; it is never shown to the system."
+ ],
+ "cases": [
+  {
+   "id": "m01_seller_resold_goods",
+   "question": "我们茶叶店向一家茶厂订了一批春茶，货款十万元，合同写明“买方支付定金一万元”，签约当天我们就转了一万元定金。后来茶厂把这批茶以更高的价格卖给了别人，明确告诉我们不会再给我们供货。我们想让茶厂双倍返还定金。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "deposit_paid": [
+     "supported"
+    ],
+    "breach_frustrating": [
+     "supported"
+    ],
+    "deposit_cap": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "收受定金方明确拒绝履行（第587条），致不能实现合同目的；定金为标的额10%，未超上限。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "m02_receipt_says_dingjin_deposit",
+   "question": "我在一家家具店订了一张定制餐桌，店员开的收据上写的是“订金五千元”，合同里也只写了“预交订金五千元”，没有写不履行要怎么处理。家具店后来说木料没了，做不了。我想按定金规则让他们双倍返还，也就是一万元。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "deposit_paid": [
+     "contradicted",
+     "unclear"
+    ],
+    "breach_frustrating": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "以双倍返还的名义请求，选中本请求权；但交付的是“订金”且未约定定金性质，不产生定金罚则效力（合同编通则解释第67条），deposit_paid 以 contradicted 为主。木料没了做不了属于不能履行，合同目的落空，breach_frustrating 允许 unclear。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "m03_deposit_exceeds_cap",
+   "question": "我们公司向一家印刷厂订了一批宣传册，总价五万元，合同约定定金一万五千元，我们已经付了。印刷厂收钱后一直没开工，展会都结束了也没交货，宣传册已经没用了。我们要求印刷厂双倍返还定金三万元。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "deposit_paid": [
+     "supported"
+    ],
+    "breach_frustrating": [
+     "supported"
+    ],
+    "deposit_cap": [
+     "contradicted"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "定金占标的额30%，超过20%的部分（5000元）不产生定金效力（第586条第二款），deposit_cap 单值 contradicted；展会结束未交货，不能实现合同目的。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "m04_payer_walks_away",
+   "question": "我们民宿和一家婚庆公司签了场地租用合同，婚庆公司付了三千元定金，场地费一共两万。到了日子前一周，婚庆公司说新人取消了婚礼，不租了。婚庆公司现在要我们退定金，我们觉得按合同定金不用退。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "deposit_paid": [
+     "supported"
+    ],
+    "breach_frustrating": [
+     "supported"
+    ],
+    "deposit_cap": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "给付定金一方拒绝履行，无权请求返还定金（第587条）；请求方向为民宿主张不予返还。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "m05_short_delay_only",
+   "question": "我在电器城买了一台空调，交了五百元定金，约定周六送货安装，结果周一才装好，现在空调用得好好的。我觉得他们违约了，想让他们双倍返还定金。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "deposit_paid": [
+     "supported"
+    ],
+    "breach_frustrating": [
+     "contradicted",
+     "unclear"
+    ],
+    "deposit_cap": [
+     "no_facts",
+     "unclear",
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "迟延两天且已正常履行，未致不能实现合同目的（第587条），不适用定金罚则。标的额没有写明，deposit_cap 允许 no_facts / unclear；500元定金对空调一般不会超限，也允许 supported。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "m06_flood_destroys_workshop",
+   "question": "我们向一家竹编工坊订了两百个竹篮，付了两千元定金，货款一万元。交货前十天，当地遭遇特大洪水，工坊整个被淹，竹料和半成品全被冲走，工坊当天就打电话告诉了我们，还发了照片。现在交货期过了，我们想让工坊双倍返还定金。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "deposit_paid": [
+     "supported"
+    ],
+    "breach_frustrating": [
+     "supported",
+     "unclear"
+    ],
+    "deposit_cap": [
+     "supported"
+    ]
+   },
+   "defenses": {
+    "force_majeure": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "fm_event": [
+       "supported"
+      ],
+      "fm_causation": [
+       "supported",
+       "unclear"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "特大洪水在交货期前发生、直接导致不能履行，工坊及时通知，不可抗力抗辩触发且事件、因果成立（第590条）。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "m07_only_prepayment_refund",
+   "question": "我在一家健身房预付了三千元会员费，健身房后来关门了。我只想把这三千元预付款要回来。",
+   "applies": false,
+   "note": "负例：只请求返还预付款，不以定金名义请求。"
+  },
+  {
+   "id": "m08_only_penalty",
+   "question": "我们和一家物流公司签了运输合同，约定迟延一天按运费的百分之一支付违约金，物流公司迟延了五天。我们只想按合同要违约金。",
+   "applies": false,
+   "note": "负例：只请求违约金，没有定金。"
+  }
+ ]
+}

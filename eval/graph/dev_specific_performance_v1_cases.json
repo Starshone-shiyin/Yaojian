@@ -1,0 +1,187 @@
+{
+ "version": "graph_dev_specific_performance_v1",
+ "revision": 1,
+ "status": "tunable",
+ "claim_id": "specific_performance",
+ "revision_log": [
+  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending"
+ ],
+ "reviewed": "2026-11-26 lead draft. Tunable. Owner legal review pending.",
+ "rules": [
+  "Scope: initial dev set for the specific_performance claim package (positives with non-supported labels plus selection negatives). Not a benchmark.",
+  "Each status field lists ALL acceptable statuses; a prediction is correct if it is in the list.",
+  "applies: true / false / null (null = either answer acceptable; not scored, including conservative scoring).",
+  "Scoring is inherited from src/yaojian/eval/graph_eval.py, the same contract as every other graph gold file.",
+  "Element, defense and non_defense labels are scored only when gold applies is true AND the system selected the claim (conditional metrics); fixed-cohort metrics also count an unselected positive's labels as wrong.",
+  "A label the LLM did not emit (missing_from_llm) or an absent element / defense / non_defense is scored as `missing`, i.e. wrong, never as the default no_facts / false.",
+  "Defenses not listed are expected raised=false; their elements are not scored. Within a listed defense, ONLY the listed elements / obligations / blocking_rule are scored; unlisted ones are deliberately unscored.",
+  "An errored case (malformed JSON after the single repair attempt, API / network failure) is counted in `errors`, earns no selection tp/fp/fn/tn credit (conservative selection counts it wrong), and all its labels are wrong in every fixed-cohort metric.",
+  "Claimant / respondent follow the direction of the request (who demands what from whom), not the narrator.",
+  "Required reporting: claim selection tp/fp/fn/tn, per element id (fixed cohort), single- vs multi-valued gold, per gold status, per-defense raised confusion, and the trivial baselines (all-supported elements / defense elements, all-false raised / non-defense).",
+  "`note` explains the intended legal judgment; it is never shown to the system."
+ ],
+ "cases": [
+  {
+   "id": "p01_machine_not_delivered",
+   "question": "我们厂向一家机械公司订购了一台数控车床，合同约定九月底前交货，货款已经付了一半。现在已经十一月了，机械公司一直没交货，我们还是需要这台车床，想要求他们按合同交货。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "obligation_due_unperformed": [
+     "supported"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "非金钱债务已届期未履行，请求实际交付（第577条、第580条）；无除外情形。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "p02_unpaid_price_cash_strapped",
+   "question": "我们给一家超市供了一批饮料，货款八万元，合同约定收货后三十天内付款。超市收货两个月了还没付，说最近资金紧张，过段时间再说。我们要求超市马上付清货款。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "obligation_due_unperformed": [
+     "supported"
+    ]
+   },
+   "defenses": {
+    "performance_excluded": {
+     "raised": [
+      true,
+      false
+     ],
+     "elements": {
+      "pe_impossible": [
+       "contradicted",
+       "no_facts"
+      ],
+      "pe_unsuitable_or_costly": [
+       "contradicted",
+       "no_facts"
+      ],
+      "pe_not_requested_timely": [
+       "contradicted",
+       "no_facts"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "金钱债务（第579条），资金紧张不构成第580条除外情形。若触发 performance_excluded，子要件均为 contradicted。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "p03_painting_already_sold",
+   "question": "我在一家画廊看中了一幅画家的原作，签了购买合同，付了全款，约定一周后取画。结果画廊老板转手把这幅画卖给了另一位藏家，已经交给对方了，对方完全不知道我买过。我就想要那幅画，要求画廊把画交给我。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "obligation_due_unperformed": [
+     "supported"
+    ]
+   },
+   "defenses": {
+    "performance_excluded": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "pe_impossible": [
+       "supported",
+       "unclear"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "特定物已交付善意第三人，法律上不能履行（第580条第一款第一项），履行排除触发且 pe_impossible 成立；可另行请求赔偿。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "p04_not_yet_due",
+   "question": "我们订了一批办公桌椅，合同写明下个月二十号交货。现在才这个月初，我们急着搬新办公室，想让家具厂现在就把桌椅送来，要求他们履行合同。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "obligation_due_unperformed": [
+     "contradicted"
+    ]
+   },
+   "defenses": {},
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "履行期尚未届满，对方没有明确表示不履行，不存在届期未履行（第577条）；单值 contradicted。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "p05_singer_refuses_to_perform",
+   "question": "我们演出公司和一位歌手签了演出合同，约定下月在本市体育馆演出一场，出场费已经付了一半。歌手后来说不想来了。门票已经卖出去了，我们想要求歌手必须按合同来演出。",
+   "applies": true,
+   "elements": {
+    "contract_valid": [
+     "supported"
+    ],
+    "obligation_due_unperformed": [
+     "supported",
+     "unclear"
+    ]
+   },
+   "defenses": {
+    "performance_excluded": {
+     "raised": [
+      true
+     ],
+     "elements": {
+      "pe_unsuitable_or_costly": [
+       "supported"
+      ]
+     }
+    }
+   },
+   "non_defenses": {
+    "third_party_cause": [
+     false
+    ]
+   },
+   "note": "演出义务具有人身性质，不适于强制履行（第580条第一款第二项），pe_unsuitable_or_costly 成立；obligation_due_unperformed：演出日未到但歌手已明确表示不履行（第578条），允许 unclear。",
+   "expect_perspective_review": false
+  },
+  {
+   "id": "p06_only_damages",
+   "question": "装修公司把我家卫生间的防水做坏了，楼下被淹，我已经另找人修好了。我只想让装修公司赔我花的维修费和赔给楼下的钱。",
+   "applies": false,
+   "note": "负例：只请求赔偿损失，不请求实际履行。"
+  },
+  {
+   "id": "p07_rescind_and_refund",
+   "question": "我报了一个驾校，交了四千元学费，驾校一直不安排练车。我已经书面通知驾校解除合同，现在只想把学费退回来。",
+   "applies": false,
+   "note": "负例：解除合同并请求返还，不请求继续履行。"
+  }
+ ]
+}
