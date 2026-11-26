@@ -364,6 +364,42 @@ Chain: 案件事实 → 请求权基础 (perspective: who claims what from whom)
     - Diagnosis only, no tuning on v7. Next: dev reproductions for
       dispatched-worker attribution and for element layering when the contract
       is not effective; acceptance of those needs a fresh heldout_v8.
+- Post-v7 dev repair (7ad0edb, 2026-11-21): third_party_cause guidance makes
+  dispatched / assigned / casual workers the debtor's side; claim guidance
+  forbids supported ld_clause / breach / causation when contract_valid is
+  contradicted. dev_v4 r5 (d16-d19) and dev_ld_v2 r4 (e09-e11) reproduce and
+  then pass. Full dev regression (2026-11-26): dev_v3, dev_v2, dev_graph all
+  1.0; dev_ld_v1 35/36 elements (l13 breach unclear, variance); third_party
+  gold=true cases w15 / v01 / v03 / v18 / l07 / d02 / d18 still true.
+- Contest branch `contest/sufa` (= origin/main 49438a7): four new claim
+  packages `earnest_money` (586-588), `specific_performance` (577/579/580),
+  `rescission_restitution` (562-566), `sale_defect` (582/610/615/617/620/621),
+  all v1 draft; demo cases `eval/demo/demo_cases.json` (no gold; served by
+  `/api/examples`); contest docs in `docs/contest/`. Articles 610/615/617 had
+  non-canonical point ids in `yaojian_articles_v1`; re-upserted under the
+  uuid5 id (no re-embedding), doctor OK.
+- `feat/contract-claims-dev` (2026-11-26):
+  - schemas: a dict subsumption item whose `effect` is a string outside
+    supports/contradicts is dropped with warning `丢弃无效涵摄条目…` instead
+    of failing the whole mapping (fixed dev_v4 d05 error). Other malformed
+    items still fail validation.
+  - llm: `finish_reason` stored in cache entries (key unchanged); "length"
+    prints a truncation note to stderr.
+  - Lead-authored dev gold r2 for the four new claims
+    (`eval/graph/dev_{earnest_money,specific_performance,rescission_restitution,sale_defect}_v1_cases.json`,
+    built by `scripts/build_dev_contract_ext_v1.py`; owner legal review
+    pending). Latest runs: earnest_money nd 5/6 (m02 third_party_cause=true
+    on a vague "木料没了" excuse), everything else 1.0;
+    specific_performance, rescission_restitution, sale_defect all 1.0.
+  - earnest_money applies_when: double-return / retention requests select the
+    claim even when the payment is called 订金, `deposit_paid` decides.
+  - dev_v4 r6: d19 contributory_fault raised accepts [true,false] (claimant's
+    own non-payment triggers 592(2) review; model said true three runs running).
+  - Open: d10 selection miss once after the applies_when change (variance,
+    was correct three runs before); third_party_cause still fires on vague
+    excuses without an identified third party (m02, earlier m04). None of the
+    four new claims has a heldout; heldout_v8 must cover them and the v7
+    failure mechanisms.
 
 ## Previous follow-up (2026-11-07): perspective contract and review repair
 

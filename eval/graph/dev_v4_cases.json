@@ -1,6 +1,6 @@
 {
  "version": "graph_dev_v4",
- "revision": 5,
+ "revision": 6,
  "status": "tunable",
  "claim_id": "contract_damages",
  "revision_log": [
@@ -8,7 +8,8 @@
   "r2 2026-11-12 first external audit: contract text, coverage cases",
   "r3 2026-11-12 second audit: revision field, expect_min_instances on split cases",
   "r4 (2026-11-20): add d15 (invoked force-majeure event refuted by evidence -> raised true, fm_event contradicted) after the pipeline trigger reset became per-defense (force_majeure resets only on no_facts).",
-  "r5 (2026-11-21): add d16-d18 (dispatched worker / casual helpers are the debtor's side; independent supplier contrast) and d19 (contract not effective: breach must not be supported), after heldout_v7 r15 / t13 diagnostics."
+  "r5 (2026-11-21): add d16-d18 (dispatched worker / casual helpers are the debtor's side; independent supplier contrast) and d19 (contract not effective: breach must not be supported), after heldout_v7 r15 / t13 diagnostics.",
+  "r6 (2026-11-26): d19 contributory_fault raised accepts [true,false] - the claimant's own non-payment is a fact sufficient to trigger 592(2) review."
  ],
  "reviewed": "2026-11-12 lead draft: dev regressions for the heldout_v6 failure mechanisms (employee perspective, post-breach storage vs contributory fault, fm_event scope, penalty requested under a loss-only clause). Tunable. 2026-11-12 external audit applied: full scoring contract written out; e01 ld_clause single-valued; d03 quantity made unambiguous; added d08 fm_causation contradicted, d09 fm_notice contradicted, d10 breach/causation contradicted, d11/d12 and e06 selection negatives, e05 ld_reduction, d13/e07 opposite explicit requests (split, no review) and d14/e08 unknown direction (review). Owner legal review pending.",
  "rules": [
@@ -608,14 +609,21 @@
      "no_facts"
     ]
    },
-   "defenses": {},
+   "defenses": {
+    "contributory_fault": {
+     "raised": [
+      true,
+      false
+     ]
+    }
+   },
    "non_defenses": {
     "third_party_cause": [
      false
     ]
    },
    "expect_perspective_review": false,
-   "note": "合同附生效条件（支付首期租金），条件未成就，合同未生效（158）：contract_valid 单值 contradicted。合同未生效时不存在应履行的合同义务，breach 不得判 supported。对应 heldout_v7 t13 的要件分层问题（损害赔偿侧）。"
+   "note": "合同附生效条件（支付首期租金），条件未成就，合同未生效（158）：contract_valid 单值 contradicted。合同未生效时不存在应履行的合同义务，breach 不得判 supported。对应 heldout_v7 t13 的要件分层问题（损害赔偿侧）。 r6：请求方自己未付首期租金导致合同未生效、设备未送达，按事实触发标准与有过失可以触发审查，raised 两可（模型连续三轮判 true）。"
   }
  ]
 }
