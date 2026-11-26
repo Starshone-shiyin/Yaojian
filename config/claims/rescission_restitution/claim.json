@@ -1,0 +1,135 @@
+{
+  "id": "rescission_restitution",
+  "version": "v1",
+  "status": "draft",
+  "label": "合同解除后返还请求权",
+  "request_template": "解除权人请求解除合同，并请求返还已给付的款项、财物或恢复原状",
+  "applies_when": "一方主张解除合同（约定解除事由发生或发生法定解除事由），并请求对方返还已付款项、已交付财物或恢复原状；只请求解除后的损害赔偿而不主张返还的，赔偿部分属于违约损害赔偿请求权。",
+  "basis": [
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 562,
+      "role": "协商解除与约定解除权"
+    },
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 563,
+      "role": "法定解除事由"
+    },
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 564,
+      "role": "解除权行使期限"
+    },
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 565,
+      "role": "解除的行使方式"
+    },
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 566,
+      "role": "解除的法律后果"
+    }
+  ],
+  "elements": [
+    {
+      "ref": "contract_valid"
+    },
+    {
+      "id": "rescission_ground",
+      "label": "解除事由发生",
+      "meaning": "当事人协商一致解除合同，或当事人约定的解除事由发生，或发生第563条法定事由：不可抗力致不能实现合同目的、履行期届满前一方明确表示或以自己的行为表明不履行主要债务、主要债务迟延经催告后在合理期限内仍未履行、迟延履行或其他违约致不能实现合同目的。",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 562
+        },
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 563
+        }
+      ],
+      "burden": "claimant",
+      "fact_hints": [
+        "合同约定了解除条件且已成就",
+        "对方明确拒绝履行或根本违约",
+        "催告后仍未履行主要债务"
+      ]
+    },
+    {
+      "id": "rescission_exercised",
+      "label": "解除权已依法行使",
+      "meaning": "解除权人通知对方解除合同，通知到达对方时解除；或直接以提起诉讼、申请仲裁方式主张解除，起诉状副本或仲裁申请书副本送达对方时解除。",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 565
+        }
+      ],
+      "burden": "claimant",
+      "fact_hints": [
+        "已向对方发出解除通知",
+        "已起诉或申请仲裁主张解除"
+      ]
+    },
+    {
+      "id": "performance_rendered",
+      "label": "已履行且对方受领，可以返还或恢复原状",
+      "meaning": "请求方已经履行合同义务且对方已受领。合同解除后，尚未履行的终止履行；已经履行的，可以请求恢复原状或者采取其他补救措施。",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 566,
+          "paragraph": 1
+        }
+      ],
+      "burden": "claimant",
+      "fact_hints": [
+        "已支付货款、定金或预付款",
+        "已交付设备、货物或已提供服务"
+      ]
+    }
+  ],
+  "quantum_constraints": [],
+  "defenses": [
+    {
+      "ref": "force_majeure"
+    },
+    {
+      "id": "rescission_lapsed",
+      "label": "解除权因除斥期间届满而消灭",
+      "kind": "消灭",
+      "raised_by": "respondent",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 564
+        }
+      ],
+      "elements": [
+        {
+          "id": "rl_period_expired",
+          "label": "解除权行使期限届满而未行使",
+          "burden": "respondent",
+          "basis": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 564
+            }
+          ]
+        }
+      ],
+      "effect": "解除权消灭，解除及其返还后果不再发生；合同已有效解除的不受影响"
+    }
+  ],
+  "non_defenses": [
+    {
+      "ref": "third_party_cause"
+    }
+  ],
+  "notes": [
+    "依第566条第二款，合同因违约解除的，解除权人可以请求违约方承担违约责任，但当事人另有约定的除外；损害赔偿另行主张，不属于本请求权的返还范围。",
+    "双方互负返还义务、返还不能时的折价补偿未单独建模，由人工复核。"
+  ]
+}

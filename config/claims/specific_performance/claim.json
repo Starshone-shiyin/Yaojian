@@ -1,0 +1,114 @@
+{
+  "id": "specific_performance",
+  "version": "v1",
+  "status": "draft",
+  "label": "继续履行请求权",
+  "request_template": "守约方请求违约方继续履行合同义务（实际交付、付款、继续施工等）",
+  "applies_when": "一方请求对方实际履行合同义务：交付标的物、支付价款或报酬、继续施工、完成约定服务等；只请求赔偿损失、违约金、定金罚则、修理更换退货或解除合同的，不属于本请求权。请求支付金钱债务的适用本请求权，且第580条的除外情形不适用于金钱债务。",
+  "basis": [
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 577,
+      "role": "违约责任一般规范"
+    },
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 579,
+      "role": "金钱债务的履行"
+    },
+    {
+      "law_name": "中华人民共和国民法典",
+      "article_no": 580,
+      "role": "非金钱债务的履行与除外"
+    }
+  ],
+  "elements": [
+    {
+      "ref": "contract_valid"
+    },
+    {
+      "id": "obligation_due_unperformed",
+      "label": "合同义务已届履行期而未履行或履行不符",
+      "meaning": "对方负有的合同义务已到履行期限，仍未履行或者履行不符合约定。",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 577
+        }
+      ],
+      "burden": "claimant",
+      "fact_hints": [
+        "交货期已过未交货",
+        "约定付款日已过未付款",
+        "工程未按期完工"
+      ]
+    }
+  ],
+  "quantum_constraints": [],
+  "defenses": [
+    {
+      "ref": "force_majeure"
+    },
+    {
+      "id": "performance_excluded",
+      "label": "继续履行除外情形",
+      "kind": "排除",
+      "raised_by": "respondent",
+      "basis": [
+        {
+          "law_name": "中华人民共和国民法典",
+          "article_no": 580,
+          "paragraph": 1
+        }
+      ],
+      "elements": [
+        {
+          "id": "pe_impossible",
+          "label": "法律上或事实上不能履行",
+          "burden": "respondent",
+          "basis": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 580,
+              "paragraph": 1
+            }
+          ]
+        },
+        {
+          "id": "pe_unsuitable_or_costly",
+          "label": "债务标的不适于强制履行或履行费用过高",
+          "burden": "respondent",
+          "basis": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 580,
+              "paragraph": 1
+            }
+          ]
+        },
+        {
+          "id": "pe_not_requested_timely",
+          "label": "债权人在合理期限内未请求履行",
+          "burden": "respondent",
+          "basis": [
+            {
+              "law_name": "中华人民共和国民法典",
+              "article_no": 580,
+              "paragraph": 1
+            }
+          ]
+        }
+      ],
+      "effect": "仅排除继续履行的请求，不排除赔偿损失、违约金等其他违约责任"
+    }
+  ],
+  "non_defenses": [
+    {
+      "ref": "third_party_cause"
+    }
+  ],
+  "notes": [
+    "金钱债务依第579条总可请求履行，第580条的除外情形不适用于金钱债务；金钱债务场合本抗辩一律不成立。",
+    "合同已解除、标的物上存在权利负担等情形未单独建模，由人工复核。"
+  ]
+}

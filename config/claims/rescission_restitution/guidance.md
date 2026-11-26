@@ -1,0 +1,4 @@
+- `rescission_ground`：叙述出现法定或约定解除事由的，判 `supported`；违约存在但明显未达不能实现合同目的程度、也无约定解除事由的，判 `unclear` 并注明仅一般违约；没有任何违约或解除事由的，判 `contradicted`。
+- `rescission_exercised`：已发解除通知、已起诉或申请仲裁主张解除的，判 `supported`；只有解除意愿或口头抱怨而未行使的，判 `unclear` 并在 `open_questions` 注明解除尚未生效。
+- `performance_rendered`：请求方确已履行并被受领（付款、交货、施工）的，判 `supported`；双方均未履行的，返还请求无的放矢，判 `contradicted` 并注明合同解除后仅终止履行；是否受领不清的，判 `unclear`。
+- `rescission_lapsed` 的 `raised`：解除事由发生已久、对方主张解除权已过期的，为 true；叙述无此因素的，为 false。`rl_period_expired`：约定或法定期限届满（含知道事由起一年、催告后合理期限）未行使的，判 `supported`；期间不明或未满的，分别判 `unclear`/`contradicted`。

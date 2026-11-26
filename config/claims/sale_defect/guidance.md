@@ -1,0 +1,3 @@
+- `quality_nonconforming`：叙述写明货物有质量问题或与约定规格不符（含检验记录、照片、对方承认）的，判 `supported`；只有“感觉质量不好”而无任何不符描述的，判 `unclear`；明确约定且交付相符的，判 `contradicted`。
+- `timely_notice`：叙述写明在约定检验期内或收货后及时提出异议的，判 `supported`；收货已久（尤其超过二年）才主张且未说明原因的，判 `contradicted`；通知时间不明或期限约定不明的，判 `unclear`。出卖人明知不符的，不受期限限制，判 `supported`。
+- `remedy_fit`：所请求方式与瑕疵程度相符的（如轻微瑕疵请求修理、功能失效请求退货），判 `supported`；轻微瑕疵即主张整批退货或解除的，判 `unclear` 并在 `open_questions` 注明未达不能实现合同目的程度；请求方式与瑕疵明显不相称的，判 `contradicted`。
