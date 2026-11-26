@@ -16,9 +16,10 @@ def test_index_served():
 
 def test_examples_dev_only_without_gold():
     assert "heldout" not in str(web.EXAMPLES_FILE)
+    assert "heldout" not in str(web.DEMO_FILE)
     cases = client().get("/api/examples").json()
     assert len(cases) >= 1
-    assert all(set(c) == {"id", "question"} for c in cases)
+    assert all(set(c) == {"id", "title", "question"} for c in cases)
 
 
 def test_analyze_delegates_to_mcp_tool(monkeypatch):
