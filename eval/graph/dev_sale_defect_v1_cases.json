@@ -1,10 +1,11 @@
 {
  "version": "graph_dev_sale_defect_v1",
- "revision": 1,
+ "revision": 2,
  "status": "tunable",
  "claim_id": "sale_defect",
  "revision_log": [
-  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending"
+  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending",
+  "r2 2026-11-26 after first run: r03/r04 narratives state the payment explicitly (performance_rendered was underdetermined); m04 third_party_cause accepts [false, true] (downstream client cancellation is a contested 593 case)"
  ],
  "reviewed": "2026-11-26 lead draft. Tunable. Owner legal review pending.",
  "rules": [

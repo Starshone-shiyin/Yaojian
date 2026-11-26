@@ -1,10 +1,11 @@
 {
  "version": "graph_dev_rescission_restitution_v1",
- "revision": 1,
+ "revision": 2,
  "status": "tunable",
  "claim_id": "rescission_restitution",
  "revision_log": [
-  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending"
+  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending",
+  "r2 2026-11-26 after first run: r03/r04 narratives state the payment explicitly (performance_rendered was underdetermined); m04 third_party_cause accepts [false, true] (downstream client cancellation is a contested 593 case)"
  ],
  "reviewed": "2026-11-26 lead draft. Tunable. Owner legal review pending.",
  "rules": [
@@ -76,7 +77,7 @@
   },
   {
    "id": "r03_two_day_delay",
-   "question": "我家装修，合同约定六月三十日完工，装修公司七月二日才全部完工，验收也没问题。我觉得他们违约了，已经发了解除通知，要求解除合同、退还全部装修款。",
+   "question": "我家装修，装修款二十万元签约时已经全部付清，合同约定六月三十日完工，装修公司七月二日才全部完工，验收也没问题。我觉得他们违约了，已经发了解除通知，要求解除合同、退还全部装修款。",
    "applies": true,
    "elements": {
     "contract_valid": [
@@ -105,7 +106,7 @@
   },
   {
    "id": "r04_waited_too_long",
-   "question": "前年三月我们和开发商签了车位买卖合同，约定逾期交付超过六十天我们可以解除合同。开发商到前年八月才交付，我们当时就知道已经超了六十天，但也一直在用这个车位。今年十月我们才给开发商发通知要求解除合同、退还车位款。",
+   "question": "前年三月我们和开发商签了车位买卖合同，约定逾期交付超过六十天我们可以解除合同。车位款十二万元我们签约当天就付清了。开发商到前年八月才交付，我们当时就知道已经超了六十天，但也一直在用这个车位。今年十月我们才给开发商发通知要求解除合同、退还车位款。",
    "applies": true,
    "elements": {
     "contract_valid": [

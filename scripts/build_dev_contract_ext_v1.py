@@ -1,4 +1,4 @@
-﻿"""One-off builder for the four dev_*_v1 gold files of the 2026-11-26 claim packages.
+"""One-off builder for the four dev_*_v1 gold files of the 2026-11-26 claim packages.
 
 Lead-authored gold. Kept for provenance; re-running overwrites the files.
 """
@@ -40,7 +40,8 @@ FILES = {
         pos("m04_payer_walks_away",
             "我们民宿和一家婚庆公司签了场地租用合同，婚庆公司付了三千元定金，场地费一共两万。到了日子前一周，婚庆公司说新人取消了婚礼，不租了。婚庆公司现在要我们退定金，我们觉得按合同定金不用退。",
             {"contract_valid": [S], "deposit_paid": [S], "breach_frustrating": [S], "deposit_cap": [S]},
-            "给付定金一方拒绝履行，无权请求返还定金（第587条）；请求方向为民宿主张不予返还。"),
+            "给付定金一方拒绝履行，无权请求返还定金（第587条）；请求方向为民宿主张不予返还。婚庆公司因其客户取消而不履行：客户并未使履行不能，是否归入第三人原因有争议，两可；无论如何不免责（第593条）。",
+            nd={"third_party_cause": [False, True]}),
         pos("m05_short_delay_only",
             "我在电器城买了一台空调，交了五百元定金，约定周六送货安装，结果周一才装好，现在空调用得好好的。我觉得他们违约了，想让他们双倍返还定金。",
             {"contract_valid": [S], "deposit_paid": [S], "breach_frustrating": [C, U], "deposit_cap": [N, U, S]},
@@ -99,11 +100,11 @@ FILES = {
             {"contract_valid": [S], "rescission_ground": [S, U], "rescission_exercised": [U, C]},
             "只有解除打算、尚未通知或起诉，解除未生效（第565条），rescission_exercised 不得 supported。"),
         pos("r03_two_day_delay",
-            "我家装修，合同约定六月三十日完工，装修公司七月二日才全部完工，验收也没问题。我觉得他们违约了，已经发了解除通知，要求解除合同、退还全部装修款。",
+            "我家装修，装修款二十万元签约时已经全部付清，合同约定六月三十日完工，装修公司七月二日才全部完工，验收也没问题。我觉得他们违约了，已经发了解除通知，要求解除合同、退还全部装修款。",
             {"contract_valid": [S], "rescission_ground": [U, C], "rescission_exercised": [S, U], "performance_rendered": [S]},
             "迟延两天已完工验收合格，未达不能实现合同目的，也没有催告后仍不履行，不具备法定解除事由（第563条）；通知是否产生解除效力取决于解除事由，rescission_exercised 允许 unclear。"),
         pos("r04_waited_too_long",
-            "前年三月我们和开发商签了车位买卖合同，约定逾期交付超过六十天我们可以解除合同。开发商到前年八月才交付，我们当时就知道已经超了六十天，但也一直在用这个车位。今年十月我们才给开发商发通知要求解除合同、退还车位款。",
+            "前年三月我们和开发商签了车位买卖合同，约定逾期交付超过六十天我们可以解除合同。车位款十二万元我们签约当天就付清了。开发商到前年八月才交付，我们当时就知道已经超了六十天，但也一直在用这个车位。今年十月我们才给开发商发通知要求解除合同、退还车位款。",
             {"contract_valid": [S], "rescission_ground": [S], "rescission_exercised": [S, U], "performance_rendered": [S]},
             "约定解除事由已发生，但自知道解除事由之日起一年以上未行使，且未约定行使期限，解除权消灭（第564条第二款）。",
             defenses={"rescission_lapsed": {"raised": [True], "elements": {"rl_period_expired": [S]}}}),
@@ -153,8 +154,9 @@ for claim_id, cases in FILES.items():
         if c.get("applies") is True:
             c.setdefault("expect_perspective_review", False)
     out = {
-        "version": f"graph_dev_{claim_id}_v1", "revision": 1, "status": "tunable", "claim_id": claim_id,
-        "revision_log": ["r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending"],
+        "version": f"graph_dev_{claim_id}_v1", "revision": 2, "status": "tunable", "claim_id": claim_id,
+        "revision_log": ["r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending",
+                         "r2 2026-11-26 after first run: r03/r04 narratives state the payment explicitly (performance_rendered was underdetermined); m04 third_party_cause accepts [false, true] (downstream client cancellation is a contested 593 case)"],
         "reviewed": "2026-11-26 lead draft. Tunable. Owner legal review pending.",
         "rules": [f"Scope: initial dev set for the {claim_id} claim package (positives with non-supported labels plus selection negatives). Not a benchmark."] + BASE_RULES,
         "cases": cases,

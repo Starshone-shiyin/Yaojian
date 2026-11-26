@@ -1,10 +1,11 @@
 {
  "version": "graph_dev_earnest_money_v1",
- "revision": 1,
+ "revision": 2,
  "status": "tunable",
  "claim_id": "earnest_money",
  "revision_log": [
-  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending"
+  "r1 2026-11-26 lead-authored initial dev set for the new claim package; owner legal review pending",
+  "r2 2026-11-26 after first run: r03/r04 narratives state the payment explicitly (performance_rendered was underdetermined); m04 third_party_cause accepts [false, true] (downstream client cancellation is a contested 593 case)"
  ],
  "reviewed": "2026-11-26 lead draft. Tunable. Owner legal review pending.",
  "rules": [
@@ -122,10 +123,11 @@
    "defenses": {},
    "non_defenses": {
     "third_party_cause": [
-     false
+     false,
+     true
     ]
    },
-   "note": "给付定金一方拒绝履行，无权请求返还定金（第587条）；请求方向为民宿主张不予返还。",
+   "note": "给付定金一方拒绝履行，无权请求返还定金（第587条）；请求方向为民宿主张不予返还。婚庆公司因其客户取消而不履行：客户并未使履行不能，是否归入第三人原因有争议，两可；无论如何不免责（第593条）。",
    "expect_perspective_review": false
   },
   {
