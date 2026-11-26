@@ -13,7 +13,9 @@ from pydantic import BaseModel, Field
 from . import mcp_server as tools  # chdirs to repo root on import
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-# Dev set only: heldout files must never be surfaced in a tuning-adjacent UI.
+# Demo cases when present (id + title + question, no gold); else the dev set.
+# Heldout files must never be surfaced in a tuning-adjacent UI.
+DEMO_FILE = Path("eval/demo/demo_cases.json")
 EXAMPLES_FILE = Path("eval/graph/dev_v2_cases.json")
 
 app = FastAPI(title="Yaojian viewer")
@@ -43,8 +45,13 @@ def index() -> FileResponse:
 
 @app.get("/api/examples")
 def examples() -> list[dict]:
+    if DEMO_FILE.exists():
+        data = json.loads(DEMO_FILE.read_text(encoding="utf-8"))
+        return [{"id": c["id"], "title": c.get("title", c["id"]),
+                 "question": c["question"]} for c in data]
     data = json.loads(EXAMPLES_FILE.read_text(encoding="utf-8"))
-    return [{"id": c["id"], "question": c["question"]} for c in data["cases"]]
+    return [{"id": c["id"], "title": c["id"], "question": c["question"]}
+            for c in data["cases"]]
 
 
 @app.post("/api/analyze")

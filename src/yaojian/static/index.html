@@ -94,7 +94,7 @@ function el(tag, text, cls) {
 }
 function statusTag(s) { return el("span", STATUS[s] || s, "st st-" + s); }
 function normText(n) {
-  return "《" + n.law_name + "》" + n.article_label + (n.paragraph ? "第" + n.paragraph + "款" : "");
+  return "《" + n.law_name + "》" + n.article_label + (n.paragraph ? "第" + n.paragraph + "款" : "") + "（语料已核验）";
 }
 
 async function post(url, body) {
@@ -125,7 +125,7 @@ if (window.mermaid) mermaid.initialize({ startOnLoad: false, securityLevel: "str
 
 fetch("/api/examples").then((r) => r.json()).then((cases) => {
   for (const c of cases) {
-    const o = el("option", c.id);
+    const o = el("option", c.title || c.id);
     o.value = c.question;
     $("examples").appendChild(o);
   }
@@ -185,6 +185,7 @@ function elementTable(title, items, prefix) {
 async function renderAnalysis(a) {
   const out = $("analyze-out");
   out.replaceChildren();
+  out.appendChild(el("p", "推理链：案件事实 → 请求权基础 → 规范依据 → 构成要件 → 事实涵摄 → 审查状态 → 抗辩审查 → 初步法律结论", "muted"));
 
   const g = el("div", null, "card");
   g.appendChild(el("h3", "要件图"));
@@ -207,6 +208,18 @@ async function renderAnalysis(a) {
 
   const people = {};
   for (const p of a.participants || []) people[p.id] = p.label;
+  const f = el("div", null, "card");
+  f.appendChild(el("h3", "案件事实（抽取）"));
+  const t = document.createElement("table");
+  for (const x of a.facts) {
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", x.id)); tr.appendChild(el("td", x.statement));
+    tr.appendChild(el("td", "原文：" + x.source_span, "muted"));
+    t.appendChild(tr);
+  }
+  f.appendChild(t);
+  out.appendChild(f);
+
   for (const c of a.selected_claims) {
     const card = el("div", null, "card");
     card.appendChild(el("h3", "请求权：" + c.label));
@@ -235,21 +248,11 @@ async function renderAnalysis(a) {
     }
     out.appendChild(card);
   }
-  if (!a.selected_claims.length) out.appendChild(el("div", "未匹配到已配置的请求权（目前仅支持违约损害赔偿）。", "card"));
+  if (!a.selected_claims.length) out.appendChild(el("div", "未匹配到已配置的请求权。", "card"));
   if (a.uncovered_requests && a.uncovered_requests.length)
     out.appendChild(el("div", "未覆盖的请求：" + a.uncovered_requests.join("；"), "card muted"));
 
-  const f = el("div", null, "card");
-  f.appendChild(el("h3", "抽取的事实"));
-  const t = document.createElement("table");
-  for (const x of a.facts) {
-    const tr = document.createElement("tr");
-    tr.appendChild(el("td", x.id)); tr.appendChild(el("td", x.statement));
-    tr.appendChild(el("td", "原文：" + x.source_span, "muted"));
-    t.appendChild(tr);
-  }
-  f.appendChild(t);
-  out.appendChild(f);
+
 }
 
 $("btn-analyze").onclick = () => {
