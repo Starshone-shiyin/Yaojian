@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Literal
 
-from pydantic import BaseModel, PrivateAttr, model_validator
+from pydantic import BaseModel, PrivateAttr, field_validator, model_validator
 
 Status = Literal["supported", "contradicted", "unclear", "no_facts"]
 Certainty = Literal["stated", "uncertain"]
@@ -74,6 +74,34 @@ class Subsumption(BaseModel):
     reasoning: str = ""
 
 
+def _is_invalid_subsumption(item) -> bool:
+    """A dict subsumption whose effect is a string outside the enum is droppable."""
+    return (isinstance(item, dict) and isinstance(item.get("effect"), str)
+            and item["effect"] not in ("supports", "contradicts"))
+
+
+def _drop_invalid_subsumption(items):
+    """Drop only dict items with an out-of-enum string effect; anything else
+    stays and fails validation as before."""
+    if not isinstance(items, list):
+        return items
+    return [s for s in items if not _is_invalid_subsumption(s)]
+
+
+def _invalid_subsumption_notes(judgments) -> list[str]:
+    """Warning notes for items _drop_invalid_subsumption removes, on raw dicts."""
+    notes = []
+    for j in judgments or []:
+        if not isinstance(j, dict):
+            continue
+        jid = j.get("element_id") or j.get("rule_id") or "?"
+        for s in j.get("subsumption") or []:
+            if _is_invalid_subsumption(s):
+                notes.append(f"丢弃无效涵摄条目：element {jid} fact "
+                             f"{s.get('fact_id')} effect={s['effect']}")
+    return notes
+
+
 class ElementJudgment(BaseModel):
     element_id: str
     status: Status = "no_facts"
@@ -81,6 +109,11 @@ class ElementJudgment(BaseModel):
     subsumption: list[Subsumption] = []
     rationale: str = ""
     missing_from_llm: bool = False  # post-validation marker, not an LLM field
+
+    @field_validator("subsumption", mode="before")
+    @classmethod
+    def _prune_subsumption(cls, v):
+        return _drop_invalid_subsumption(v)
 
 
 class BlockingRuleJudgment(BaseModel):
@@ -90,6 +123,11 @@ class BlockingRuleJudgment(BaseModel):
     subsumption: list[Subsumption] = []
     rationale: str = ""
     missing_from_llm: bool = False
+
+    @field_validator("subsumption", mode="before")
+    @classmethod
+    def _prune_subsumption(cls, v):
+        return _drop_invalid_subsumption(v)
 
 
 class DefenseJudgment(BaseModel):
@@ -130,6 +168,16 @@ class ElementMapping(BaseModel):
         Private notes cannot be supplied by the model and are not output fields.
         """
         notes = []
+        if isinstance(data, dict):
+            notes += _invalid_subsumption_notes(data.get("elements"))
+            notes += _invalid_subsumption_notes(data.get("quantum_constraints"))
+            for d in data.get("defenses") or []:
+                if not isinstance(d, dict):
+                    continue
+                notes += _invalid_subsumption_notes(d.get("elements"))
+                notes += _invalid_subsumption_notes(d.get("obligations"))
+                notes += _invalid_subsumption_notes(
+                    [d["blocking_rule"]] if isinstance(d.get("blocking_rule"), dict) else [])
         if isinstance(data, dict) and isinstance(data.get("perspective_conflicts"), list):
             conflicts = []
             for index, item in enumerate(data["perspective_conflicts"]):

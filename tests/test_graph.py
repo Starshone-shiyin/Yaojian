@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import httpx
@@ -28,6 +29,69 @@ def test_real_spec_validates():
     fm = next(d for d in spec.defenses if d.id == "force_majeure")
     assert fm.obligations and fm.obligations[0].id == "fm_notice"
     assert fm.blocking_rule.burden
+
+
+def test_new_claim_packages_load():
+    """The four contract-law packages added for the contest load with expected ids."""
+    em = SPECS["earnest_money"]
+    assert [e.id for e in em.elements] == [
+        "contract_valid", "deposit_paid", "breach_frustrating"]
+    assert [q.id for q in em.quantum_constraints] == ["deposit_cap"]
+    assert [d.id for d in em.defenses] == ["force_majeure"]
+    assert [n.id for n in em.non_defenses] == ["third_party_cause"]
+
+    sp = SPECS["specific_performance"]
+    assert [e.id for e in sp.elements] == [
+        "contract_valid", "obligation_due_unperformed"]
+    assert [d.id for d in sp.defenses] == ["force_majeure", "performance_excluded"]
+    pe = next(d for d in sp.defenses if d.id == "performance_excluded")
+    assert [e.id for e in pe.elements] == [
+        "pe_impossible", "pe_unsuitable_or_costly", "pe_not_requested_timely"]
+    assert [n.id for n in sp.non_defenses] == ["third_party_cause"]
+
+    rr = SPECS["rescission_restitution"]
+    assert [e.id for e in rr.elements] == [
+        "contract_valid", "rescission_ground", "rescission_exercised",
+        "performance_rendered"]
+    assert [d.id for d in rr.defenses] == ["force_majeure", "rescission_lapsed"]
+    rl = next(d for d in rr.defenses if d.id == "rescission_lapsed")
+    assert [e.id for e in rl.elements] == ["rl_period_expired"]
+
+    sd = SPECS["sale_defect"]
+    assert [e.id for e in sd.elements] == [
+        "contract_valid", "quality_nonconforming", "timely_notice", "remedy_fit"]
+    assert [d.id for d in sd.defenses] == ["force_majeure"]
+    assert [n.id for n in sd.non_defenses] == ["third_party_cause"]
+
+
+@pytest.mark.parametrize("gold_file", [
+    "dev_earnest_money_v1_cases.json",
+    "dev_specific_performance_v1_cases.json",
+    "dev_rescission_restitution_v1_cases.json",
+    "dev_sale_defect_v1_cases.json",
+])
+def test_new_dev_gold_ids_exist_in_spec(gold_file):
+    """Every gold element/defense/non_defense id resolves in its claim spec."""
+    data = json.loads(
+        (Path("eval/graph") / gold_file).read_text(encoding="utf-8"))
+    spec = SPECS[data["claim_id"]]
+    element_ids = {e.id for e in spec.elements} | {
+        q.id for q in spec.quantum_constraints}
+    defense_ids = {d.id for d in spec.defenses}
+    defense_element_ids = {
+        d.id: {e.id for e in d.elements} | {o.id for o in d.obligations}
+        for d in spec.defenses}
+    non_defense_ids = {n.id for n in spec.non_defenses}
+    for case in data["cases"]:
+        for eid in (case.get("elements") or {}):
+            assert eid in element_ids, f"{case['id']}: unknown element {eid}"
+        for did, dg in (case.get("defenses") or {}).items():
+            assert did in defense_ids, f"{case['id']}: unknown defense {did}"
+            for eid in (dg.get("elements") or {}):
+                assert eid in defense_element_ids[did], (
+                    f"{case['id']}: unknown defense element {did}/{eid}")
+        for nid in (case.get("non_defenses") or {}):
+            assert nid in non_defense_ids, f"{case['id']}: unknown non_defense {nid}"
 
 
 def _claim_pkg(tmp_path, claim, comps=None):
@@ -938,6 +1002,26 @@ def test_llm_cache_hit_avoids_http(tmp_path, monkeypatch):
     r1 = llm.complete_json("p", ExtractedFacts)
     r2 = llm.complete_json("p", ExtractedFacts)
     assert r1 == r2 and len(calls) == 1
+
+
+def test_finish_reason_length_warns_on_stderr(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+
+    def handler(request):
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": '{"facts": [], "requests": []}'},
+                         "finish_reason": "length"}]})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler), base_url="https://x/v1")
+    settings = SimpleNamespace(siliconflow_base_url="https://x/v1",
+                               siliconflow_api_key="k", llm_model="m",
+                               llm_temperature=0.0)
+    llm = LLMClient(settings=settings, client=client)
+    llm.complete_json("p", ExtractedFacts)
+    assert "模型输出因长度上限被截断" in capsys.readouterr().err
+    capsys.readouterr()
+    llm.complete_json("p", ExtractedFacts)  # cached entry still warns
+    assert "模型输出因长度上限被截断" in capsys.readouterr().err
 
 
 def test_mermaid_classes_and_escaping(monkeypatch):

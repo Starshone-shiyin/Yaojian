@@ -226,3 +226,31 @@ def test_graph_eval_perspective_review_confusion(tmp_path, monkeypatch):
     m = json.loads(out.read_text(encoding="utf-8"))["metrics"]
     # c0 want F got F -> tn; c1 want T got F -> fn; c2 want F got T -> fp; c3 unscored
     assert m["perspective_review_confusion"] == {"tp": 0, "fp": 1, "fn": 1, "tn": 1}
+
+
+def test_invalid_effect_entry_dropped_with_warning():
+    m = ElementMapping.model_validate({'elements': [
+        {'element_id': 'breach', 'status': 'supported',
+         'subsumption': [sub('F2'), {'fact_id': 'F1', 'effect': 'unclear', 'reasoning': 'r'}]}]})
+    assert [s.fact_id for s in m.elements[0].subsumption] == ['F2']
+    assert m.format_notes == ['丢弃无效涵摄条目：element breach fact F1 effect=unclear']
+
+
+def test_invalid_effect_drop_surfaces_as_pipeline_warning(monkeypatch):
+    mapping = map_json()
+    mapping['elements'][1]['subsumption'] = [
+        sub('F2'), {'fact_id': 'F1', 'effect': 'maybe', 'reasoning': 'r'}]
+    a, _ = run_analyze(monkeypatch, {'facts': facts_json(), 'select': select_json(), 'map': mapping})
+    assert any('丢弃无效涵摄条目：element breach fact F1 effect=maybe' in x for x in a.warnings)
+    breach = next(e for e in a.selected_claims[0].elements if e.element_id == 'breach')
+    assert [s.fact_id for s in breach.subsumption] == ['F2']
+
+
+import pytest
+
+
+@pytest.mark.parametrize('bad', [['oops'], [{'effect': 'supports', 'reasoning': 'r'}]])
+def test_bad_subsumption_items_still_raise(bad):
+    with pytest.raises(Exception):
+        ElementMapping.model_validate({'elements': [
+            {'element_id': 'breach', 'status': 'supported', 'subsumption': bad}]})

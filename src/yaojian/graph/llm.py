@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -44,7 +45,7 @@ class LLMClient:
                                   timeout=_TIMEOUT)
         self._client = client
 
-    def _post(self, messages: list[dict]) -> str:
+    def _post(self, messages: list[dict]) -> tuple[str, str | None]:
         payload = {
             "model": self.settings.llm_model,
             "temperature": self.settings.llm_temperature,
@@ -61,7 +62,8 @@ class LLMClient:
                     delay *= 2
                     continue
                 resp.raise_for_status()
-                return resp.json()["choices"][0]["message"]["content"]
+                choice = resp.json()["choices"][0]
+                return choice["message"]["content"], choice.get("finish_reason")
             except httpx.HTTPStatusError as e:
                 last_exc = e
                 break
@@ -81,11 +83,17 @@ class LLMClient:
         key = self._cache_key(self.settings.llm_model, self.settings.llm_temperature, messages)
         path = _CACHE_DIR / f"{key}.json"
         if use_cache and path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))["content"]
-        content = self._post(messages)
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            if entry.get("finish_reason") == "length":
+                print("模型输出因长度上限被截断", file=sys.stderr)
+            return entry["content"]
+        content, finish_reason = self._post(messages)
+        if finish_reason == "length":
+            print("模型输出因长度上限被截断", file=sys.stderr)
         if use_cache:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"messages": messages, "content": content},
+            path.write_text(json.dumps({"messages": messages, "content": content,
+                                        "finish_reason": finish_reason},
                                        ensure_ascii=False), encoding="utf-8")
         return content
 
