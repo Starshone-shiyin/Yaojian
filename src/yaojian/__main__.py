@@ -45,7 +45,18 @@ def main() -> int:
     p_web = sub.add_parser("web", help="run the local web viewer")
     p_web.add_argument("--port", type=int, default=8000)
 
+    p_dm = sub.add_parser("doctrine-mcq", help="本地学说选择题 A/B/C 流程验证")
+    p_dm.add_argument("--tags", default="data/doctrine_tags/违约责任.json")
+    p_dm.add_argument("--reports-dir", default="reports")
+
     args = ap.parse_args()
+
+    if args.cmd == "doctrine-mcq":
+        from .eval.doctrine_mcq import run_doctrine_mcq
+        out = run_doctrine_mcq(Path(args.tags), Path(args.reports_dir))
+        print(f"report: {out}")
+        print(f"summary: {out.with_suffix('.md')}")
+        return 0
 
     if args.cmd == "index":
         from .index import build_index, doctor
