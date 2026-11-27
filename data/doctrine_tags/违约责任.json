@@ -1,0 +1,3987 @@
+{
+  "source": {
+    "book": "韩世远《合同法学》（第二版）",
+    "chapter": "第九章 违约责任",
+    "note_file": "20_课程笔记/06_民商法学/合同法/合同法学-韩世远/违约责任.md"
+  },
+  "blocks": [
+    {
+      "id": "hsy-09-01-001",
+      "anchor": "第一节 违约责任概述 > 一、债务与责任 > 第1段",
+      "pages": [
+        263
+      ],
+      "role": "定义",
+      "concepts": [
+        "债务",
+        "责任"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [],
+      "card": "债务规定应当作出的给付；违反义务后，国家可强制履行或施加其他负担，责任由此承接债务。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-01-002",
+      "anchor": "第一节 违约责任概述 > 一、债务与责任 > 第2段",
+      "pages": [
+        264
+      ],
+      "role": "定义",
+      "concepts": [
+        "自然债务",
+        "不完全债务"
+      ],
+      "articles": [
+        192,
+        193
+      ],
+      "elements": [],
+      "claims": [],
+      "card": "自然债务缺少强制实现力，但自愿清偿仍有法律依据，不能以不当得利为由取回。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-01-003",
+      "anchor": "第一节 违约责任概述 > 一、债务与责任 > 编者提示：自然债务与诉讼时效抗辩 > 第1段",
+      "pages": [],
+      "role": "判断标准",
+      "concepts": [
+        "自然债务",
+        "诉讼时效抗辩"
+      ],
+      "articles": [
+        192,
+        193
+      ],
+      "elements": [],
+      "claims": [],
+      "card": "编者提醒：时效届满产生拒绝履行的抗辩，并不直接剥夺起诉资格；法院不能主动援用时效。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-01-004",
+      "anchor": "第一节 违约责任概述 > 二、违约责任的概念与性质 > 第1段",
+      "pages": [
+        264
+      ],
+      "role": "定义",
+      "concepts": [
+        "违约责任"
+      ],
+      "articles": [],
+      "elements": [
+        "breach"
+      ],
+      "claims": [
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "未履行合同义务或给付偏离约定，会产生相应的民事责任。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-01-005",
+      "anchor": "第一节 违约责任概述 > 二、违约责任的概念与性质 > 第2段",
+      "pages": [
+        265
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "合同义务",
+        "违约责任"
+      ],
+      "articles": [
+        577,
+        578
+      ],
+      "elements": [
+        "breach"
+      ],
+      "claims": [
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "原给付义务落空后，违约责任以变形或延伸的方式承接该义务。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-01-006",
+      "anchor": "第一节 违约责任概述 > 三、合同责任、违约责任与违约救济 > 第1段",
+      "pages": [
+        266
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "合同责任",
+        "违约责任",
+        "缔约过失责任",
+        "后合同义务"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [],
+      "card": "合同责任覆盖订约前、履约中及合同结束后的义务违反，违约责任只是其中一类。",
+      "relations": [
+        {
+          "from": "合同责任",
+          "type": "下位概念",
+          "to": "违约责任",
+          "basis": "违反合同义务产生的责任"
+        },
+        {
+          "from": "合同责任",
+          "type": "下位概念",
+          "to": "缔约过失责任",
+          "basis": "违反先合同义务产生的责任"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-01-007",
+      "anchor": "第一节 违约责任概述 > 三、合同责任、违约责任与违约救济 > 第2段",
+      "pages": [
+        266
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "违约救济",
+        "违约责任",
+        "合同解除",
+        "履行抗辩权"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [],
+      "card": "违约救济覆盖违约责任，也包含解除、履行抗辩等无法归入违约责任的手段。",
+      "relations": [
+        {
+          "from": "违约救济",
+          "type": "下位概念",
+          "to": "违约责任",
+          "basis": "违约救济也涵盖解除和履行抗辩"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-02-008",
+      "anchor": "第二节 违约责任的归责原则 > 一、一般原则与特别规定 > 第1段",
+      "pages": [
+        267
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "严格责任",
+        "归责原则"
+      ],
+      "articles": [
+        577
+      ],
+      "elements": [
+        "breach"
+      ],
+      "claims": [
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "教材从第577条未设置无过错免责推导出：违约责任通常实行严格责任。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-02-009",
+      "anchor": "第二节 违约责任的归责原则 > 一、一般原则与特别规定 > 第2段",
+      "pages": [
+        268
+      ],
+      "role": "例外",
+      "concepts": [
+        "严格责任",
+        "过错责任"
+      ],
+      "articles": [
+        929
+      ],
+      "elements": [],
+      "claims": [],
+      "card": "教材把部分合同的过错责任规定定位为特别规则，并未据此提出与严格责任并列的一般原则。",
+      "relations": [
+        {
+          "from": "过错责任",
+          "type": "例外于",
+          "to": "严格责任",
+          "basis": "具体合同特别规定以过错为要件"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-02-010",
+      "anchor": "第二节 违约责任的归责原则 > 一、一般原则与特别规定 > 编者提示：一般原则与具体责任要件分开 > 第1段",
+      "pages": [],
+      "role": "判断标准",
+      "concepts": [
+        "严格责任",
+        "损害赔偿责任"
+      ],
+      "articles": [
+        590,
+        929
+      ],
+      "elements": [
+        "loss",
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "编者提醒：严格责任仍有特别规定；请求损害赔偿还须分别审查损害、因果关系和免责事由。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-03-011",
+      "anchor": "第三节 第三人的行为或原因与债务人的责任 > 一、履行辅助人与严格责任背景 > 第1段",
+      "pages": [
+        269
+      ],
+      "role": "定义",
+      "concepts": [
+        "履行辅助人",
+        "使用人",
+        "法定代理人",
+        "意定代理人"
+      ],
+      "articles": [],
+      "elements": [
+        "third_party_cause"
+      ],
+      "claims": [
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "履行辅助人包括法定代理人与使用人；使用人按债务人的意思参与履行，不以雇佣、报酬或知情为条件。",
+      "relations": [
+        {
+          "from": "履行辅助人",
+          "type": "下位概念",
+          "to": "法定代理人",
+          "basis": "履行辅助人的一类"
+        },
+        {
+          "from": "履行辅助人",
+          "type": "下位概念",
+          "to": "使用人",
+          "basis": "依债务人意思参与实际履行"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-03-012",
+      "anchor": "第三节 第三人的行为或原因与债务人的责任 > 一、履行辅助人与严格责任背景 > 第2段",
+      "pages": [
+        270
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "第三人",
+        "履行辅助人",
+        "通常事变",
+        "严格责任"
+      ],
+      "articles": [
+        593
+      ],
+      "elements": [
+        "third_party_cause"
+      ],
+      "claims": [
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "教材认为第593条覆盖履行辅助人以外的第三人，普通第三人事件引起的违约亦由债务人负责。",
+      "relations": [
+        {
+          "from": "第三人",
+          "type": "下位概念",
+          "to": "履行辅助人",
+          "basis": "第593条第三人还包括其他第三人"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-03-013",
+      "anchor": "第三节 第三人的行为或原因与债务人的责任 > 二、对外承担与内部追偿 > 第1段",
+      "pages": [
+        270
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "第三人原因",
+        "对外责任",
+        "内部追偿"
+      ],
+      "articles": [
+        523,
+        593
+      ],
+      "elements": [
+        "third_party_cause"
+      ],
+      "claims": [
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "上游第三人致使履约落空，债务人仍向相对人担责；承担后可追偿，本人无过失不改变对外责任。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-03-014",
+      "anchor": "第三节 第三人的行为或原因与债务人的责任 > 二、对外承担与内部追偿 > 原书脚注②：对第593条“依法”的解释争议 > 第1段",
+      "pages": [
+        270
+      ],
+      "role": "学说争议",
+      "concepts": [
+        "第三人原因",
+        "依法",
+        "通常事变",
+        "不可抗力"
+      ],
+      "articles": [
+        121,
+        593
+      ],
+      "elements": [
+        "third_party_cause"
+      ],
+      "claims": [
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "脚注分歧：立法释义认为新增“依法”可适度收窄责任，作者则认为免责范围未扩张，通常事变责任仍在。",
+      "relations": [],
+      "source_type": "教材脚注",
+      "stance": "有争议",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-015",
+      "anchor": "第四节 强制履行 > 一、概念、要件与执行方式 > 第1段",
+      "pages": [
+        271
+      ],
+      "role": "定义",
+      "concepts": [
+        "强制履行",
+        "继续履行",
+        "任意履行"
+      ],
+      "articles": [
+        179,
+        577
+      ],
+      "elements": [],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "债务人未自愿给付时，债权人可借国家强制力实现原定债权内容，民法典称为继续履行。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-016",
+      "anchor": "第四节 强制履行 > 一、概念、要件与执行方式 > 第2段",
+      "pages": [
+        271
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "强制履行",
+        "强制执行"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "强制履行规定实体上的给付责任，强制执行提供程序上的实现机制。",
+      "relations": [
+        {
+          "from": "强制履行",
+          "type": "区别于",
+          "to": "强制执行",
+          "basis": "实体责任与程序实现之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-017",
+      "anchor": "第四节 强制履行 > 一、概念、要件与执行方式 > 第3段",
+      "pages": [
+        273
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "强制履行",
+        "当事人请求"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "是否继续履行须由守约方选择并提出请求；法院不能替其作决定，选择解除则不能再成立该履行责任。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-018",
+      "anchor": "第四节 强制履行 > 一、概念、要件与执行方式 > 第4段",
+      "pages": [
+        274
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "金钱债务",
+        "非金钱债务",
+        "直接强制",
+        "代替执行",
+        "间接强制"
+      ],
+      "articles": [
+        179,
+        579,
+        580,
+        581
+      ],
+      "elements": [],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "金钱给付可直接强制；非金钱给付须按义务特点选择直接执行、替代执行或间接施压。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-019",
+      "anchor": "第四节 强制履行 > 二、不适用强制履行的情形 > （一）非金钱债务的三类除外 > 第1段",
+      "pages": [
+        275
+      ],
+      "role": "例外",
+      "concepts": [
+        "法律上履行不能",
+        "事实上履行不能"
+      ],
+      "articles": [],
+      "elements": [
+        "performance_excluded",
+        "pe_impossible"
+      ],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "法律或事实障碍导致无法给付时，继续履行应被排除，债务人可能转而负担其他违约责任。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-020",
+      "anchor": "第四节 强制履行 > 二、不适用强制履行的情形 > （一）非金钱债务的三类除外 > 第2段",
+      "pages": [
+        275
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "履行费用过高",
+        "相对不合理",
+        "绝对不合理"
+      ],
+      "articles": [],
+      "elements": [
+        "performance_excluded",
+        "pe_unsuitable_or_costly"
+      ],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "判断履行成本过高，可比较其他补救方案的成本，也可比较该履行能给债权人带来的利益。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-04-021",
+      "anchor": "第四节 强制履行 > 二、不适用强制履行的情形 > （一）非金钱债务的三类除外 > 第3段",
+      "pages": [
+        275
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "合理期限",
+        "诉讼时效",
+        "除斥期间"
+      ],
+      "articles": [],
+      "elements": [
+        "performance_excluded",
+        "pe_not_requested_timely"
+      ],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "请求履行的合理期限既不同于时效，也不同于除斥期间，长短须结合规则目的与个案确定。",
+      "relations": [
+        {
+          "from": "合理期限",
+          "type": "区别于",
+          "to": "诉讼时效",
+          "basis": "合理期限依目的作个案判断"
+        },
+        {
+          "from": "合理期限",
+          "type": "区别于",
+          "to": "除斥期间",
+          "basis": "合理期限依目的作个案判断"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-04-022",
+      "anchor": "第四节 强制履行 > 二、不适用强制履行的情形 > （二）修理、重作、更换也须合理选择 > 第1段",
+      "pages": [
+        276
+      ],
+      "role": "例外",
+      "concepts": [
+        "修理",
+        "重作",
+        "更换",
+        "强制履行除外"
+      ],
+      "articles": [
+        580
+      ],
+      "elements": [
+        "performance_excluded",
+        "remedy_fit"
+      ],
+      "claims": [
+        "specific_performance",
+        "sale_defect"
+      ],
+      "card": "教材认为修理、重作和更换同样受第580条第一款的履行排除规则约束。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-023",
+      "anchor": "第四节 强制履行 > 二、不适用强制履行的情形 > （二）修理、重作、更换也须合理选择 > 修理超过物的价值 > 第1段",
+      "pages": [
+        276
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "修理费用",
+        "更换",
+        "合理选择"
+      ],
+      "articles": [
+        582
+      ],
+      "elements": [
+        "pe_unsuitable_or_costly",
+        "remedy_fit"
+      ],
+      "claims": [
+        "specific_performance",
+        "sale_defect"
+      ],
+      "card": "种类物的修理成本若高于物品自身价值，教材允许出卖人改用更换，买方坚持修理缺乏合理性。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-024",
+      "anchor": "第四节 强制履行 > 三、不得请求履行场合的司法终止 > 第1段",
+      "pages": [
+        276
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "司法终止",
+        "金钱债务",
+        "非金钱债务"
+      ],
+      "articles": [
+        580
+      ],
+      "elements": [
+        "performance_excluded"
+      ],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "第580条第二款仅处理非金钱债务的履行排除；承租人不能因租金支付困难直接援用该款终止。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-025",
+      "anchor": "第四节 强制履行 > 三、不得请求履行场合的司法终止 > 第2段",
+      "pages": [
+        276
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "司法终止",
+        "当事人请求"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "任一方都可提出司法终止请求；无人请求时，法院或仲裁机构不宜主动终止合同关系。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-026",
+      "anchor": "第四节 强制履行 > 三、不得请求履行场合的司法终止 > 第3段",
+      "pages": [
+        277
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "司法终止",
+        "替补责任"
+      ],
+      "articles": [
+        580
+      ],
+      "elements": [],
+      "claims": [
+        "specific_performance",
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "依第580条第二款终止合同后，继续履行被排除，但违约金、损害赔偿等责任仍须审查。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-027",
+      "anchor": "第四节 强制履行 > 三、不得请求履行场合的司法终止 > 规范补充：终止时间与继续性合同的损失 > 第1段",
+      "pages": [],
+      "role": "司法解释规则",
+      "concepts": [
+        "司法终止时间",
+        "定期继续性合同",
+        "可得利益"
+      ],
+      "articles": [
+        59,
+        61,
+        580
+      ],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "编者补充：终止时点参见解释第59条；继续性合同的可得利益须按合理替代期间判断，不能径取全部剩余租金。",
+      "relations": [],
+      "source_type": "司法解释",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-028",
+      "anchor": "第四节 强制履行 > 四、强制履行与其他救济 > 第1段",
+      "pages": [
+        278
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "强制履行",
+        "填补赔偿",
+        "迟延赔偿",
+        "固有利益损害"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "specific_performance",
+        "contract_damages"
+      ],
+      "card": "继续履行与填补原给付的赔偿不能重复取得；迟延损失及固有利益损害的赔偿可与履行并用。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-04-029",
+      "anchor": "第四节 强制履行 > 四、强制履行与其他救济 > 第2段",
+      "pages": [
+        278
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "强制履行",
+        "合同解除"
+      ],
+      "articles": [
+        583
+      ],
+      "elements": [],
+      "claims": [
+        "specific_performance",
+        "rescission_restitution"
+      ],
+      "card": "继续履行旨在实现合同，解除旨在摆脱合同，两项救济的目标互相冲突，无法兼得。",
+      "relations": [
+        {
+          "from": "强制履行",
+          "type": "区别于",
+          "to": "合同解除",
+          "basis": "实现原给付与摆脱合同之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-030",
+      "anchor": "第五节 赔偿损失 > 一、语义、赔偿目的与损害类型 > （一）原则上填补履行利益 > 第1段",
+      "pages": [
+        278
+      ],
+      "role": "定义",
+      "concepts": [
+        "赔偿损失",
+        "损害赔偿"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "违约损害赔偿以金钱弥补债权人因未履行或履行不合约而遭受的损害。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-031",
+      "anchor": "第五节 赔偿损失 > 一、语义、赔偿目的与损害类型 > （一）原则上填补履行利益 > 第2段",
+      "pages": [
+        279
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "履行利益",
+        "信赖利益"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "赔偿原则上恢复合同得到履行时的利益状态；履行利益难以证明时，教材允许改求信赖利益。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-032",
+      "anchor": "第五节 赔偿损失 > 一、语义、赔偿目的与损害类型 > （二）填补赔偿、迟延赔偿与单纯赔偿 > 第1段",
+      "pages": [
+        279
+      ],
+      "role": "定义",
+      "concepts": [
+        "填补赔偿",
+        "替代履行的赔偿"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "填补赔偿用赔偿义务替换原给付义务，典型情形是履行已经不能。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-033",
+      "anchor": "第五节 赔偿损失 > 一、语义、赔偿目的与损害类型 > （二）填补赔偿、迟延赔偿与单纯赔偿 > 第2段",
+      "pages": [
+        279
+      ],
+      "role": "定义",
+      "concepts": [
+        "迟延赔偿",
+        "履行请求权"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages",
+        "specific_performance"
+      ],
+      "card": "迟延赔偿处理等待履约所生损失，可附加于原给付请求，并不取代给付本身。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-034",
+      "anchor": "第五节 赔偿损失 > 一、语义、赔偿目的与损害类型 > （二）填补赔偿、迟延赔偿与单纯赔偿 > 第3段",
+      "pages": [
+        279
+      ],
+      "role": "定义",
+      "concepts": [
+        "单纯赔偿",
+        "加害给付",
+        "固有利益"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "加害给付损及债权人的人身或既有财产时，针对这些固有利益的损害所作赔偿称为单纯赔偿。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-035",
+      "anchor": "第五节 赔偿损失 > 一、语义、赔偿目的与损害类型 > （三）履行损害、信赖损害与可得利益 > 第1段",
+      "pages": [
+        282
+      ],
+      "role": "定义",
+      "concepts": [
+        "履行损害",
+        "履行利益"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "履行损害以合同如期实现时的利益状态为参照，计算未履行带来的不利差额。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-036",
+      "anchor": "第五节 赔偿损失 > 一、语义、赔偿目的与损害类型 > （三）履行损害、信赖损害与可得利益 > 第2段",
+      "pages": [
+        282
+      ],
+      "role": "定义",
+      "concepts": [
+        "信赖损害",
+        "信赖利益"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "信赖损害源于相信法律行为有效，赔偿目标是恢复到未曾信赖该行为时的状态。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-037",
+      "anchor": "第五节 赔偿损失 > 一、语义、赔偿目的与损害类型 > （三）履行损害、信赖损害与可得利益 > 第3段",
+      "pages": [
+        283
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "所受损害",
+        "积极损害",
+        "所失利益",
+        "消极损害"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "积极损害看已有财产减少多少，消极损害看原本可增加的财产有多少未能增加。",
+      "relations": [
+        {
+          "from": "所受损害",
+          "type": "区别于",
+          "to": "所失利益",
+          "basis": "已有财产减少与应增未增之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-038",
+      "anchor": "第五节 赔偿损失 > 二、损害赔偿责任的构成 > （一）四项要件 > 第1段",
+      "pages": [
+        280
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "损害赔偿责任",
+        "违约行为",
+        "损害",
+        "因果关系",
+        "免责事由"
+      ],
+      "articles": [],
+      "elements": [
+        "breach",
+        "loss",
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "教材列四项赔偿条件：存在违约、发生损害、两者有因果联系，并且不存在免责事由。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-039",
+      "anchor": "第五节 赔偿损失 > 二、损害赔偿责任的构成 > （二）事实因果关系与责任范围 > 第1段",
+      "pages": [
+        284
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "事实因果关系",
+        "法的因果关系",
+        "责任成立",
+        "责任范围"
+      ],
+      "articles": [],
+      "elements": [
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "事实因果关系回答是否成立责任，法的因果关系进一步限定应承担多少责任。",
+      "relations": [
+        {
+          "from": "事实因果关系",
+          "type": "区别于",
+          "to": "法的因果关系",
+          "basis": "责任是否成立与范围多大之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-040",
+      "anchor": "第五节 赔偿损失 > 二、损害赔偿责任的构成 > （二）事实因果关系与责任范围 > 第2段",
+      "pages": [
+        285
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "剔除法",
+        "事实因果关系"
+      ],
+      "articles": [],
+      "elements": [
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "作反事实检验：假定没有被告行为，损害若仍会出现，该行为应从原因候选中排除。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-041",
+      "anchor": "第五节 赔偿损失 > 二、损害赔偿责任的构成 > （三）违约精神损害赔偿的特别条件 > 第1段",
+      "pages": [
+        282
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "违约精神损害赔偿",
+        "人格权",
+        "严重精神损害"
+      ],
+      "articles": [
+        996
+      ],
+      "elements": [
+        "breach",
+        "loss",
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "第996条要求违约侵害人格权、引发严重精神损害且具有因果联系；仅假期落空不能直接适用。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-042",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （一）完全赔偿与可预见性限制 > 第1段",
+      "pages": [
+        286
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "完全赔偿",
+        "因果关系"
+      ],
+      "articles": [
+        584
+      ],
+      "elements": [
+        "loss",
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "完全赔偿着眼于填补违约引起的全部损害，具体范围仍须结合第584条限制。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-043",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （一）完全赔偿与可预见性限制 > 第2段",
+      "pages": [
+        286
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "可预见性",
+        "订约时点",
+        "风险分配"
+      ],
+      "articles": [
+        584
+      ],
+      "elements": [
+        "foreseeability"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "损失是否可预见以订约时掌握的情况为准，因为缔约定价已经包含对未来风险的分配。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "法条明文",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-044",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （一）完全赔偿与可预见性限制 > 第3段",
+      "pages": [
+        286,
+        287
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "可预见性",
+        "损害类型",
+        "损害程度"
+      ],
+      "articles": [
+        584
+      ],
+      "elements": [
+        "foreseeability"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "教材主张预见要求指向损害种类，不要求同时预料具体严重程度或数额。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-045",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （一）完全赔偿与可预见性限制 > 规范对照：完全赔偿仍受限定规则约束 > 第1段",
+      "pages": [],
+      "role": "司法解释规则",
+      "concepts": [
+        "完全赔偿",
+        "可预见性",
+        "损失扣除"
+      ],
+      "articles": [
+        63,
+        584
+      ],
+      "elements": [
+        "foreseeability",
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "编者区分：仅预见类型属教材解释；解释第63条列明订约目的等判断因素，并涉及额外费用及损失扣除。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-046",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （二）与有过失与双方违约 > 第1段",
+      "pages": [
+        287
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "与有过失",
+        "过失相抵"
+      ],
+      "articles": [
+        592
+      ],
+      "elements": [
+        "contributory_fault"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "受害方自身过错也促成损害时，可依第592条第二款相应缩减违约方的赔偿额。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-047",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （二）与有过失与双方违约 > 第2段",
+      "pages": [
+        287
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "与有过失",
+        "受害人过失",
+        "损害助成"
+      ],
+      "articles": [],
+      "elements": [
+        "contributory_fault"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "与有过失须同时满足受害方存在过失，以及该行为参与造成损失。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-048",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （二）与有过失与双方违约 > 第3段",
+      "pages": [
+        289
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "与有过失",
+        "双方违约"
+      ],
+      "articles": [
+        592
+      ],
+      "elements": [
+        "contributory_fault"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "与有过失通常围绕同一损害的共同成因；双方违约则涉及各自违反债务，并可能形成两项损害。",
+      "relations": [
+        {
+          "from": "与有过失",
+          "type": "区别于",
+          "to": "双方违约",
+          "basis": "同一损害助成与各自违反债务之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-049",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （三）减轻损失与不真正义务 > 第1段",
+      "pages": [
+        289
+      ],
+      "role": "定义",
+      "concepts": [
+        "减损义务",
+        "不真正义务"
+      ],
+      "articles": [
+        591
+      ],
+      "elements": [
+        "mitigation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "减损义务通常不能请求强制履行；未履行的后果主要是自身请求权或利益受限，而非另负赔偿。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-050",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （三）减轻损失与不真正义务 > 第2段",
+      "pages": [
+        290
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "减损措施合理性",
+        "事前判断"
+      ],
+      "articles": [],
+      "elements": [
+        "mitigation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "减损行为须按采取时的信息与努力判断，合理尽力后即使损失未降或适度增加，仍可能获得赔偿。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-05-051",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （三）减轻损失与不真正义务 > 继续履行也可能是减损措施 > 第1段",
+      "pages": [
+        290
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "减损义务",
+        "易腐货物",
+        "继续受领"
+      ],
+      "articles": [],
+      "elements": [
+        "mitigation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "海鲜等易腐货物虽有瑕疵，买方仍可能为防止损失扩大而应先接收转售，再追究违约赔偿。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-052",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （四）损益相抵与抵销的区别 > 第1段",
+      "pages": [
+        290,
+        291
+      ],
+      "role": "定义",
+      "concepts": [
+        "损益相抵",
+        "同一原因",
+        "净损失"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "同一损害原因同时带来收益时，应扣除相应收益，以净损失确定赔偿范围。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-053",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （四）损益相抵与抵销的区别 > 第2段",
+      "pages": [
+        291
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "损益相抵",
+        "抵销"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "损益相抵是在同一赔偿计算中核定真实损失，不涉及两个债权的互相消灭，不能套用抵销规则。",
+      "relations": [
+        {
+          "from": "损益相抵",
+          "type": "区别于",
+          "to": "抵销",
+          "basis": "净损失计算与两个债权消灭之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-054",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （四）损益相抵与抵销的区别 > 第三人的同情性赠与 > 第1段",
+      "pages": [
+        292
+      ],
+      "role": "例外",
+      "concepts": [
+        "同情性赠与",
+        "损益相抵"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "亲友赠与意在帮助受害人，若抵减赔偿反使违约方获益，违背赠与目的，通常不应扣除。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-055",
+      "anchor": "第五节 赔偿损失 > 三、违约损害赔偿的范围 > （四）损益相抵与抵销的区别 > 可扣除的利益：免于支出的费用 > 第1段",
+      "pages": [
+        293
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "免于支出的费用",
+        "损益相抵"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "因损害发生而省下的原定费用，例如免于继续履约的开支，可作为利益从赔偿计算中扣除。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-056",
+      "anchor": "第五节 赔偿损失 > 四、违约损害赔偿的计算 > （一）价值差额与修复费用 > 第1段",
+      "pages": [
+        294
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "履行利益",
+        "价值差额",
+        "修复费用"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "以履行利益计算赔偿，可采用价值减损额或修复支出两种基础。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-057",
+      "anchor": "第五节 赔偿损失 > 四、违约损害赔偿的计算 > （一）价值差额与修复费用 > 第2段",
+      "pages": [
+        294
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "替代交易",
+        "价差",
+        "修复费用"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "未交货通常以替代购买的价差计损；若瑕疵能以合理成本消除，也可支持修复支出。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-058",
+      "anchor": "第五节 赔偿损失 > 四、违约损害赔偿的计算 > （一）价值差额与修复费用 > 第3段",
+      "pages": [
+        294
+      ],
+      "role": "例外",
+      "concepts": [
+        "建设工程",
+        "修复费用",
+        "价值差额"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "工程瑕疵通常按修复成本赔偿；修复代价与所得益处严重失衡时，教材改以价值差额为通常基础。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-059",
+      "anchor": "第五节 赔偿损失 > 四、违约损害赔偿的计算 > （二）具体计算与抽象计算 > 第1段",
+      "pages": [
+        295
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "客观计算",
+        "主观计算",
+        "具体计算",
+        "抽象计算"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "客观与主观计算以是否兼顾特别因素区分；具体计算看实际替代支出，抽象计算参照市场价格。",
+      "relations": [
+        {
+          "from": "客观计算",
+          "type": "区别于",
+          "to": "主观计算",
+          "basis": "是否同时斟酌特别因素"
+        },
+        {
+          "from": "具体计算",
+          "type": "区别于",
+          "to": "抽象计算",
+          "basis": "实际替代支出与市场价格之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-05-060",
+      "anchor": "第五节 赔偿损失 > 四、违约损害赔偿的计算 > （二）具体计算与抽象计算 > 规范补充：利润、替代交易与市场价格 > 第1段",
+      "pages": [],
+      "role": "司法解释规则",
+      "concepts": [
+        "可得利益",
+        "合理成本",
+        "替代交易",
+        "市场价格"
+      ],
+      "articles": [
+        60,
+        61,
+        62
+      ],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "编者补充：可得利益计算须考虑合理成本、替代交易价差和合理期间市场价；难以确定时另有裁量因素。",
+      "relations": [],
+      "source_type": "司法解释",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-061",
+      "anchor": "第六节 违约金 > 一、概念、功能与合同性质 > 第1段",
+      "pages": [
+        297
+      ],
+      "role": "定义",
+      "concepts": [
+        "违约金"
+      ],
+      "articles": [
+        179
+      ],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "违约金是法律规定或双方预先安排的违约给付，可表现为金钱或其他给付，属于民事责任方式。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-06-062",
+      "anchor": "第六节 违约金 > 一、概念、功能与合同性质 > 第2段",
+      "pages": [
+        297
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "违约金合同",
+        "定金合同",
+        "诺成合同",
+        "要物合同"
+      ],
+      "articles": [
+        585
+      ],
+      "elements": [
+        "ld_clause",
+        "deposit_paid"
+      ],
+      "claims": [
+        "liquidated_damages",
+        "earnest_money"
+      ],
+      "card": "违约金在违约后才支付，合意即可成立其从合同；定金合同则须交付才能成立。",
+      "relations": [
+        {
+          "from": "违约金合同",
+          "type": "区别于",
+          "to": "定金合同",
+          "basis": "是否须交付才成立"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-063",
+      "anchor": "第六节 违约金 > 一、概念、功能与合同性质 > 第3段",
+      "pages": [
+        297
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "违约金",
+        "损害证明"
+      ],
+      "articles": [
+        585
+      ],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "约定违约金简化了债权人的证明负担，主张支付时通常无须逐项证明损害。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-064",
+      "anchor": "第六节 违约金 > 二、惩罚性与赔偿性违约金 > （一）两种类型及默认解释 > 第1段",
+      "pages": [
+        298
+      ],
+      "role": "定义",
+      "concepts": [
+        "惩罚性违约金",
+        "违约罚"
+      ],
+      "articles": [],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "按教材分类，惩罚性违约金具有私罚功能，支付后仍可能另负履行责任或损害赔偿责任。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-065",
+      "anchor": "第六节 违约金 > 二、惩罚性与赔偿性违约金 > （一）两种类型及默认解释 > 第2段",
+      "pages": [
+        298
+      ],
+      "role": "定义",
+      "concepts": [
+        "赔偿性违约金",
+        "损害赔偿额预定"
+      ],
+      "articles": [],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "赔偿性违约金把未来违约损害的赔偿总量预先确定下来。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-06-066",
+      "anchor": "第六节 违约金 > 二、惩罚性与赔偿性违约金 > （一）两种类型及默认解释 > 第3段",
+      "pages": [
+        298
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "赔偿性违约金",
+        "惩罚性违约金"
+      ],
+      "articles": [],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "性质没有约明或约定含混时，教材解释为赔偿性违约金。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-06-067",
+      "anchor": "第六节 违约金 > 二、惩罚性与赔偿性违约金 > （二）总额预定与最低额预定 > 第1段",
+      "pages": [
+        298
+      ],
+      "role": "例外",
+      "concepts": [
+        "最低赔偿额预定",
+        "总额预定"
+      ],
+      "articles": [],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages",
+        "contract_damages"
+      ],
+      "card": "双方可把违约金约成赔偿下限；若未覆盖全部损失，差额仍能另求赔偿。",
+      "relations": [
+        {
+          "from": "最低赔偿额预定",
+          "type": "例外于",
+          "to": "损害赔偿总额预定",
+          "basis": "明确约定最低赔偿额时可另求差额"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-068",
+      "anchor": "第六节 违约金 > 三、责任成立与损害证明 > 第1段",
+      "pages": [
+        299
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "违约金从属性",
+        "有效合同"
+      ],
+      "articles": [],
+      "elements": [
+        "contract_valid",
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "违约金依附有效主合同；主债务未成立、无效、未获追认或被撤销，相关违约金债务亦受影响。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-069",
+      "anchor": "第六节 违约金 > 三、责任成立与损害证明 > 第2段",
+      "pages": [
+        299,
+        300
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "违约金",
+        "损害证明",
+        "特别约定"
+      ],
+      "articles": [],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "教材通常不把证明损害存在及数额列为违约金请求条件，但当事人的特别约定须另行审查。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-06-070",
+      "anchor": "第六节 违约金 > 三、责任成立与损害证明 > 编者提示：请求支付与请求调减的举证不同 > 第1段",
+      "pages": [],
+      "role": "司法解释规则",
+      "concepts": [
+        "违约金支付",
+        "违约金调减",
+        "举证责任"
+      ],
+      "articles": [
+        64
+      ],
+      "elements": [
+        "ld_reduction",
+        "ld_excessive"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "编者提醒：支付请求中的证明简化不能移用到调减程序；发生数额失衡争议仍须依解释第64条举证。",
+      "relations": [],
+      "source_type": "司法解释",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-071",
+      "anchor": "第六节 违约金 > 四、违约金的司法调整 > （一）比较基准与过高、过低 > 第1段",
+      "pages": [
+        300
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "实际损失",
+        "可赔损失",
+        "违约金比较基准"
+      ],
+      "articles": [
+        584,
+        585
+      ],
+      "elements": [
+        "ld_reduction",
+        "ld_excessive"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "教材以实际发生的违约损失衡量违约金，并主张区别于受第584条等限制的可赔损失。",
+      "relations": [
+        {
+          "from": "实际损失",
+          "type": "区别于",
+          "to": "可赔损失",
+          "basis": "教材区分实际发生与依法可赔"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-072",
+      "anchor": "第六节 违约金 > 四、违约金的司法调整 > （一）比较基准与过高、过低 > 规范对照：教材损失基准与现行解释分列 > 第1段",
+      "pages": [],
+      "role": "司法解释规则",
+      "concepts": [
+        "违约金调减",
+        "损失基础",
+        "百分之三十"
+      ],
+      "articles": [
+        65,
+        584
+      ],
+      "elements": [
+        "ld_reduction",
+        "ld_excessive"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "编者对照解释第65条：以第584条损失为基础综合衡量；30％比较损失而非总价，须区别教材基准。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-073",
+      "anchor": "第六节 违约金 > 四、违约金的司法调整 > （二）须依请求调整及举证责任 > 第1段",
+      "pages": [
+        302
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "违约金司法调整",
+        "当事人请求"
+      ],
+      "articles": [
+        64,
+        66,
+        585
+      ],
+      "elements": [
+        "ld_reduction"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "增加或减少违约金须由当事人提出，法院及仲裁机构不能仅凭职权自行改定。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-074",
+      "anchor": "第六节 违约金 > 四、违约金的司法调整 > （三）惩罚性违约金的上限：教材主张 > 第1段",
+      "pages": [
+        302
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "惩罚性违约金",
+        "定金上限类推"
+      ],
+      "articles": [
+        586
+      ],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "教材提出对惩罚性违约金类推定金规则，限制在主合同标的额20％以内；这是解释主张。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-075",
+      "anchor": "第六节 违约金 > 四、违约金的司法调整 > （三）惩罚性违约金的上限：教材主张 > 编者说明：20％的直接规定对象是定金 > 第1段",
+      "pages": [],
+      "role": "概念区分",
+      "concepts": [
+        "定金法定上限",
+        "惩罚性违约金类推"
+      ],
+      "articles": [
+        64,
+        65,
+        66,
+        585,
+        586
+      ],
+      "elements": [
+        "deposit_cap",
+        "ld_reduction"
+      ],
+      "claims": [
+        "earnest_money",
+        "liquidated_damages"
+      ],
+      "card": "编者提醒：20％直接限制的是定金；推广至惩罚性违约金属教材类推，不能变成所有违约金的法定上限。",
+      "relations": [
+        {
+          "from": "定金上限",
+          "type": "区别于",
+          "to": "惩罚性违约金上限",
+          "basis": "直接规定与教材类推主张之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-076",
+      "anchor": "第六节 违约金 > 五、与履行、损害赔偿和解除的关系 > 第1段",
+      "pages": [
+        303
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "迟延违约金",
+        "迟延赔偿",
+        "履行请求权"
+      ],
+      "articles": [],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages",
+        "specific_performance"
+      ],
+      "card": "针对迟延约定的违约金通常预定迟延损失，与要求原定给付所保护的利益不同，可同时请求。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-077",
+      "anchor": "第六节 违约金 > 五、与履行、损害赔偿和解除的关系 > 第2段",
+      "pages": [
+        303
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "赔偿性违约金",
+        "填补赔偿",
+        "重复填补"
+      ],
+      "articles": [],
+      "elements": [
+        "ld_clause"
+      ],
+      "claims": [
+        "liquidated_damages",
+        "contract_damages"
+      ],
+      "card": "同一损害已由约定违约金预定赔偿额时，教材主张优先行使违约金请求，不能再重复取得填补赔偿。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-06-078",
+      "anchor": "第六节 违约金 > 五、与履行、损害赔偿和解除的关系 > 第3段",
+      "pages": [
+        304
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "合同解除",
+        "结算清理条款",
+        "违约金",
+        "定金"
+      ],
+      "articles": [
+        567
+      ],
+      "elements": [],
+      "claims": [
+        "liquidated_damages",
+        "earnest_money"
+      ],
+      "card": "解除后结算清理约款仍可有效，教材将违约责任中的违约金及定金约定纳入其中。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-079",
+      "anchor": "第七节 违约定金 > 一、语义、类型与性质 > （一）定金及其主要类型 > 第1段",
+      "pages": [
+        304
+      ],
+      "role": "定义",
+      "concepts": [
+        "定金",
+        "定金合同"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "定金是在履行之前按约交给对方的金钱或其他代替物，相关合意构成定金合同。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-080",
+      "anchor": "第七节 违约定金 > 一、语义、类型与性质 > （一）定金及其主要类型 > 第2段",
+      "pages": [
+        304,
+        305
+      ],
+      "role": "定义",
+      "concepts": [
+        "违约定金",
+        "定金罚则"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "违约定金用罚则担保债权：交付方违约可能丧失定金，收受方违约可能须返还双倍。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-081",
+      "anchor": "第七节 违约定金 > 一、语义、类型与性质 > （一）定金及其主要类型 > 第3段",
+      "pages": [
+        305
+      ],
+      "role": "定义",
+      "concepts": [
+        "解约定金",
+        "解除权"
+      ],
+      "articles": [
+        67
+      ],
+      "elements": [],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "解约定金用来换取退出合同的自由：交付方舍弃定金或收受方双倍返还，以此解除合同。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-082",
+      "anchor": "第七节 违约定金 > 一、语义、类型与性质 > （二）担保与违约责任的双重属性 > 第1段",
+      "pages": [
+        305
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "违约定金",
+        "债务担保",
+        "违约责任"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "教材认为违约定金既为履约提供担保，也能作为违约后的责任承担方式。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-083",
+      "anchor": "第七节 违约定金 > 二、定金合同的成立与数额 > 第1段",
+      "pages": [
+        306
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "定金合同",
+        "要物合同",
+        "实际交付"
+      ],
+      "articles": [
+        586
+      ],
+      "elements": [
+        "deposit_paid"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "定金合同仅有合意尚未成立，还须实际交付；教材指出交付方式不只限于现实交付。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-084",
+      "anchor": "第七节 违约定金 > 二、定金合同的成立与数额 > 教材表述核对：要物与要式不能混为一谈 > 第1段",
+      "pages": [
+        306
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "要物合同",
+        "要式合同",
+        "诺成合同"
+      ],
+      "articles": [
+        135,
+        586
+      ],
+      "elements": [
+        "deposit_paid"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "编者核对：是否要求书面形式与是否要求交付是不同维度，教材同页“诺成”表述不能直接作为结论。",
+      "relations": [
+        {
+          "from": "要物合同",
+          "type": "区别于",
+          "to": "要式合同",
+          "basis": "交付成立与特定形式要求之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-085",
+      "anchor": "第七节 违约定金 > 二、定金合同的成立与数额 > 第2段",
+      "pages": [
+        306
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "定金数额",
+        "定金上限",
+        "实际交付"
+      ],
+      "articles": [
+        586
+      ],
+      "elements": [
+        "deposit_paid",
+        "deposit_cap"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "超过标的额20％的款项无定金效力，应退还或抵价；实交额与约定不符，按实交额视为变更。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-086",
+      "anchor": "第七节 违约定金 > 三、定金罚则的触发 > （一）违约、合同目的不能实现与免责事由 > 第1段",
+      "pages": [
+        307
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "定金罚则",
+        "违约",
+        "合同目的落空"
+      ],
+      "articles": [
+        587
+      ],
+      "elements": [
+        "breach_frustrating"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "启动定金罚则，除违约外，还须该违约已经阻却合同目的实现。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-087",
+      "anchor": "第七节 违约定金 > 三、定金罚则的触发 > （一）违约、合同目的不能实现与免责事由 > 第2段",
+      "pages": [
+        307
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "从给付义务",
+        "附随义务",
+        "定金罚则"
+      ],
+      "articles": [],
+      "elements": [
+        "breach_frustrating"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "违反从给付或附随义务一般不会破坏合同目的，因而通常不足以启动定金罚则。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-07-088",
+      "anchor": "第七节 违约定金 > 三、定金罚则的触发 > （一）违约、合同目的不能实现与免责事由 > 第3段",
+      "pages": [
+        307
+      ],
+      "role": "例外",
+      "concepts": [
+        "违约定金",
+        "不可抗力"
+      ],
+      "articles": [],
+      "elements": [
+        "force_majeure"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "违约定金也属于违约责任，因此教材认可不可抗力免责同样适用于定金罚则。",
+      "relations": [
+        {
+          "from": "不可抗力免责",
+          "type": "例外于",
+          "to": "定金罚则",
+          "basis": "不可抗力免责可适用于违约定金"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-089",
+      "anchor": "第七节 违约定金 > 三、定金罚则的触发 > （二）双方违约与部分履行 > 第1段",
+      "pages": [
+        308
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "定金罚则",
+        "全有或全无",
+        "根本违约"
+      ],
+      "articles": [],
+      "elements": [
+        "breach_frustrating"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "教材出版时主张定金罚则原则上采用全有或全无模式；该主张须与后补解释的比例规则区分。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-090",
+      "anchor": "第七节 违约定金 > 三、定金罚则的触发 > （二）双方违约与部分履行 > 规范对照：现行解释明确了部分履行的比例规则 > 第1段",
+      "pages": [],
+      "role": "司法解释规则",
+      "concepts": [
+        "定金罚则",
+        "部分履行",
+        "比例适用"
+      ],
+      "articles": [
+        68
+      ],
+      "elements": [
+        "breach_frustrating"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "编者补充解释第68条：已受领部分履行的，原则按未履行比例适用罚则；该部分违约使合同目的落空时例外。",
+      "relations": [],
+      "source_type": "司法解释",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-091",
+      "anchor": "第七节 违约定金 > 四、定金与损害赔偿、违约金 > 第1段",
+      "pages": [
+        308
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "赔偿性违约定金",
+        "最低赔偿额",
+        "不足损失"
+      ],
+      "articles": [
+        588
+      ],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "earnest_money",
+        "contract_damages"
+      ],
+      "card": "赔偿性违约定金可理解为预付赔偿下限；尚未得到弥补的损失仍可另行请求。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-092",
+      "anchor": "第七节 违约定金 > 四、定金与损害赔偿、违约金 > 第2段",
+      "pages": [
+        308
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "惩罚性违约定金",
+        "违约金并用"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "earnest_money",
+        "liquidated_damages"
+      ],
+      "card": "教材基于惩罚性定金的私罚性质，主张其可与各种违约金并用；此为作者解释立场。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-07-093",
+      "anchor": "第七节 违约定金 > 四、定金与损害赔偿、违约金 > 教材学说与第588条明文分列 > 第1段",
+      "pages": [],
+      "role": "概念区分",
+      "concepts": [
+        "定金违约金择一",
+        "惩罚性定金并用"
+      ],
+      "articles": [
+        588
+      ],
+      "elements": [],
+      "claims": [
+        "earnest_money",
+        "liquidated_damages"
+      ],
+      "card": "编者区分：第588条写明违约金与定金择一；惩罚性定金并用是教材的限缩解释，条文未明示该例外。",
+      "relations": [
+        {
+          "from": "定金违约金择一",
+          "type": "区别于",
+          "to": "惩罚性定金并用",
+          "basis": "法条明文与教材限缩解释之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-094",
+      "anchor": "第八节 减价 > 一、概念与权利性质 > 第1段",
+      "pages": [
+        309
+      ],
+      "role": "定义",
+      "concepts": [
+        "减价责任",
+        "不完全履行"
+      ],
+      "articles": [],
+      "elements": [
+        "quality_nonconforming",
+        "remedy_fit"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "债权人接受不合约给付后，可按质量调整对价，使价款或报酬相应降低。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": true
+    },
+    {
+      "id": "hsy-09-08-095",
+      "anchor": "第八节 减价 > 一、概念与权利性质 > 第2段",
+      "pages": [
+        310
+      ],
+      "role": "定义",
+      "concepts": [
+        "减价权",
+        "形成权"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "按教材构造，减价权由债权人单方表示行使，可直接改变价款或报酬。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-096",
+      "anchor": "第八节 减价 > 一、概念与权利性质 > 教材学说的范围 > 第1段",
+      "pages": [],
+      "role": "判断标准",
+      "concepts": [
+        "减价权",
+        "形成权构造",
+        "救治优先"
+      ],
+      "articles": [
+        582
+      ],
+      "elements": [
+        "remedy_fit"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "编者提示：形成权、合同变更、类推通知及救治优先均属教材理论构造，第582条未逐项规定。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-097",
+      "anchor": "第八节 减价 > 二、成立条件与救济选择 > （一）履行不符合约定且同意接收 > 第1段",
+      "pages": [
+        311
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "减价",
+        "履行不合约",
+        "根本违约"
+      ],
+      "articles": [
+        563
+      ],
+      "elements": [
+        "quality_nonconforming"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "教材认为减价只须给付偏离约定，不必另证明违约严重到使合同目的无法实现。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-098",
+      "anchor": "第八节 减价 > 二、成立条件与救济选择 > （一）履行不符合约定且同意接收 > 第2段",
+      "pages": [
+        312,
+        313
+      ],
+      "role": "构成要件",
+      "concepts": [
+        "减价",
+        "接收瑕疵物"
+      ],
+      "articles": [
+        563
+      ],
+      "elements": [
+        "quality_nonconforming",
+        "remedy_fit"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "教材把愿意接受瑕疵给付作为减价前提，债权人须在保留该给付的基础上调整对价。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-099",
+      "anchor": "第八节 减价 > 二、成立条件与救济选择 > （二）检验、通知及其期间 > 第1段",
+      "pages": [
+        312
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "瑕疵发现期间",
+        "权利行使期间",
+        "检验通知"
+      ],
+      "articles": [
+        620,
+        621
+      ],
+      "elements": [
+        "timely_notice"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "教材将检验期限归于瑕疵发现期间，影响权利是否存在；权利行使期间处理的是已有权利如何行使。",
+      "relations": [
+        {
+          "from": "瑕疵发现期间",
+          "type": "区别于",
+          "to": "权利行使期间",
+          "basis": "权利存在与权利行使之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-100",
+      "anchor": "第八节 减价 > 二、成立条件与救济选择 > （二）检验、通知及其期间 > 编者提示：检验期限规则须保留例外 > 第1段",
+      "pages": [],
+      "role": "例外",
+      "concepts": [
+        "检验通知期限",
+        "出卖人知情"
+      ],
+      "articles": [
+        621
+      ],
+      "elements": [
+        "timely_notice"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "编者补足第621条例外：出卖人明知或应知给付不合约时，买方不受相应通知期限约束。",
+      "relations": [
+        {
+          "from": "出卖人知情时的通知期限例外",
+          "type": "例外于",
+          "to": "检验通知期限限制",
+          "basis": "出卖人知道或应当知道不合约"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "法条明文",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-101",
+      "anchor": "第八节 减价 > 二、成立条件与救济选择 > （三）救治优先：教材解释 > 第1段",
+      "pages": [
+        313
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "债务人救治权",
+        "修理",
+        "重作",
+        "更换",
+        "减价"
+      ],
+      "articles": [
+        7
+      ],
+      "elements": [
+        "remedy_fit"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "教材从诚信原则推导出救治优先，认为债务人提出修理、重作或更换时，应先于债权人的减价选择。",
+      "relations": [
+        {
+          "from": "债务人救治优先",
+          "type": "依据",
+          "to": "诚信原则",
+          "basis": "教材据此推导债务人救治优先"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-08-102",
+      "anchor": "第八节 减价 > 二、成立条件与救济选择 > （四）价款是否已付与债务人有无过错 > 第1段",
+      "pages": [
+        313
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "减价权",
+        "拒付",
+        "返还价款"
+      ],
+      "articles": [],
+      "elements": [
+        "remedy_fit"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "减价可在未付款时减少应付额，也可在付款后请求退回差额，行使资格不取决于价款是否已付。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-103",
+      "anchor": "第八节 减价 > 二、成立条件与救济选择 > （四）价款是否已付与债务人有无过错 > 第2段",
+      "pages": [
+        314
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "减价",
+        "公平原则",
+        "合同均衡"
+      ],
+      "articles": [
+        6
+      ],
+      "elements": [
+        "quality_nonconforming"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "教材把减价依据放在给付与对价失衡上，无须以债务人存在过错为前提。",
+      "relations": [
+        {
+          "from": "减价",
+          "type": "依据",
+          "to": "公平原则",
+          "basis": "教材以对价均衡解释减价"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-08-104",
+      "anchor": "第八节 减价 > 三、行使与标准 > 第1段",
+      "pages": [
+        314
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "减价通知",
+        "类推解除通知"
+      ],
+      "articles": [
+        565
+      ],
+      "elements": [],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "教材主张类推第565条的通知规则行使减价，减价效果在通知到达相对人时发生。",
+      "relations": [
+        {
+          "from": "减价通知",
+          "type": "依据",
+          "to": "解除通知规则",
+          "basis": "教材类推第565条第一款"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-105",
+      "anchor": "第八节 减价 > 三、行使与标准 > 第2段",
+      "pages": [
+        315
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "减价比例法",
+        "交易均衡"
+      ],
+      "articles": [],
+      "elements": [
+        "remedy_fit"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "减价按瑕疵价值与无瑕疵价值之比折算约定价格，以保留原交易的对价比例。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": true
+    },
+    {
+      "id": "hsy-09-08-106",
+      "anchor": "第八节 减价 > 三、行使与标准 > 按比例保持原合同的交易均衡 > 第1段",
+      "pages": [
+        315,
+        316
+      ],
+      "role": "判断标准",
+      "concepts": [
+        "减价比例法",
+        "数额计算"
+      ],
+      "articles": [],
+      "elements": [
+        "remedy_fit"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "价值由1000降至800时，约价1200应减240；若约价900则减180，不能直接用价值差额替代减价额。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-107",
+      "anchor": "第八节 减价 > 四、减价与损害赔偿 > 第1段",
+      "pages": [
+        316
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "减价",
+        "损害赔偿"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "sale_defect",
+        "contract_damages"
+      ],
+      "card": "减价修正给付质量与对价之间的失衡，损害赔偿弥补受害方遭受的损失，两者功能不同。",
+      "relations": [
+        {
+          "from": "减价",
+          "type": "区别于",
+          "to": "损害赔偿",
+          "basis": "恢复对价均衡与填补损失之别"
+        }
+      ],
+      "source_type": "教材",
+      "stance": "通说",
+      "core": false
+    },
+    {
+      "id": "hsy-09-08-108",
+      "anchor": "第八节 减价 > 四、减价与损害赔偿 > 第2段",
+      "pages": [
+        316
+      ],
+      "role": "法律效果",
+      "concepts": [
+        "减价",
+        "其他损害赔偿"
+      ],
+      "articles": [
+        781,
+        800
+      ],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "sale_defect",
+        "contract_damages"
+      ],
+      "card": "减价只解决对价均衡；可得利益等其他损失仍可求偿，教材并以承揽、勘察设计条文说明并用。",
+      "relations": [],
+      "source_type": "教材",
+      "stance": "教材观点",
+      "core": false
+    },
+    {
+      "id": "hsy-09-09-109",
+      "anchor": "复习整理 > 一、概念与规则对照 > （一）合同责任、违约责任与违约救济 > 第1段",
+      "pages": [
+        264,
+        266
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "合同责任",
+        "违约责任",
+        "违约救济"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [],
+      "card": "合同责任涵盖违约责任及前后合同义务责任；违约救济还包括解除和履行抗辩等手段。",
+      "relations": [
+        {
+          "from": "合同责任",
+          "type": "区别于",
+          "to": "违约责任",
+          "basis": "合同责任还涵盖前后合同义务责任"
+        },
+        {
+          "from": "违约责任",
+          "type": "区别于",
+          "to": "违约救济",
+          "basis": "救济还覆盖解除和履行抗辩"
+        },
+        {
+          "from": "合同责任",
+          "type": "区别于",
+          "to": "违约救济",
+          "basis": "责任范围与救济手段范围之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-110",
+      "anchor": "复习整理 > 一、概念与规则对照 > （二）严格责任与损害赔偿责任构成 > 第1段",
+      "pages": [
+        267,
+        280
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "严格责任",
+        "损害赔偿责任构成"
+      ],
+      "articles": [
+        577
+      ],
+      "elements": [
+        "breach",
+        "loss",
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "严格责任处理归责是否要求过错；赔偿责任仍须审查违约、损害、因果关系及免责事由。",
+      "relations": [
+        {
+          "from": "严格责任",
+          "type": "区别于",
+          "to": "损害赔偿责任构成",
+          "basis": "过错要求与全部赔偿条件之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-111",
+      "anchor": "复习整理 > 一、概念与规则对照 > （三）强制履行与强制执行 > 第1段",
+      "pages": [
+        271,
+        278
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "强制履行",
+        "强制执行",
+        "填补赔偿",
+        "迟延赔偿"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "specific_performance",
+        "contract_damages"
+      ],
+      "card": "强制履行属实体责任，强制执行属程序实现；履行与填补赔偿不能重复，迟延或固有利益赔偿可并用。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-112",
+      "anchor": "复习整理 > 一、概念与规则对照 > （四）三类损害赔偿 > 第1段",
+      "pages": [
+        279
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "填补赔偿",
+        "迟延赔偿",
+        "单纯赔偿"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "填补赔偿替代原给付；迟延赔偿附加于原给付；单纯赔偿针对加害给付损及固有利益。",
+      "relations": [
+        {
+          "from": "填补赔偿",
+          "type": "区别于",
+          "to": "迟延赔偿",
+          "basis": "代替给付与附加于给付之别"
+        },
+        {
+          "from": "填补赔偿",
+          "type": "区别于",
+          "to": "单纯赔偿",
+          "basis": "给付利益与固有利益之别"
+        },
+        {
+          "from": "迟延赔偿",
+          "type": "区别于",
+          "to": "单纯赔偿",
+          "basis": "迟延损失与固有利益损害之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "通说",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-113",
+      "anchor": "复习整理 > 一、概念与规则对照 > （五）三项赔偿限制规则 > 第1段",
+      "pages": [
+        287,
+        289,
+        290,
+        291
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "与有过失",
+        "减损义务",
+        "损益相抵"
+      ],
+      "articles": [],
+      "elements": [
+        "contributory_fault",
+        "mitigation",
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "与有过失审查受害方助成损害；减损义务约束其防止扩大损失；损益相抵扣除同因收益以确定净损失。",
+      "relations": [
+        {
+          "from": "与有过失",
+          "type": "区别于",
+          "to": "减损义务",
+          "basis": "助成损害与防止损失扩大之别"
+        },
+        {
+          "from": "与有过失",
+          "type": "区别于",
+          "to": "损益相抵",
+          "basis": "受害方过失与同因收益扣除之别"
+        },
+        {
+          "from": "减损义务",
+          "type": "区别于",
+          "to": "损益相抵",
+          "basis": "防止扩大与净损失计算之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "通说",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-114",
+      "anchor": "复习整理 > 一、概念与规则对照 > （六）具体计算与抽象计算 > 第1段",
+      "pages": [
+        294,
+        295
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "具体计算",
+        "抽象计算",
+        "价值差额",
+        "修复费用"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "具体计算依实际替代支出，抽象计算参照市场价；价值差额与修复成本是履行利益的两种计量基础。",
+      "relations": [
+        {
+          "from": "价值差额",
+          "type": "区别于",
+          "to": "修复费用",
+          "basis": "价值减损与恢复原状成本之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "通说",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-115",
+      "anchor": "复习整理 > 一、概念与规则对照 > （七）违约金与违约定金 > 第1段",
+      "pages": [
+        297,
+        305,
+        306
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "违约金",
+        "违约定金",
+        "诺成合同",
+        "要物合同"
+      ],
+      "articles": [
+        585,
+        586
+      ],
+      "elements": [
+        "ld_clause",
+        "deposit_paid"
+      ],
+      "claims": [
+        "liquidated_damages",
+        "earnest_money"
+      ],
+      "card": "违约金合意即可成立其从合同，违约后支付；定金合同须交付成立，且兼有担保与责任功能。",
+      "relations": [
+        {
+          "from": "违约金",
+          "type": "区别于",
+          "to": "违约定金",
+          "basis": "合意成立与交付成立之别"
+        }
+      ],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-116",
+      "anchor": "复习整理 > 一、概念与规则对照 > （八）减价与损害赔偿 > 第1段",
+      "pages": [
+        309,
+        316
+      ],
+      "role": "概念区分",
+      "concepts": [
+        "减价",
+        "损害赔偿"
+      ],
+      "articles": [
+        781,
+        800
+      ],
+      "elements": [
+        "quality_nonconforming",
+        "loss"
+      ],
+      "claims": [
+        "sale_defect",
+        "contract_damages"
+      ],
+      "card": "减价以接收瑕疵给付并调整对价为中心；损害赔偿填补损失，对其他损害仍可与减价并用。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-117",
+      "anchor": "复习整理 > 二、自测问题 > 自测一：合同义务、违约责任、合同责任和违约救济是同一概念吗？ > 第1段",
+      "pages": [
+        263,
+        266
+      ],
+      "role": "自测",
+      "concepts": [
+        "合同义务",
+        "违约责任",
+        "合同责任",
+        "违约救济"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [],
+      "card": "自测：从原给付义务、前后合同义务及解除制度出发，说明四个概念的联系与范围差别。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-118",
+      "anchor": "复习整理 > 二、自测问题 > 自测二：只要证明没有过错，就能免除所有违约责任吗？ > 第1段",
+      "pages": [
+        267,
+        268,
+        280
+      ],
+      "role": "自测",
+      "concepts": [
+        "严格责任",
+        "过错责任",
+        "赔偿责任要件"
+      ],
+      "articles": [
+        577
+      ],
+      "elements": [
+        "breach",
+        "loss",
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：证明自己无过失是否足以免责？分别检查一般归责原则、合同特别规则与赔偿成立条件。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-119",
+      "anchor": "复习整理 > 二、自测问题 > 自测三：供应商迟交货导致自己违约，就可以要求客户直接向供应商索赔吗？ > 第1段",
+      "pages": [
+        270
+      ],
+      "role": "自测",
+      "concepts": [
+        "第三人原因",
+        "对外责任",
+        "内部追偿"
+      ],
+      "articles": [
+        593
+      ],
+      "elements": [
+        "third_party_cause"
+      ],
+      "claims": [
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "自测：上游迟交造成违约，客户应向谁主张？说明债务人的对外责任、内部追偿及第三人范围。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-120",
+      "anchor": "复习整理 > 二、自测问题 > 自测四：没有钱支付租金，可以直接按第580条第2款请求终止合同吗？ > 第1段",
+      "pages": [
+        276,
+        277
+      ],
+      "role": "自测",
+      "concepts": [
+        "金钱债务",
+        "司法终止"
+      ],
+      "articles": [
+        580
+      ],
+      "elements": [
+        "performance_excluded"
+      ],
+      "claims": [
+        "specific_performance"
+      ],
+      "card": "自测：付不起租金能否援用第580条第二款终止？审查债务种类、合同目的、请求程序和责任后果。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-121",
+      "anchor": "复习整理 > 二、自测问题 > 自测五：货物有小瑕疵，买受人能任意要求远高于物品价值的修理吗？ > 第1段",
+      "pages": [
+        275,
+        276
+      ],
+      "role": "自测",
+      "concepts": [
+        "修理",
+        "合理选择",
+        "履行成本"
+      ],
+      "articles": [
+        580,
+        582
+      ],
+      "elements": [
+        "remedy_fit",
+        "performance_excluded",
+        "pe_unsuitable_or_costly"
+      ],
+      "claims": [
+        "sale_defect",
+        "specific_performance"
+      ],
+      "card": "自测：轻微瑕疵能否要求昂贵修理？比较替代补救成本、履行收益及物品价值，判断选择是否合理。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-122",
+      "anchor": "复习整理 > 二、自测问题 > 自测六：法院判令继续履行之后，还能赔迟延损失吗？ > 第1段",
+      "pages": [
+        278
+      ],
+      "role": "自测",
+      "concepts": [
+        "继续履行",
+        "迟延赔偿",
+        "填补赔偿",
+        "解除"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "specific_performance",
+        "contract_damages",
+        "rescission_restitution"
+      ],
+      "card": "自测：继续履行后还能请求哪些损失？说明替代给付、迟延损失与固有利益损害，并检查能否同时解除。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-123",
+      "anchor": "复习整理 > 二、自测问题 > 自测七：没有实际财产损失，就绝不可能在违约中请求精神损害赔偿吗？ > 第1段",
+      "pages": [
+        282
+      ],
+      "role": "自测",
+      "concepts": [
+        "违约精神损害赔偿",
+        "人格权"
+      ],
+      "articles": [
+        996
+      ],
+      "elements": [
+        "breach",
+        "loss",
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：无财产损失时能否请求精神损害赔偿？核查人格权侵害、损害严重性及因果联系。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-124",
+      "anchor": "复习整理 > 二、自测问题 > 自测八：损失在违约之后发生，就一定全部由违约方赔偿吗？ > 第1段",
+      "pages": [
+        284,
+        285
+      ],
+      "role": "自测",
+      "concepts": [
+        "事实因果关系",
+        "责任范围",
+        "剔除法"
+      ],
+      "articles": [],
+      "elements": [
+        "causation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：违约之后出现的损失是否都应赔偿？先排除无关原因，再区分责任成立与赔偿范围。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "通说",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-125",
+      "anchor": "复习整理 > 二、自测问题 > 自测九：可预见性应看违约时知道什么，还是订约时知道什么？ > 第1段",
+      "pages": [
+        286,
+        287
+      ],
+      "role": "自测",
+      "concepts": [
+        "可预见性",
+        "订约时点",
+        "损害类型"
+      ],
+      "articles": [
+        63,
+        584
+      ],
+      "elements": [
+        "foreseeability"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：预见性以哪一时点判断？区分教材关于损失类型的主张，并核对解释第63条的具体因素。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-126",
+      "anchor": "复习整理 > 二、自测问题 > 自测十：所失利益、履行损害和信赖损害是一组同义词吗？ > 第1段",
+      "pages": [
+        282,
+        283
+      ],
+      "role": "自测",
+      "concepts": [
+        "履行损害",
+        "信赖损害",
+        "所受损害",
+        "所失利益"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：区分履行与信赖的计算目标，再说明既有财产减少和应增财产未增加分别属于哪类损害。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "通说",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-127",
+      "anchor": "复习整理 > 二、自测问题 > 自测十一：双方都有不当行为，就必定属于双方违约并各赔一半吗？ > 第1段",
+      "pages": [
+        287,
+        289
+      ],
+      "role": "自测",
+      "concepts": [
+        "与有过失",
+        "双方违约"
+      ],
+      "articles": [],
+      "elements": [
+        "contributory_fault"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：双方行为不当是否就各赔一半？分辨对同一损害的助成与各自违约造成的两项损害。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "通说",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-128",
+      "anchor": "复习整理 > 二、自测问题 > 自测十二：采取减损措施后损失反而增加，就一定不能索赔这些费用吗？ > 第1段",
+      "pages": [
+        289,
+        290
+      ],
+      "role": "自测",
+      "concepts": [
+        "减损义务",
+        "合理措施",
+        "不真正义务"
+      ],
+      "articles": [],
+      "elements": [
+        "mitigation"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：减损未成功是否丧失费用请求？按采取时情形判断合理性，并解释易腐货物为何可能仍须接收。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-129",
+      "anchor": "复习整理 > 二、自测问题 > 自测十三：事故后亲友赠送一笔钱，就可以减轻违约方的赔偿吗？ > 第1段",
+      "pages": [
+        290,
+        291,
+        292
+      ],
+      "role": "自测",
+      "concepts": [
+        "同情性赠与",
+        "损益相抵",
+        "抵销"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：亲友援助是否应冲减赔偿？检查同一原因和赠与目的，并区分净损失核算与债权抵销。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "通说",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-130",
+      "anchor": "复习整理 > 二、自测问题 > 自测十四：修复费用与物品价值下降额不同，应当一律选哪一个？ > 第1段",
+      "pages": [
+        294
+      ],
+      "role": "自测",
+      "concepts": [
+        "价值差额",
+        "修复费用",
+        "比例失衡"
+      ],
+      "articles": [],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：物品贬值额与修复成本不一致时如何选？比较货物和工程的起点，并审查成本与收益是否失衡。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-131",
+      "anchor": "复习整理 > 二、自测问题 > 自测十五：没有完成替代交易，就完全不能计算可得利益吗？ > 第1段",
+      "pages": [
+        294,
+        295
+      ],
+      "role": "自测",
+      "concepts": [
+        "具体计算",
+        "抽象计算",
+        "替代交易",
+        "市场价格"
+      ],
+      "articles": [
+        60,
+        61,
+        62
+      ],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "contract_damages"
+      ],
+      "card": "自测：未做替代交易是否就无可得利益？区分实际支出与市场价格方法，并核对解释第60至62条。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-132",
+      "anchor": "复习整理 > 二、自测问题 > 自测十六：约定的违约金超过合同总价30％，就当然应调减吗？ > 第1段",
+      "pages": [
+        297,
+        302
+      ],
+      "role": "自测",
+      "concepts": [
+        "违约金调减",
+        "比较基准",
+        "举证",
+        "请求"
+      ],
+      "articles": [
+        64,
+        65,
+        66,
+        585
+      ],
+      "elements": [
+        "ld_reduction",
+        "ld_excessive"
+      ],
+      "claims": [
+        "liquidated_damages"
+      ],
+      "card": "自测：违约金超过总价30％是否就该减？核对损失基准、举证分担及当事人请求，不能只看总价。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "法条明文",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-133",
+      "anchor": "复习整理 > 二、自测问题 > 自测十七：所有违约金都有主合同价款20％的法定上限吗？ > 第1段",
+      "pages": [
+        298,
+        302
+      ],
+      "role": "自测",
+      "concepts": [
+        "定金上限",
+        "惩罚性违约金类推"
+      ],
+      "articles": [
+        586
+      ],
+      "elements": [
+        "deposit_cap"
+      ],
+      "claims": [
+        "earnest_money",
+        "liquidated_damages"
+      ],
+      "card": "自测：20％是否普遍限制违约金？分辨定金的直接法条与作者对惩罚性违约金的类推解释。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-134",
+      "anchor": "复习整理 > 二、自测问题 > 自测十八：请求迟延违约金后，就不能再要求交货或适用解除后的违约金条款吗？ > 第1段",
+      "pages": [
+        303,
+        304
+      ],
+      "role": "自测",
+      "concepts": [
+        "迟延违约金",
+        "继续履行",
+        "清理条款"
+      ],
+      "articles": [],
+      "elements": [],
+      "claims": [
+        "liquidated_damages",
+        "specific_performance",
+        "contract_damages"
+      ],
+      "card": "自测：迟延违约金可否与交货并求？检查所覆盖损害与重复填补，并说明解除后相关条款是否失效。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-135",
+      "anchor": "复习整理 > 二、自测问题 > 自测十九：口头约定交定金，但尚未交付，就已经成立定金合同了吗？ > 第1段",
+      "pages": [
+        297,
+        306
+      ],
+      "role": "自测",
+      "concepts": [
+        "定金交付",
+        "要式",
+        "要物",
+        "诺成"
+      ],
+      "articles": [
+        585,
+        586
+      ],
+      "elements": [
+        "deposit_paid",
+        "ld_clause"
+      ],
+      "claims": [
+        "earnest_money",
+        "liquidated_damages"
+      ],
+      "card": "自测：口头约定但未交付是否成立定金合同？区分形式与交付要求，并审查押金、订金是否约定定金性质。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-136",
+      "anchor": "复习整理 > 二、自测问题 > 自测二十：定金实际交付额与约定不一致，或者约定超过20％，如何处理？ > 第1段",
+      "pages": [
+        306
+      ],
+      "role": "自测",
+      "concepts": [
+        "定金上限",
+        "实际交付额",
+        "约定变更"
+      ],
+      "articles": [
+        586
+      ],
+      "elements": [
+        "deposit_paid",
+        "deposit_cap"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "自测：实交额偏离约定或超过20％时，分别判断数额变更、定金效力及多余款项的处理。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "法条明文",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-137",
+      "anchor": "复习整理 > 二、自测问题 > 自测二十一：对方只有小部分未履行，就可以没收全部定金吗？ > 第1段",
+      "pages": [
+        307,
+        308
+      ],
+      "role": "自测",
+      "concepts": [
+        "定金罚则",
+        "部分履行",
+        "合同目的"
+      ],
+      "articles": [
+        68
+      ],
+      "elements": [
+        "breach_frustrating"
+      ],
+      "claims": [
+        "earnest_money"
+      ],
+      "card": "自测：少量未履行能否没收全额定金？审查受领情况、合同目的及双方违约，并用解释第68条对照教材。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-138",
+      "anchor": "复习整理 > 二、自测问题 > 自测二十二：定金不足补偿损失时，只能接受定金数额吗？ > 第1段",
+      "pages": [
+        308
+      ],
+      "role": "自测",
+      "concepts": [
+        "定金不足",
+        "损失差额",
+        "定金违约金择一"
+      ],
+      "articles": [
+        588
+      ],
+      "elements": [
+        "loss"
+      ],
+      "claims": [
+        "earnest_money",
+        "contract_damages",
+        "liquidated_damages"
+      ],
+      "card": "自测：定金未覆盖损失时还能请求多少？并区分第588条的择一规则与教材主张的惩罚性定金并用。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-139",
+      "anchor": "复习整理 > 二、自测问题 > 自测二十三：接收瑕疵物且已付全款，就失去减价可能了吗？ > 第1段",
+      "pages": [
+        312,
+        313
+      ],
+      "role": "自测",
+      "concepts": [
+        "减价",
+        "检验通知",
+        "救治优先"
+      ],
+      "articles": [
+        7,
+        620,
+        621
+      ],
+      "elements": [
+        "quality_nonconforming",
+        "timely_notice",
+        "remedy_fit"
+      ],
+      "claims": [
+        "sale_defect"
+      ],
+      "card": "自测：付清并接收瑕疵物后能否减价？检查通知期限及例外，识别救治优先属于教材解释。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    },
+    {
+      "id": "hsy-09-09-140",
+      "anchor": "复习整理 > 二、自测问题 > 自测二十四：原价1200元的物品价值由1000元降为800元，减价是不是直接减200元？ > 第1段",
+      "pages": [
+        315,
+        316
+      ],
+      "role": "自测",
+      "concepts": [
+        "减价比例法",
+        "其他损害"
+      ],
+      "articles": [
+        781,
+        800
+      ],
+      "elements": [
+        "remedy_fit",
+        "loss"
+      ],
+      "claims": [
+        "sale_defect",
+        "contract_damages"
+      ],
+      "card": "自测：约价1200、价值由1000降为800，减价如何算？按比例得240，并检查其他损害能否另求赔偿。",
+      "relations": [],
+      "source_type": "编者",
+      "stance": "教材观点",
+      "core": false,
+      "pages_inferred": true
+    }
+  ]
+}

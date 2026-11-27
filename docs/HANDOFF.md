@@ -969,3 +969,21 @@ Out of scope: second claim type; changing gold labels of any spent set.
    alone is not evidence that every independent event affecting an upstream
    supplier fails the 590 force-majeure test: examine direct effect and
    alternatives. If unsure, leave the status `unclear` for human review.
+
+## 学说标签与审计（2026-11-27）
+
+本地教材笔记不入库；`data/doctrine_tags/违约责任.json` 只存出处、编号、
+改写学理卡与标签（140 块）。顶层 `source` 为 book/chapter/note_file，
+`blocks` 含 id、anchor、pages、可选 pages_inferred、role、concepts、articles、
+elements、claims、card、relations[{from,type,to,basis}]、source_type、stance、core。
+`src/yaojian/doctrine/audit.py` 为纯函数；配置 ID 来自已解析 spec.model_dump()
+的所有递归 id（剔除 claim 本身）。审计不会修订标签。
+
+```powershell
+.\.venv\Scripts\python -X utf8 scripts/audit_doctrine_tags.py data/doctrine_tags/违约责任.json --vault 'D:\Projects\Study_with_Codex\Obisidian\法学'
+```
+
+首次实跑：0 error、38 warn（33 个非教材来源页码警告、4 个区段未见条文号、
+1 个编者卡连续重合12字）；退出码0。离线全套233 passed（原212 + 新21）。
+下一步：完成选择题 A/B/C 流程验证；给“合同的履行”“合同的权利义务终止”
+“买卖合同”三章打标签后扩大评测，原书文字和题库始终只在本地使用。
