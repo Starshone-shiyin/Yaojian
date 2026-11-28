@@ -109,3 +109,39 @@ def test_repetition_statistics_and_regression_list(monkeypatch):
     assert report['summary']['A']['majority_accuracy']==1
     assert report['review']['A_right_B_or_C_wrong']==['q']
     assert report['summary']['B']['errors']==0
+
+@pytest.mark.parametrize('suffix',['.json','.jsonl'])
+def test_external_questions_with_ic(tmp_path,suffix):
+    ic=question('ic','indeterminate_choice')
+    bad=question('bad'); bad['review']['issues']=['隔离']
+    path=tmp_path/('bank'+suffix)
+    rows=[ic,bad]
+    path.write_text(json.dumps({'questions':rows}) if suffix=='.json' else '\n'.join(json.dumps(q) for q in rows),encoding='utf-8')
+    kept,excluded=mcq.load_questions(tmp_path,path)
+    assert kept==[ic] and excluded==['bad']
+    class Fake:
+        def complete(self,messages):return '{"answer":["A"],"reason":"test"}'
+    r=mcq.evaluate(kept,tags(),Fake())
+    assert r['summary']['A']['indeterminate_choice_partial']==.5
+    assert r['summary']['A']['multiple_choice_partial'] is None
+    assert r['summary']['A']['mean']==0
+
+
+def test_duplicate_external_ids(tmp_path):
+    path=tmp_path/'bank.json'
+    path.write_text(json.dumps([question(),question()]),encoding='utf-8')
+    with pytest.raises(ValueError,match='duplicate'): mcq.load_questions(tmp_path,path)
+
+
+def test_explicit_file_without_environment(tmp_path,monkeypatch):
+    path=tmp_path/'bank.json'; path.write_text(json.dumps([question('ic','indeterminate_choice')]),encoding='utf-8')
+    tf=tmp_path/'tags.json'; tf.write_text(json.dumps(tags()),encoding='utf-8')
+    class Fake:
+        settings=SimpleNamespace(llm_model='offline',llm_temperature=0)
+        def complete(self,messages): return '{"answer":["A","B"],"reason":"test"}'
+    monkeypatch.delenv('QA_BANK_DIR',raising=False)
+    monkeypatch.setattr(mcq,'get_llm_client',lambda:Fake())
+    out=mcq.run_doctrine_mcq(tf,tmp_path/'reports',questions_file=path)
+    r=json.loads(out.read_text(encoding='utf-8'))
+    assert r['question_types']=={'indeterminate_choice':1}
+    assert r['summary']['A']['mean']==1

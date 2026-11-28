@@ -78,14 +78,22 @@ def sample_flips(rows):
     return result
 
 
-def load_questions(bank_dir: Path):
-    path = bank_dir / 'law-21c-001/contract-ch09/questions.jsonl'
+def read_question_records(path: Path):
+    if path.suffix.lower() == '.json':
+        data = json.loads(path.read_text(encoding='utf-8'))
+        return data['questions'] if isinstance(data, dict) else data
+    return [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+
+
+def load_questions(bank_dir: Path, questions_file: Path | None = None):
+    path = questions_file or bank_dir / 'law-21c-001/contract-ch09/questions.jsonl'
     questions, excluded = [], []
-    for line in path.read_text(encoding='utf-8').splitlines():
-        if not line.strip():
-            continue
-        q = json.loads(line)
-        if q['type'] not in {'single_choice', 'multiple_choice'}:
+    seen = set()
+    for q in read_question_records(path):
+        if q['id'] in seen:
+            raise ValueError(f"duplicate question id: {q['id']}")
+        seen.add(q['id'])
+        if q['type'] not in {'single_choice', 'multiple_choice', 'indeterminate_choice'}:
             continue
         gold = q.get('answer', {}).get('source', {}).get('selected_option_ids')
         if q.get('review', {}).get('issues') or not gold:
@@ -122,6 +130,8 @@ def evaluate(questions, tags, client, progress=None):
     def run_question(q):
         row = {'id': q['id'], 'type': q['type'],
                'gold': sorted(q['answer']['source']['selected_option_ids']), 'conditions': {}}
+        row['assessment'] = q.get('assessment', {})
+        row['source_review'] = q.get('review', {})
         for condition in CONDITIONS:
             cards = select_cards(q, tags['blocks'], condition)
             samples = []
@@ -154,12 +164,15 @@ def evaluate(questions, tags, client, progress=None):
         rates = [sum(r['conditions'][condition]['samples'][i]['exact'] for r in rows) / len(rows)
                  for i in range(3)]
         multi = [r for r in rows if r['type'] == 'multiple_choice']
+        indeterminate = [r for r in rows if r['type'] == 'indeterminate_choice']
         summary[condition] = {
             'errors': sum(s['error'] is not None for r in rows for s in r['conditions'][condition]['samples']),
             'sample_accuracies': rates, 'mean': sum(rates) / 3, 'min': min(rates), 'max': max(rates),
             'majority_accuracy': sum(r['conditions'][condition]['majority_exact'] for r in rows) / len(rows),
             'multiple_choice_partial': sum(s['partial'] for r in multi
-                                           for s in r['conditions'][condition]['samples']) / (3 * len(multi)) if multi else None}
+                                           for s in r['conditions'][condition]['samples']) / (3 * len(multi)) if multi else None,
+            'indeterminate_choice_partial': sum(s['partial'] for r in indeterminate
+                                           for s in r['conditions'][condition]['samples']) / (3 * len(indeterminate)) if indeterminate else None}
     review = {'C_right_A_wrong': [], 'A_right_B_or_C_wrong': []}
     for r in rows:
         a, b, c = (r['conditions'][k]['majority_exact'] for k in CONDITIONS)
@@ -174,10 +187,11 @@ def render_markdown(report):
     lines = ['# 学说选择题流程验证', '',
              f"题数：{len(report['questions'])}；每题每条件3次。样本太小，只能作为流程验证和方向信号，不能当结论。",
              '多数票按完整答案集合；无严格多数（含解析失败）计错。复核列表按多数票计算。', '',
-             '|条件|平均正确率|最小|最大|多数票|多选部分分|', '|---|---:|---:|---:|---:|---:|']
+             '|条件|平均正确率|最小|最大|多数票|多选部分分|不定项部分分|', '|---|---:|---:|---:|---:|---:|---:|']
     for k, s in report['summary'].items():
         partial = s['multiple_choice_partial']
-        lines.append(f"|{k}|{s['mean']:.2%}|{s['min']:.2%}|{s['max']:.2%}|{s['majority_accuracy']:.2%}|{partial if partial is not None else 'N/A'}|")
+        ic = s.get('indeterminate_choice_partial')
+        lines.append(f"|{k}|{s['mean']:.2%}|{s['min']:.2%}|{s['max']:.2%}|{s['majority_accuracy']:.2%}|{partial if partial is not None else 'N/A'}|{ic if ic is not None else 'N/A'}|")
     lines += ['', '|题号|标准答案|A 三次 / 多数票|B 三次 / 多数票|C 三次 / 多数票|B卡编号|',
               '|---|---|---|---|---|---|']
     for r in report['questions']:
@@ -196,25 +210,27 @@ def render_markdown(report):
     return '\n'.join(lines) + '\n'
 
 
-def run_doctrine_mcq(tags_file=Path('data/doctrine_tags/违约责任.json'), reports_dir=Path('reports')):
+def run_doctrine_mcq(tags_file=Path('data/doctrine_tags/违约责任.json'), reports_dir=Path('reports'),
+                     questions_file: Path | None = None):
     bank = os.environ.get('QA_BANK_DIR')
-    if not bank:
+    if not bank and questions_file is None:
         raise ValueError('请设置 QA_BANK_DIR 为题库根目录（包含 law-21c-001）')
-    questions, excluded = load_questions(Path(bank))
+    questions, excluded = load_questions(Path(bank or '.'), questions_file)
     tags = json.loads(Path(tags_file).read_text(encoding='utf-8'))
     client = get_llm_client()
-    bank_file = Path(bank) / 'law-21c-001/contract-ch09/questions.jsonl'
+    bank_file = questions_file or Path(bank) / 'law-21c-001/contract-ch09/questions.jsonl'
     excluded_reasons = {}
-    for line in bank_file.read_text(encoding='utf-8').splitlines():
-        if line.strip():
-            q = json.loads(line)
-            if q['id'] in excluded:
-                excluded_reasons[q['id']] = q.get('review', {}).get('issues') or ['missing_standard_answer']
+    for q in read_question_records(bank_file):
+        if q['id'] in excluded:
+            excluded_reasons[q['id']] = q.get('review', {}).get('issues') or ['missing_standard_answer']
     fingerprints = {
         'questions': hashlib.sha256(bank_file.read_bytes()).hexdigest(),
         'tags': hashlib.sha256(Path(tags_file).read_bytes()).hexdigest()}
     report = evaluate(questions, tags, client, progress=lambda qid: print(f'completed: {qid}', flush=True))
-    report.update({'input_sha256': fingerprints,
+    report.update({'input_sha256': fingerprints, 'questions_file': str(bank_file.resolve()),
+                   'question_types': dict(Counter(q['type'] for q in questions)),
+                   'case_groups': len({q.get('assessment', {}).get('case_group_id', q['id']) for q in questions}),
+                   'card_chapter': tags['source'].get('chapter'),
                    'excluded': excluded, 'excluded_reasons': excluded_reasons, 'model': client.settings.llm_model,
                    'temperature': client.settings.llm_temperature,
                    'majority_rule': 'strict majority of full answer sets; otherwise wrong'})

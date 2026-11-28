@@ -48,12 +48,13 @@ def main() -> int:
     p_dm = sub.add_parser("doctrine-mcq", help="本地学说选择题 A/B/C 流程验证")
     p_dm.add_argument("--tags", default="data/doctrine_tags/违约责任.json")
     p_dm.add_argument("--reports-dir", default="reports")
+    p_dm.add_argument("--questions", type=Path, help="本地JSON或JSONL题库；省略时读取QA_BANK_DIR下原第九章")
 
     args = ap.parse_args()
 
     if args.cmd == "doctrine-mcq":
         from .eval.doctrine_mcq import run_doctrine_mcq
-        out = run_doctrine_mcq(Path(args.tags), Path(args.reports_dir))
+        out = run_doctrine_mcq(Path(args.tags), Path(args.reports_dir), questions_file=args.questions)
         print(f"report: {out}")
         print(f"summary: {out.with_suffix('.md')}")
         return 0
