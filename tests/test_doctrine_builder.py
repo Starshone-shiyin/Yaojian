@@ -65,3 +65,17 @@ def test_builder_publishes_only_complete_validated_chapter(builder, monkeypatch,
     assert builder.main() == 0  # Existing tags are never overwritten or regenerated.
     assert target.read_bytes() == original
     assert client.calls == (5 if fail_batch else 1)
+
+
+def test_builder_repairs_stale_semantic_cache(builder, monkeypatch, tmp_path):
+    sys.argv.append('--allow-external-source')
+    client = FakeLLM()
+    monkeypatch.setattr(builder, 'get_llm_client', lambda: client)
+    assert builder.main() == 0
+    cache = next((tmp_path / '.cache/doctrine_author_v1').glob('*.json'))
+    cache.write_text(json.dumps({'raw': '{"blocks":[]}'}), encoding='utf-8')
+    target = tmp_path / 'data/doctrine_tags/履行.json'
+    target.unlink()  # Simulate interruption before the chapter was published.
+    assert builder.main() == 0
+    assert len(json.loads(target.read_text(encoding='utf-8'))['blocks']) == 2
+    assert client.calls == 2

@@ -71,10 +71,14 @@ def main():
         key=author_cache_key(client.settings.llm_model,client.settings.llm_temperature,messages)
         target=cache/(key+'.json')
         if target.exists():
-            saved=json.loads(target.read_text(encoding='utf-8'))
-            # Revalidate cached semantic output against the unchanged original.
-            blocks=assemble(saved['raw'],units,chapter['source'],chapter['text'],ids)
-            return chapter,start,blocks
+            try:
+                saved=json.loads(target.read_text(encoding='utf-8'))
+                blocks=assemble(saved['raw'],units,chapter['source'],chapter['text'],ids)
+                return chapter,start,blocks
+            except (ValueError,TypeError,KeyError):
+                # Tightened validation or a damaged cache must enter repair,
+                # rather than publish stale output or permanently block resume.
+                pass
         feedback = ''
         for attempt in range(3):
             raw=client.complete(messages)

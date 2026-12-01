@@ -61,6 +61,11 @@ def assemble(raw, units, source, note, ids):
             raise ValueError(f"{row['id']}: self-test cannot be core")
         if isinstance(row['card'],str) and longest_common_substring(row['card'], unit['context']) >= 12:
             raise ValueError(f"{row['id']}: verbatim overlap >=12, rewrite with different wording")
+        if isinstance(row['relations'], list):
+            for relation in row['relations']:
+                if (isinstance(relation, dict) and isinstance(relation.get('basis'), str)
+                        and longest_common_substring(relation['basis'], unit['context']) >= 12):
+                    raise ValueError(f"{row['id']}: relation basis overlap >=12, rewrite rationale")
         blocks.append({**row, 'anchor':unit['anchor'],
                        'pages':unit['pages'] if row['source_type'] in {'教材','教材脚注'} else []})
     findings = audit(note, {'source':source,'blocks':blocks}, ids)
