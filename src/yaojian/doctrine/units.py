@@ -66,5 +66,8 @@ def extract_units(note_text: str) -> list[dict]:
                        role='自测', context='\n'.join([box['title'], *box['body'], *answer['body']]))
             elif not excluded and box['kind'] in {'note', 'example'}:
                 for n, paragraph in enumerate(box['body'], 1):
-                    append(f"{path} > {box['title']} > 第{n}段", paragraph, '编者')
+                    source_type = '教材' if '教材案例' in box['title'] else '编者'
+                    if box['title'].startswith('教材脚注'):
+                        source_type = '教材脚注'
+                    append(f"{path} > {box['title']} > 第{n}段", paragraph, source_type)
     return units

@@ -38,6 +38,19 @@ def test_question_requires_answer():
         extract_units('# 第四章 测试\n> [!question]- 测试\n> 问题')
 
 
+def test_explicit_textbook_case_keeps_textbook_attribution():
+    units = extract_units('# 第二十一章 建设工程\n> [!example]- 教材案例21.1\n> 手写案例 [[书|第10页]]')
+    assert units[0]['source_type_hint'] == '教材'
+    assert units[0]['role_hint'] is None
+    assert units[0]['pages'] == [10]
+
+
+def test_explicit_textbook_footnote_keeps_footnote_attribution():
+    units = extract_units('# 第二十二章 运输\n> [!note]- 教材脚注①\n> 手写引注 [[书|第11页]]')
+    assert units[0]['source_type_hint'] == '教材脚注'
+    assert units[0]['pages'] == [11]
+
+
 def test_ambiguous_heading_rejected():
     with pytest.raises(ValueError, match='ambiguous'):
         extract_units('# 第四章 测试\n## 标题\n第一段\n## 标题\n第二段')

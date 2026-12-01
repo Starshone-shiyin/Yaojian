@@ -34,6 +34,7 @@ def test_assemble_injects_local_provenance():
     {'card': '双方应按事先确定的地点完成给付'}, {'pages': [999]},
     {'relations': [{'from': '地点', 'type': '依据', 'to': '约定',
                     'basis': '双方应按事先确定的地点完成给付'}]},
+    {'role': '自测', 'core': False},
 ])
 def test_assemble_rejects_invalid_or_copied_output(change):
     with pytest.raises(ValueError):

@@ -1093,3 +1093,67 @@ MC-053、MC-060、IC-104各条件均无完整匹配；它们原有的学理口�
 样本小、案例相关、参考答案待人工审查且卡片覆盖不足，只是流程与方向信号。
 与原15题80%相比匹配率下降，但题目构成不同，不能据此作模型能力变化判断。
 后续仍应补齐计划中的三章卡、人工确认题目口径，再固定新评测；不因本轮输出改金标准或选卡规则。
+
+## 全书学说卡（2026-12-01）
+
+范围扩为韩世远笔记目录内全部32章，包括分则合同、无因管理及不当得利。
+用户明确授权现有LLM API分段处理原文；原笔记、带原文的LLM消息缓存及报告仍只在本机，
+不进入Git。`build_doctrine_tags.py`必须显式传入`--allow-external-source`才会创建客户端。
+
+新增卡沿用前述source/blocks格式；新ID为`hsy-<两位章号>-u-<四位序号>`。
+正文每个非空行、正文中的note/example提示框正文行、每道自测各生成一块；
+复习汇总与来源核验不重复制卡，quote法条提示框不另外摘录。
+完整标题路径锚点和明确链接页码由本地程序注入，不让模型生成；自测锚点仍解析到success框。
+自测卡为改写的问题，core=false；普通note/example及自测保持编者归属，
+明确标为“教材案例”“教材脚注”的提示框保留对应教材来源与明确页码。
+card、关系basis与整个输入片段连续重合达到12字即退回改写，不因编者类型而放行。
+
+每批须ID齐全且无额外字段，通过原有审计后才缓存；失败先重试，再递归拆小。
+整章齐备、审计无error才写入，已有标签文件始终跳过，不覆盖原违约责任140块。
+新卡标记`review.status=agent_generated_pending_human_review`，保留模型、源文件SHA256及
+被全库每要件5块core上限抑制的ID。上限保留既有core，按新章节/块顺序接纳新建议；
+这只是可复现的初筛，后续可由人工重新挑选核心卡。
+尚未配置的制度允许elements/claims为空，不为凑映射而扩充或借用其他要件。
+结构审计通过不等于已完成人工学理复核。
+
+```powershell
+$vault = 'D:\Projects\Study_with_Codex\Obisidian\法学'
+$notes = Join-Path $vault '20_课程笔记\06_民商法学\合同法\合同法学-韩世远'
+.\.venv\Scripts\python -X utf8 scripts/inventory_doctrine_notes.py --notes $notes
+.\.venv\Scripts\python -X utf8 scripts/build_doctrine_tags.py --vault $vault --notes $notes --allow-external-source --workers 8 --batch-size 12
+.\.venv\Scripts\python -X utf8 scripts/audit_doctrine_library.py data/doctrine_tags --vault $vault --report reports/doctrine_library_audit.json
+.\.venv\Scripts\pytest -q
+```
+
+`--chapter N`可限定单章；重跑复用本地已校验批次，并跳过已经落盘的章节。
+纯分段、组装、全局core限额、缓存隔离及模拟客户端的拆批/重跑测试均离线。
+全库审计额外检查跨章重复ID、跨章同要件core上限，报告只含编号及统计。
+
+本次完成31章新增**2915块**，加既有违约责任140块，共**32章3055块**，
+其中自测611块、core616块。原计划三章均已覆盖：合同的履行126块、
+合同的权利义务终止147块、买卖合同99块。原违约责任文件无diff。
+模型deepseek-flash，temperature=0；全套离线测试**277 passed**。
+
+初次批处理报告`reports/20261201_110626_doctrine_author.json`中，建设工程章有一批未完成：
+模型反复把普通教材案例框标成自测，锚点校验据此失败。已按原文问题补写为案例审查提纲，
+没有编造案例答案，并从已校验子批次重组完整章节；补写ID记在该章review中。
+补上“仅question/success成对的块可标自测”及明确教材提示框归属的回归测试。
+随后补明部分卡的指代、改写过近的关系理由、删除含混关系，纠正明确教材脚注/案例的归属；
+104个块记录了整理操作（含批量归属纠正），不代表104块已完成人工学理审查。
+重新按章序计算全库core限额，68条新core建议被抑制，编号均在review中保留。
+
+最终报告：
+- `reports/20261201_doctrine_quality_review.json`：31章2915个新块完整，
+  强化组装检查无问题，包括编者卡及关系basis的连续12字重复检查。
+- `reports/20261201_doctrine_library_audit.json`：32章全库**0 error / 622 warn**；
+  无正文漏覆盖、无自测数量差异、无重复ID，同要件全库core最多5块。
+
+警告组成：560条新core没有已配置要件映射；24条新article_absent均为源文条号区间
+展开后的中间条号（例如604—611中的605—610），现有审计按字面数字查找而提示；
+另38条为原违约责任的既有警告（条号4、编者页码33、编者卡重复1），保留不改。
+新卡没有页码、锚点、结构、照抄或要件归属error；这不等于争议立场、概念关系与
+每条规则的适用边界已获得人工法律确认。
+
+本轮只补卡，未重新运行选择题评测，不据此宣称A/B/C收益。
+下一步先抽查争议观点、跨段指代、关系方向与core取舍，再冻结选卡规则，
+结合已有江奖题及其他章节题扩大评测；来源答案的人工复核边界继续沿用前节。

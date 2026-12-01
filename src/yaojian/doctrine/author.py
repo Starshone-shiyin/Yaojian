@@ -23,6 +23,8 @@ relations是概念关系数组[{"from":"术语","type":"区别于|上位概念|�
 core为bool，仅少量独立、实质的高价值规则取true；自测必须false。
 source_type_hint如为编者请保持编者；没有hint时根据原文及标题判断，不把无页码自动当成编者。
 role_hint如为自测必须保持自测；自测card应改写为提示考点的简短问题，不复制参考答案。
+只有role_hint为自测才能标自测；其他案例中的问题可写成判断标准或审查提纲，不编造未给出的答案。
+标题明确为教材案例或教材脚注的提示框保持对应教材来源，不能因提示框格式改归编者。
 不要输出anchor、pages或原文。它们由本地程序根据源锚点建立。
 '''
 
@@ -53,8 +55,15 @@ def assemble(raw, units, source, note, ids):
         unit = expected[row['id']]
         if unit['role_hint'] and row['role'] != unit['role_hint']:
             raise ValueError(f"{row['id']}: role_hint mismatch")
+        if row['role'] == '自测' and unit['role_hint'] != '自测':
+            raise ValueError(f"{row['id']}: not a question/success pair; use a case review outline instead")
         if unit['source_type_hint'] == '编者' and row['source_type'] != '编者':
             raise ValueError(f"{row['id']}: editor attribution mismatch")
+        if (unit['source_type_hint'] == '教材' and '教材案例' in unit['anchor']
+                and row['source_type'] != '教材'):
+            raise ValueError(f"{row['id']}: explicitly attributed textbook case must stay 教材")
+        if unit['source_type_hint'] == '教材脚注' and row['source_type'] != '教材脚注':
+            raise ValueError(f"{row['id']}: explicitly attributed textbook footnote must stay 教材脚注")
         if isinstance(row['concepts'], list) and any(c in GENERIC for c in row['concepts'] if isinstance(c,str)):
             raise ValueError(f"{row['id']}: replace generic concepts with precise terms")
         if row['role'] == '自测' and row['core']:
